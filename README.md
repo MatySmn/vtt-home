@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-early%20development-dc1829" alt="Status: early development">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-390e12" alt="License: PolyForm Noncommercial"></a>
+  <img src="https://img.shields.io/badge/status-early%20development-d1920f" alt="Status: early development">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-5a4636" alt="License: PolyForm Noncommercial"></a>
 </p>
 
 ---
