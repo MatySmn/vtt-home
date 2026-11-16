@@ -11,6 +11,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/status-early%20development-d1920f" alt="Status: early development">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-5a4636" alt="License: PolyForm Noncommercial"></a>
+  <img src="https://img.shields.io/badge/languages-English%20%7C%20Deutsch-76634f" alt="Languages: English, Deutsch">
 </p>
 
 ---
