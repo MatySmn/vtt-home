@@ -129,6 +129,9 @@ export function attachInput(element: HTMLElement, handlers: InputHandlers): () =
     }
   }
 
+  // Lifting one of three fingers leaves two that can still pan and zoom.
+  const remainingGesture = (): Gesture | null => touches.size >= 2 ? { kind: 'pinch' } : null
+
   const onPointerUp = (event: PointerEvent) => {
     if (!touches.delete(event.pointerId)) {
       return
@@ -137,7 +140,7 @@ export function attachInput(element: HTMLElement, handlers: InputHandlers): () =
     if (gesture?.kind === 'drag') {
       gesture.drag.end(handlers.pointer(event))
     }
-    gesture = null
+    gesture = remainingGesture()
   }
 
   const onPointerCancel = (event: PointerEvent) => {
@@ -146,11 +149,12 @@ export function attachInput(element: HTMLElement, handlers: InputHandlers): () =
     if (gesture?.kind === 'drag') {
       gesture.drag.cancel()
     }
-    gesture = null
+    gesture = remainingGesture()
   }
 
   const onWheel = (event: WheelEvent) => {
     event.preventDefault()
+    // Do not read event.deltaMode: Firefox then reports lines instead of pixels.
     if (!event.ctrlKey) {
       handlers.pan(-event.deltaX, -event.deltaY)
       return
@@ -162,10 +166,19 @@ export function attachInput(element: HTMLElement, handlers: InputHandlers): () =
   }
 
   const onKey = (event: KeyboardEvent) => {
-    if (event.code === 'Space' && !(event.target instanceof HTMLInputElement)) {
-      spaceHeld = event.type === 'keydown'
+    if (event.code !== 'Space') {
+      return
+    }
+    // The focus may have moved to an input since the press, so a release always counts.
+    if (event.type === 'keyup') {
+      spaceHeld = false
+    }
+    else if (!(event.target instanceof HTMLInputElement)) {
+      spaceHeld = true
     }
   }
+  // A key released in another window sends no keyup.
+  const onBlur = () => (spaceHeld = false)
   const onLeave = () => handlers.hover(null)
   const preventMenu = (event: Event) => event.preventDefault()
 
@@ -178,6 +191,7 @@ export function attachInput(element: HTMLElement, handlers: InputHandlers): () =
   element.addEventListener('contextmenu', preventMenu)
   window.addEventListener('keydown', onKey)
   window.addEventListener('keyup', onKey)
+  window.addEventListener('blur', onBlur)
   return () => {
     cancelLongPress()
     element.removeEventListener('pointerdown', onPointerDown)
@@ -189,5 +203,6 @@ export function attachInput(element: HTMLElement, handlers: InputHandlers): () =
     element.removeEventListener('contextmenu', preventMenu)
     window.removeEventListener('keydown', onKey)
     window.removeEventListener('keyup', onKey)
+    window.removeEventListener('blur', onBlur)
   }
 }
