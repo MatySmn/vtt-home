@@ -1,6 +1,6 @@
 # vtt-home – Additional Permissions
 
-vtt-home is licensed under the PolyForm Noncommercial License 1.0.0 (see `LICENSE`).
+vtt-home is licensed under the PolyForm Noncommercial License 1.0.0 (see `LICENSE.md`).
 The licensor grants the following additional permissions on top of that license.
 They only add permissions; they do not take away anything the license already allows.
 
@@ -9,7 +9,7 @@ selling or commercially exploiting _the software itself_.**
 
 ## 1. Additional Permitted Purposes
 
-In addition to the permitted purposes defined in `LICENSE`, each of the following
+In addition to the permitted purposes defined in `LICENSE.md`, each of the following
 is a permitted purpose, even if it is commercial or involves payment:
 
 1. **Running paid games.** Using the software to run tabletop role-playing games
@@ -27,7 +27,7 @@ is a permitted purpose, even if it is commercial or involves payment:
    otherwise not one of the uses listed in Section 2.
 
 You may also make changes to the software for these purposes, as allowed by the
-"Changes and New Works License" in `LICENSE`.
+"Changes and New Works License" in `LICENSE.md`.
 
 ## 2. What These Additional Permissions Do Not Cover
 
