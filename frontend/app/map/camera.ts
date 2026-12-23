@@ -73,6 +73,15 @@ export interface Insets {
 
 export const NO_INSETS: Insets = { top: 0, right: 0, bottom: 0, left: 0 }
 
+// Less room than this between the panels is no use for a map.
+const MIN_FREE_WIDTH = 200
+
+/** The insets without the right one when it leaves too little room, as the side panel does on a phone. */
+export function usableInsets(viewport: Size, insets: Insets): Insets {
+  const free = viewport.width - insets.left - insets.right
+  return free < MIN_FREE_WIDTH ? { ...insets, right: 0 } : insets
+}
+
 /** The camera that shows the whole rectangle, turned by rotation, in the area inside the insets. */
 export function fitRect(viewport: Size, rect: Rect, insets: Insets = NO_INSETS, rotation = 0): Camera {
   const width = Math.max(1, viewport.width - insets.left - insets.right)

@@ -1,4 +1,5 @@
 import { api, campaignPath, uploadForm } from '~/lib/api'
+import { saveChange } from '~/lib/pending-changes'
 import type { Campaign, Scene } from '~/lib/types'
 import { displayAspect, turnedFrame } from '../player-view/frame'
 import { attempt, optimistic } from '../optimistic'
@@ -9,20 +10,18 @@ export const ACCEPTED_MAP_TYPES = 'image/png,image/jpeg,image/webp'
 export async function createScene(campaignId: string, file: File, folderId: string | null = null): Promise<void> {
   const scene = await attempt(() => api.post<Scene>(`${campaignPath(campaignId)}/scenes`, uploadForm(file, folderId)))
   if (scene) {
+    // The event with the new scene may arrive later, and an unknown scene would redirect to another one.
+    const { state } = useLiveStore()
+    if (state?.campaign.id === campaignId) {
+      state.scenes[scene.id] ??= scene
+    }
     await navigateTo(`/campaigns/${campaignId}/${scene.id}`)
     useEditorStore().toolId = 'grid'
   }
 }
 
 export function renameScene(scene: Scene, name: string) {
-  return optimistic(
-    () => {
-      const previous = scene.name
-      scene.name = name
-      return () => (scene.name = previous)
-    },
-    () => api.put(`${campaignPath(scene.campaignId)}/scenes/${scene.id}/name`, { name }),
-  )
+  saveChange('scenes', scene, `${campaignPath(scene.campaignId)}/scenes/${scene.id}/name`, { name })
 }
 
 export function deleteScene(scene: Scene) {
@@ -33,14 +32,7 @@ export function deleteScene(scene: Scene) {
 export function rotateScene(scene: Scene) {
   const rotation = (scene.rotation + 90) % 360
   const frame = turnedFrame(scene.frame, scene, displayAspect(useLiveStore().displays), rotation)
-  return optimistic(
-    () => {
-      const previous = { rotation: scene.rotation, frame: scene.frame }
-      Object.assign(scene, { rotation, frame })
-      return () => Object.assign(scene, previous)
-    },
-    () => api.put(`${campaignPath(scene.campaignId)}/scenes/${scene.id}/rotation`, { rotation, frame }),
-  )
+  saveChange('scenes', scene, `${campaignPath(scene.campaignId)}/scenes/${scene.id}/rotation`, { rotation, frame })
 }
 
 /** Shows a scene on the shared displays, or nothing with null. */

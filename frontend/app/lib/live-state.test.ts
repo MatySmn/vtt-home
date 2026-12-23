@@ -51,6 +51,13 @@ describe('applyEvent', () => {
     expect(state.tokens).toEqual({})
   })
 
+  it('shows no scene to the players once the live scene is deleted', () => {
+    const state = initialState()
+    state.campaign.liveSceneId = 's1'
+    applyEvent(state, { type: 'scene.deleted', data: { id: 's1' } })
+    expect(state.campaign.liveSceneId).toBeNull()
+  })
+
   it('ignores changes before the first snapshot', () => {
     expect(applyEvent(null, { type: 'token.saved', data: token })).toBeNull()
   })

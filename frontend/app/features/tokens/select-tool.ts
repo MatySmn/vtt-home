@@ -28,6 +28,20 @@ function tokenAt(map: MapApi, scene: Scene, point: Point): Token | undefined {
   return sceneTokens(map).findLast(token => contains(tokenFootprint(token, token.size, scene.grid), point))
 }
 
+/** Places the image where the pointer is released, so a pinch or a long press leaves no token behind. */
+function placeOnRelease(imageId: string, map: MapApi): PointerDrag {
+  return {
+    move: pointer => onHover(pointer, map),
+    end(pointer) {
+      placeImage(map, imageId, pointer.world, pointer.altKey)
+      if (!pointer.shiftKey) {
+        stopPlacing()
+      }
+    },
+    cancel: () => (tokenPreview.value = null),
+  }
+}
+
 /**
  * Dragging a token shows where it will land: the token waits half transparent
  * on the target cell while a lifted copy follows the pointer.
@@ -35,11 +49,7 @@ function tokenAt(map: MapApi, scene: Scene, point: Point): Token | undefined {
 function startDrag(pointer: MapPointer, map: MapApi): PointerDrag | void {
   const editor = useEditorStore()
   if (placingImageId.value) {
-    placeImage(map, placingImageId.value, pointer.world, pointer.altKey)
-    if (!pointer.shiftKey) {
-      stopPlacing()
-    }
-    return
+    return placeOnRelease(placingImageId.value, map)
   }
   const scene = map.scene
   const token = scene && tokenAt(map, scene, pointer.world)

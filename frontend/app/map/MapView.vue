@@ -6,7 +6,7 @@ import type { LayerInstance, MapApi, MapPointer, MapTool, MapViewKind } from '~/
 import { attachInput } from './input'
 import { createRenderer } from './renderer'
 import type { Renderer } from './renderer'
-import { NO_INSETS, degreesToRadians, fitRect, lerpCamera, panBy, screenToWorld, worldToScreen, zoomAt } from './camera'
+import { NO_INSETS, degreesToRadians, fitRect, lerpCamera, panBy, screenToWorld, usableInsets, worldToScreen, zoomAt } from './camera'
 import type { Camera, Insets } from './camera'
 import { loadTexture } from './textures'
 import { displayAspect, frameRect } from '~/features/player-view/frame'
@@ -27,6 +27,7 @@ const editor = useEditorStore()
 const { $pluginHost } = useNuxtApp()
 
 const EASE_MS = 300
+const MAP_RETRY_MS = 5000
 
 const element = ref<HTMLElement>()
 const camera = shallowRef<Camera>({ x: 0, y: 0, scale: 1, rotation: 0 })
@@ -43,6 +44,8 @@ const pressing = ref<Point | null>(null)
 
 let renderer: Renderer | null = null
 let mapImage: Container | null = null
+/** Counts the maps to show, so a slow image cannot replace a newer one. */
+let mapRequest = 0
 let disposed = false
 const instances: LayerInstance[] = []
 const scope = effectScope()
@@ -93,7 +96,7 @@ function mapCamera(): Camera | null {
   const x = Math.min(0, shown.x)
   const y = Math.min(0, shown.y)
   const area = { x, y, width: Math.max(mapWidth, shown.x + shown.width) - x, height: Math.max(mapHeight, shown.y + shown.height) - y }
-  return fitRect(viewport.value, area, props.insets, degreesToRadians(rotation))
+  return fitRect(viewport.value, area, usableInsets(viewport.value, props.insets), degreesToRadians(rotation))
 }
 
 function setCamera(next: Camera) {
@@ -127,19 +130,32 @@ function easeTo(target: Camera | null) {
   api.animate(EASE_MS, t => setCamera(lerpCamera(from, target, 1 - (1 - t) ** 3)))
 }
 
+function removeMap() {
+  mapImage?.destroy({ children: true, texture: true, textureSource: true })
+  mapImage = null
+}
+
 async function showMap(scene: Scene | null) {
+  const request = ++mapRequest
   if (!renderer) {
     return
   }
-  mapImage?.destroy({ children: true })
-  mapImage = null
+  removeMap()
   renderer.world.visible = false
   renderer.requestRender()
   if (!scene) {
     return
   }
-  const texture = await loadTexture(fileUrl(props.campaignId, scene.id)).catch(() => null)
-  if (disposed || !renderer || props.scene?.id !== scene.id || !texture) {
+  const outdated = () => disposed || request !== mapRequest
+  const load = () => loadTexture(fileUrl(props.campaignId, scene.id)).catch(() => null)
+  let texture = await load()
+  // Nobody may be around to reload a shared display, so it keeps trying.
+  while (!texture && !outdated()) {
+    await new Promise(resolve => setTimeout(resolve, MAP_RETRY_MS))
+    texture = outdated() ? null : await load()
+  }
+  if (!texture || outdated()) {
+    texture?.destroy(true)
     return
   }
   const sprite = new Sprite(texture)
@@ -152,7 +168,7 @@ async function showMap(scene: Scene | null) {
 
 function resize(size: Size) {
   // A map fitted while the page was hidden has no room; fit it again once there is some.
-  const { top, right, bottom, left } = props.insets
+  const { top, right, bottom, left } = usableInsets(viewport.value, props.insets)
   const hadNoRoom = viewport.value.width <= left + right || viewport.value.height <= top + bottom
   viewport.value = size
   if (props.view === 'display') {
@@ -257,6 +273,7 @@ onBeforeUnmount(() => {
   scope.stop()
   detachInput?.()
   instances.forEach(instance => instance.destroy?.())
+  removeMap()
   renderer?.destroy()
   if (editor.map === api) {
     editor.map = null
@@ -298,6 +315,7 @@ onBeforeUnmount(() => {
 }
 
 .map-view:focus-visible {
+  outline: none;
   box-shadow: inset 0 0 0 2px var(--saffron-400);
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { degreesToRadians, fitRect, lerpCamera, panBy, screenStepToWorld, screenToWorld, worldToScreen, zoomAt } from './camera'
+import { degreesToRadians, fitRect, lerpCamera, panBy, screenStepToWorld, screenToWorld, usableInsets, worldToScreen, zoomAt } from './camera'
 
 const viewport = { width: 800, height: 600 }
 const quarter = degreesToRadians(90)
@@ -49,6 +49,12 @@ describe('camera', () => {
     expect(topLeft.x).toBeCloseTo(0)
     expect(bottomRight.x).toBeCloseTo(600)
     expect((topLeft.y + bottomRight.y) / 2).toBeCloseTo(300)
+  })
+
+  it('ignores a side panel that covers most of a narrow screen', () => {
+    const insets = { top: 52, right: 316, bottom: 8, left: 56 }
+    expect(usableInsets({ width: 360, height: 740 }, insets)).toEqual({ ...insets, right: 0 })
+    expect(usableInsets({ width: 1280, height: 800 }, insets)).toEqual(insets)
   })
 
   it('fits a turned rectangle by its turned size', () => {

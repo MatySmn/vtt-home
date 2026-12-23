@@ -113,7 +113,7 @@ useHead({ title: () => [t('settings.title'), campaign.value?.name, 'vtt-home'].f
       <LanguageSwitch />
     </header>
 
-    <div v-if="live.status === 'notFound'" class="missing">
+    <div v-if="live.status === 'notFound' || live.campaignDeleted" class="missing">
       <UiEmptyState icon="warning" :title="t('campaigns.notFound')">
         <UiButton to="/" icon="arrowLeft">
           {{ t('campaigns.all') }}

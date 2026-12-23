@@ -5,7 +5,8 @@ import type { MapApi } from '~/plugin-api/types'
 export const useEditorStore = defineStore('editor', () => {
   const toolId = ref('select')
   const selectedTokenId = ref<string | null>(null)
+  const sidePanelOpen = ref(true)
   const map = shallowRef<MapApi | null>(null)
 
-  return { toolId, selectedTokenId, map }
+  return { toolId, selectedTokenId, sidePanelOpen, map }
 })

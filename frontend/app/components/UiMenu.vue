@@ -24,6 +24,10 @@ async function show() {
   position.value = { top: rect.bottom + 4, right: window.innerWidth - rect.right }
   open.value = true
   await nextTick()
+  const height = menu.value?.offsetHeight ?? 0
+  if (rect.bottom + 4 + height > window.innerHeight) {
+    position.value.top = Math.max(4, rect.top - 4 - height)
+  }
   menu.value?.querySelector('button')?.focus()
 }
 
@@ -141,8 +145,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
 
 .item:hover,
 .item:focus-visible {
+  outline: none;
   background: var(--raise-hover);
-  box-shadow: none;
 }
 
 .danger {

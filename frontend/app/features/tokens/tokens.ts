@@ -1,4 +1,5 @@
 import { api, campaignPath, uploadForm } from '~/lib/api'
+import { saveChange } from '~/lib/pending-changes'
 import type { Point, Token, TokenImage } from '~/lib/types'
 import { attempt, optimistic } from '../optimistic'
 
@@ -64,12 +65,5 @@ export function deleteToken(campaignId: string, token: Token) {
 }
 
 function changeToken(campaignId: string, token: Token, change: Partial<Token>, field: string) {
-  return optimistic(
-    () => {
-      const previous = { ...token }
-      Object.assign(token, change)
-      return () => Object.assign(token, previous)
-    },
-    () => api.put(`${campaignPath(campaignId)}/tokens/${token.id}/${field}`, change),
-  )
+  saveChange('tokens', token, `${campaignPath(campaignId)}/tokens/${token.id}/${field}`, change)
 }

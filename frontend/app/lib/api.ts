@@ -5,6 +5,13 @@ export class ApiError extends Error {
   }
 }
 
+let unauthorized = () => {}
+
+/** Sets what happens when the server no longer accepts the session. */
+export function onUnauthorized(handler: () => void) {
+  unauthorized = handler
+}
+
 type Body = FormData | object | undefined
 
 async function request<T>(method: string, path: string, body?: Body): Promise<T> {
@@ -22,6 +29,9 @@ async function request<T>(method: string, path: string, body?: Body): Promise<T>
   }
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}))
+    if (payload.error === 'unauthorized') {
+      unauthorized()
+    }
     throw new ApiError(payload.error ?? 'internal')
   }
   return response.status === 204 ? (undefined as T) : response.json()

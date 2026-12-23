@@ -3,6 +3,7 @@ import { applyEvent } from '~/lib/live-state'
 import type { LiveEvent, LiveState } from '~/lib/live-state'
 import { LiveSocket } from '~/lib/live-socket'
 import type { ServerMessage, SocketStatus } from '~/lib/live-socket'
+import { reapplyPending } from '~/lib/pending-changes'
 import type { Point, Viewport } from '~/lib/types'
 
 export interface Ping extends Point {
@@ -50,6 +51,7 @@ export const useLiveStore = defineStore('live', () => {
         return
       default:
         state.value = applyEvent(state.value, message as LiveEvent)
+        reapplyPending(state.value, message as LiveEvent)
     }
   }
 
