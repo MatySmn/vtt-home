@@ -1,0 +1,58 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+# The paths are checked here instead of with `on.pull_request.paths`: main
+# requires these jobs, and GitHub accepts a skipped job but waits forever for a
+# workflow that never started.
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      frontend: ${{ steps.diff.outputs.frontend }}
+      backend: ${{ steps.diff.outputs.backend }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      # HEAD is the pull request merged into main, so its first parent is main.
+      - id: diff
+        run: |
+          for area in frontend backend; do
+            if git diff --quiet HEAD^1 HEAD -- "$area/"; then
+              echo "$area=false"
+            else
+              echo "$area=true"
+            fi
+          done | tee -a "$GITHUB_OUTPUT"
+
+  frontend:
+    name: Frontend tests
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose run --build --rm frontend-test
+
+  backend:
+    name: Backend tests
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose run --build --rm backend-test
