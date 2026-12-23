@@ -34,6 +34,14 @@ func TestPrepareKeepsSmallImages(t *testing.T) {
 	}
 }
 
+func TestPrepareRejectsDamagedImages(t *testing.T) {
+	data := pngOf(100, 50)
+	_, _, err := Prepare(data[:len(data)/2], MapEdge, 0)
+	if !errors.Is(err, httpx.ErrImageUnreadable) {
+		t.Errorf("got %v, want image_unreadable", err)
+	}
+}
+
 func TestPrepareScalesLargeImagesAndMakesThumbnails(t *testing.T) {
 	img, thumb, err := Prepare(pngOf(100, 50), 40, 10)
 	if err != nil {

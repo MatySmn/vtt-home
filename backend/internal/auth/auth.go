@@ -23,12 +23,15 @@ const (
 
 type Auth struct {
 	password string
+	// loginSlot lets only one password be checked at a time. Otherwise many
+	// guesses sent in parallel would share one delay.
+	loginSlot chan struct{}
 }
 
 // New creates the authentication. An empty password leaves the game master
 // view open.
 func New(password string) *Auth {
-	return &Auth{password: password}
+	return &Auth{password: password, loginSlot: make(chan struct{}, 1)}
 }
 
 func (a *Auth) Required() bool {
@@ -74,6 +77,12 @@ func (a *Auth) login(w http.ResponseWriter, r *http.Request) error {
 	}
 	if err := httpx.DecodeJSON(w, r, &body); err != nil {
 		return err
+	}
+	select {
+	case a.loginSlot <- struct{}{}:
+		defer func() { <-a.loginSlot }()
+	case <-r.Context().Done():
+		return nil // The client gave up waiting.
 	}
 	if !a.matches(body.Password) {
 		time.Sleep(failedLoginDelay)

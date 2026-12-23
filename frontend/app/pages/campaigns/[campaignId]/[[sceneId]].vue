@@ -10,14 +10,15 @@ import MapView from '~/map/MapView.vue'
 // Switching scenes keeps the page, its connection and its map renderer.
 definePageMeta({ key: route => `campaign-${route.params.campaignId}` })
 
-// The floating scene tabs, tool rail and side panel cover these edges of the map.
-const MAP_INSETS = { top: 52, right: 316, bottom: 8, left: 56 }
 
 const { t } = useI18n()
 const route = useRoute()
 const live = useLiveStore()
 const editor = useEditorStore()
 const { tools } = usePlugins()
+
+// The floating scene tabs, tool rail and side panel cover these edges of the map.
+const mapInsets = computed(() => ({ top: 52, right: editor.sidePanelOpen ? 316 : 56, bottom: 8, left: 56 }))
 
 const campaignId = computed(() => route.params.campaignId as string)
 const sceneId = computed(() => route.params.sceneId as string | undefined)
@@ -125,7 +126,7 @@ useHead({ title: () => [scene.value?.name, live.state?.campaign.name, 'vtt-home'
     </div>
 
     <template v-else-if="live.state">
-      <MapView view="gm" :campaign-id="campaignId" :scene="scene" :insets="MAP_INSETS" />
+      <MapView view="gm" :campaign-id="campaignId" :scene="scene" :insets="mapInsets" />
 
       <div v-if="!scene && hasScenes" class="center">
         <div class="center-card float">

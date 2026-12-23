@@ -42,9 +42,14 @@ export async function createRenderer(host: HTMLElement): Promise<Renderer> {
 
   const animations = new Set<Animation>()
   let frameRequested = false
+  let destroyed = false
 
   const renderFrame = (now: number) => {
     frameRequested = false
+    // A frame requested before may still run after the page closed.
+    if (destroyed) {
+      return
+    }
     for (const animation of animations) {
       const t = Math.min(1, (now - animation.start) / animation.durationMs)
       animation.frame(t)
@@ -79,6 +84,7 @@ export async function createRenderer(host: HTMLElement): Promise<Renderer> {
       requestRender()
     },
     destroy() {
+      destroyed = true
       resizeObserver.disconnect()
       animations.clear()
       app.destroy(true, { children: true })

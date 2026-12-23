@@ -60,6 +60,9 @@ export function applyEvent(state: LiveState | null, event: LiveEvent): LiveState
       break
     case 'scene.deleted':
       delete state.scenes[event.data.id]
+      if (state.campaign.liveSceneId === event.data.id) {
+        state.campaign.liveSceneId = null
+      }
       for (const token of Object.values(state.tokens)) {
         if (token.sceneId === event.data.id) {
           delete state.tokens[token.id]

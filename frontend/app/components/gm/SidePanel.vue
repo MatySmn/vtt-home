@@ -3,14 +3,14 @@
 // reopens it on the last tab, so nothing on the right can be clicked by accident.
 const { t } = useI18n()
 const { panels } = usePlugins()
+const editor = useEditorStore()
 
 const activeId = ref(panels.value[0]?.id)
-const collapsed = ref(false)
 const active = computed(() => panels.value.find(panel => panel.id === activeId.value) ?? panels.value[0])
 
 function selectTab(id: string) {
   activeId.value = id
-  collapsed.value = false
+  editor.sidePanelOpen = true
 }
 
 // Arrow keys move between tabs, as in any tab list.
@@ -27,12 +27,12 @@ function onTabKey(event: KeyboardEvent, index: number) {
 
 <template>
   <button
-    v-if="collapsed"
+    v-if="!editor.sidePanelOpen"
     type="button"
     class="opener"
     :aria-label="t('sidebar.open')"
     :title="t('sidebar.open')"
-    @click="collapsed = false"
+    @click="editor.sidePanelOpen = true"
   >
     <UiIcon icon="menu" :size="18" />
   </button>
@@ -56,7 +56,7 @@ function onTabKey(event: KeyboardEvent, index: number) {
       >
         <UiIcon :icon="panel.icon" :size="18" />
       </button>
-      <button type="button" class="tab collapse" :aria-label="t('sidebar.collapse')" :title="t('sidebar.collapse')" @click="collapsed = true">
+      <button type="button" class="tab collapse" :aria-label="t('sidebar.collapse')" :title="t('sidebar.collapse')" @click="editor.sidePanelOpen = false">
         <UiIcon icon="chevron" :size="16" />
       </button>
     </div>

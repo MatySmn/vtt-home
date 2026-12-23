@@ -52,9 +52,10 @@ a {
   color: var(--color-primary);
 }
 
+/* An outline, because many controls have their own shadow. */
 :focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline: 2px solid var(--saffron-400);
+  outline-offset: 1px;
 }
 
 ::selection {
@@ -124,6 +125,8 @@ input[type='number'] {
 }
 
 .input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
   border-color: var(--saffron-400);
 }
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 
 	"github.com/jackc/pgx/v5"
@@ -49,8 +50,15 @@ func (a *API) serveGM(w http.ResponseWriter, r *http.Request) {
 func (a *API) serveDisplay(w http.ResponseWriter, r *http.Request) {
 	key := r.PathValue("key")
 	var campaignID string
-	if err := a.db.QueryRow(r.Context(), `SELECT id FROM campaigns WHERE display_key = $1`, key).Scan(&campaignID); err != nil {
+	err := a.db.QueryRow(r.Context(), `SELECT id FROM campaigns WHERE display_key = $1`, key).Scan(&campaignID)
+	if errors.Is(err, pgx.ErrNoRows) {
 		realtime.Reject(w, r, realtime.CloseNotFound)
+		return
+	}
+	if err != nil {
+		// Not CloseNotFound: the display gives up on that, but retries after any other failure.
+		slog.Error("looking up display key failed", "err", err)
+		http.Error(w, "database unavailable", http.StatusServiceUnavailable)
 		return
 	}
 	a.hub.Serve(w, r, realtime.Session{

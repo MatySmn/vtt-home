@@ -7,7 +7,7 @@ import type { LayerInstance, MapApi, MapPointer, MapTool, MapViewKind, PointerDr
 import { attachInput } from './input'
 import { createRenderer } from './renderer'
 import type { Renderer } from './renderer'
-import { NO_INSETS, degreesToRadians, fitRect, lerpCamera, panBy, screenToWorld, worldToScreen, zoomAt } from './camera'
+import { NO_INSETS, degreesToRadians, fitRect, lerpCamera, panBy, screenToWorld, usableInsets, worldToScreen, zoomAt } from './camera'
 import type { Camera, Insets } from './camera'
 import { loadTexture } from './textures'
 import { displayAspect, frameRect } from '~/features/player-view/frame'
@@ -28,6 +28,7 @@ const editor = useEditorStore()
 const { $pluginHost } = useNuxtApp()
 
 const EASE_MS = 300
+const MAP_RETRY_MS = 5000
 
 const element = ref<HTMLElement>()
 const camera = shallowRef<Camera>({ x: 0, y: 0, scale: 1, rotation: 0 })
@@ -44,9 +45,13 @@ const pressing = ref<Point | null>(null)
 
 let renderer: Renderer | null = null
 let mapImage: Container | null = null
+/** Counts the maps to show, so a slow image cannot replace a newer one. */
+let mapRequest = 0
 let disposed = false
 /** Counts how often a tool was started. */
 let toolRun = 0
+/** The tool run in which the current press began. */
+let pressRun = 0
 const instances: LayerInstance[] = []
 const scope = effectScope()
 let detachInput: (() => void) | null = null
@@ -97,7 +102,7 @@ function mapCamera(): Camera | null {
   const x = Math.min(0, shown.x)
   const y = Math.min(0, shown.y)
   const area = { x, y, width: Math.max(mapWidth, shown.x + shown.width) - x, height: Math.max(mapHeight, shown.y + shown.height) - y }
-  return fitRect(viewport.value, area, props.insets, degreesToRadians(rotation))
+  return fitRect(viewport.value, area, usableInsets(viewport.value, props.insets), degreesToRadians(rotation))
 }
 
 function setCamera(next: Camera) {
@@ -131,19 +136,32 @@ function easeTo(target: Camera | null) {
   api.animate(EASE_MS, t => setCamera(lerpCamera(from, target, 1 - (1 - t) ** 3)))
 }
 
+function removeMap() {
+  mapImage?.destroy({ children: true, texture: true, textureSource: true })
+  mapImage = null
+}
+
 async function showMap(scene: Scene | null) {
+  const request = ++mapRequest
   if (!renderer) {
     return
   }
-  mapImage?.destroy({ children: true })
-  mapImage = null
+  removeMap()
   renderer.world.visible = false
   renderer.requestRender()
   if (!scene) {
     return
   }
-  const texture = await loadTexture(fileUrl(props.campaignId, scene.id)).catch(() => null)
-  if (disposed || !renderer || props.scene?.id !== scene.id || !texture) {
+  const outdated = () => disposed || request !== mapRequest
+  const load = () => loadTexture(fileUrl(props.campaignId, scene.id)).catch(() => null)
+  let texture = await load()
+  // Nobody may be around to reload a shared display, so it keeps trying.
+  while (!texture && !outdated()) {
+    await new Promise(resolve => setTimeout(resolve, MAP_RETRY_MS))
+    texture = outdated() ? null : await load()
+  }
+  if (!texture || outdated()) {
+    texture?.destroy(true)
     return
   }
   const sprite = new Sprite(texture)
@@ -156,7 +174,7 @@ async function showMap(scene: Scene | null) {
 
 function resize(size: Size) {
   // A map fitted while the page was hidden has no room; fit it again once there is some.
-  const { top, right, bottom, left } = props.insets
+  const { top, right, bottom, left } = usableInsets(viewport.value, props.insets)
   const hadNoRoom = viewport.value.width <= left + right || viewport.value.height <= top + bottom
   viewport.value = size
   if (props.view === 'display') {
@@ -201,11 +219,17 @@ function listenToInput(host: HTMLElement) {
     pointer: pointerFrom,
     pointerDown(pointer) {
       focusMap()
+      pressRun = toolRun
       const drag = activeTool.value?.onPointerDown?.(pointer, api)
       return drag && untilRestart(drag)
     },
     canLongPress: () => Boolean(activeTool.value?.onLongPress),
-    longPress: pointer => activeTool.value?.onLongPress?.(pointer, api),
+    longPress(pointer) {
+      // A tool or scene that started during the press gets nothing of it.
+      if (pressRun === toolRun) {
+        activeTool.value?.onLongPress?.(pointer, api)
+      }
+    },
     pressing: point => (pressing.value = point),
     hover: pointer => activeTool.value?.onHover?.(pointer, api),
     pan: (dx, dy) => setCamera(panBy(camera.value, dx, dy)),
@@ -266,8 +290,10 @@ onMounted(async () => {
         tool?.onActivate?.(api)
         // The keys of the new tool work right away, not only after a click on the map.
         const focused = document.activeElement
-        if (previous && previous !== tool && !isTyping(focused)) {
-          focusMap(focused?.matches(':focus-visible'))
+        // The panel of the last tool closes, so its fields lose the focus anyway.
+        const typing = isTyping(focused)
+        if (previous && previous !== tool && (!typing || focused?.closest('.tool-panel'))) {
+          focusMap(!typing && focused?.matches(':focus-visible'))
         }
       }, { immediate: true })
     }
@@ -284,6 +310,7 @@ onBeforeUnmount(() => {
   scope.stop()
   detachInput?.()
   instances.forEach(instance => instance.destroy?.())
+  removeMap()
   renderer?.destroy()
   if (editor.map === api) {
     editor.map = null
@@ -325,6 +352,7 @@ onBeforeUnmount(() => {
 }
 
 .map-view:focus-visible {
+  outline: none;
   box-shadow: inset 0 0 0 2px var(--saffron-400);
 }
 

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Grid, Scene } from '~/lib/types'
 import type { MapApi, MapPointer, PointerDrag } from '~/plugin-api/types'
-import { alignmentBox, setGridVisible } from './grid-state'
+import { align, alignmentBox, followGrid, saveAlignment, setGridVisible } from './grid-state'
 import { gridTool } from './grid-tool'
 
 const { put, live, toasts } = await vi.hoisted(async () => {
@@ -138,7 +138,34 @@ describe('showing the grid', () => {
   })
 })
 
+describe('a grid changed in another window', () => {
+  it('is kept when only the visibility changes here', async () => {
+    const scene = receiveScene({ cellWidth: 50 })
+    setGridVisible(scene, false)
+    expect(await sent()).toEqual([{ cellWidth: 50, cellHeight: cell, offsetX: 0, offsetY: 0, visible: false }])
+  })
+
+  it('moves the box along, unless there is an unsaved alignment', async () => {
+    followGrid(receiveScene({ cellWidth: 50 }))
+    expect(alignmentBox.value!.width).toBe(150)
+    nudge()
+    followGrid(receiveScene({ cellWidth: 80 }))
+    expect(alignmentBox.value!.width).toBe(150)
+  })
+})
+
 describe('saving', () => {
+  it('does not send a half-typed size after the arrow keys', async () => {
+    nudge()
+    align(map.scene!, { ...alignmentBox.value!, width: 3 })
+    await vi.advanceTimersByTimeAsync(300)
+    expect(await sent()).toEqual([])
+    align(map.scene!, { ...alignmentBox.value!, width: 360 })
+    saveAlignment()
+    expect((await sent()).map(grid => grid.cellWidth)).toEqual([120])
+  })
+
+
   it('waits for the previous save, so the last one wins', async () => {
     let finish = () => {}
     put.mockReturnValueOnce(new Promise<void>(resolve => (finish = resolve)))

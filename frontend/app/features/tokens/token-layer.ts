@@ -4,7 +4,7 @@ import { tokenFootprint } from '~/lib/grid'
 import { tokensOfScene } from '~/lib/live-state'
 import type { Grid, Point } from '~/lib/types'
 import { themeColor } from '~/map/colors'
-import { loadTexture } from '~/map/textures'
+import { loadSharedTexture } from '~/map/textures'
 import type { MapApi, MapLayer } from '~/plugin-api/types'
 import { tokenPreview } from './tokens'
 import type { TokenPreview } from './tokens'
@@ -43,7 +43,7 @@ export const tokenLayer: MapLayer = {
 
     /** Loading is cached, so this is cheap to call on every draw. */
     const showImage = (sprite: Sprite, imageId: string) => {
-      loadTexture(fileUrl(map.campaignId, imageId))
+      loadSharedTexture(fileUrl(map.campaignId, imageId))
         .then((loaded) => {
           if (!sprite.destroyed && sprite.texture !== loaded) {
             sprite.texture = loaded

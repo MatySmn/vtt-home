@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { ALIGN_BOX_CELLS } from '~/lib/grid'
-import { align, alignmentBox, saveAlignment, setGridVisible } from './grid-state'
+import { align, alignmentBox, followGrid, saveAlignment, setGridVisible } from './grid-state'
 
 const { t } = useI18n()
 const editor = useEditorStore()
 
 const scene = computed(() => editor.map?.scene ?? null)
+
+watch(() => scene.value?.grid, () => scene.value && followGrid(scene.value), { deep: true })
 
 const gridVisible = computed({
   get: () => scene.value?.grid.visible ?? false,
@@ -36,7 +38,7 @@ const cellHeight = cellSize('height')
   <GmToolCard :title="t('grid.align')" @keydown.esc="editor.toolId = 'select'">
     <UiSwitch v-model="gridVisible" :label="t('grid.show')" />
     <!-- Saved on change, not on input: a half-typed size would reach the players. -->
-    <div class="size" @change="saveAlignment">
+    <div class="size" @change="saveAlignment" @keydown.enter="editor.toolId = 'select'">
       <UiTextField v-model="cellWidth" type="number" :step="0.1" :min="1" :label="t('grid.cellWidth')" />
       <span class="times" aria-hidden="true">×</span>
       <UiTextField v-model="cellHeight" type="number" :step="0.1" :min="1" :label="t('grid.cellHeight')" />

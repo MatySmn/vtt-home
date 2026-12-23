@@ -1,8 +1,8 @@
-import { api, campaignPath } from '~/lib/api'
-import { gridFromBox } from '~/lib/grid'
+import { campaignPath } from '~/lib/api'
+import { boxAround, gridFromBox } from '~/lib/grid'
 import type { GridBox } from '~/lib/grid'
+import { saveChange } from '~/lib/pending-changes'
 import type { Grid, Scene } from '~/lib/types'
-import { optimistic } from '../optimistic'
 
 const SAVE_DELAY_MS = 300
 
@@ -14,22 +14,8 @@ function current(scene: Scene): Scene {
   return useLiveStore().state?.scenes[scene.id] ?? scene
 }
 
-let lastSave: Promise<unknown> = Promise.resolve()
-
-function saveGrid(scene: Scene, grid: Grid): Promise<void> {
-  return optimistic(
-    () => {
-      const previous = current(scene).grid
-      current(scene).grid = grid
-      return () => (current(scene).grid = previous)
-    },
-    () => {
-      // One after the other: requests sent at the same time may arrive in any order.
-      const send = () => api.put(`${campaignPath(scene.campaignId)}/scenes/${scene.id}/grid`, grid)
-      lastSave = lastSave.then(send, send)
-      return lastSave
-    },
-  )
+function saveGrid(scene: Scene, grid: Grid) {
+  saveChange('scenes', scene, `${campaignPath(scene.campaignId)}/scenes/${scene.id}/grid`, { grid }, grid)
 }
 
 /** The scene whose aligned grid is not saved yet. */
@@ -38,6 +24,8 @@ let saveTimer = 0
 
 /** Changes the grid through the alignment box. The caller decides when to save it. */
 export function align(scene: Scene, box: GridBox) {
+  // A save still due from the arrow keys would send this change half done.
+  clearTimeout(saveTimer)
   alignmentBox.value = box
   unsavedScene = scene
 }
@@ -56,11 +44,18 @@ export function saveAlignmentSoon() {
   saveTimer = window.setTimeout(saveAlignment, SAVE_DELAY_MS)
 }
 
-/** Shows or hides the grid. Saves the box with it, which may be ahead of the grid in the scene. */
+/** Shows or hides the grid. Saves an unsaved alignment with it. */
 export function setGridVisible(scene: Scene, visible: boolean) {
   clearTimeout(saveTimer)
+  const box = unsavedScene && alignmentBox.value
   unsavedScene = null
-  if (alignmentBox.value) {
-    saveGrid(scene, gridFromBox(alignmentBox.value, visible))
+  saveGrid(scene, box ? gridFromBox(box, visible) : { ...current(scene).grid, visible })
+}
+
+/** Puts the box back on the grid after a rejected save or a change from another window. An unsaved alignment stays. */
+export function followGrid(scene: Scene) {
+  const box = alignmentBox.value
+  if (box && !unsavedScene) {
+    alignmentBox.value = boxAround(scene.grid, { x: box.x + box.width / 2, y: box.y + box.height / 2 })
   }
 }
