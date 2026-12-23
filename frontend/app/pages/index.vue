@@ -426,6 +426,11 @@ onMounted(load)
   text-decoration: none;
 }
 
+/* Inside the edge, where it is not cut off. */
+.card-link:focus-visible {
+  outline-offset: -2px;
+}
+
 .card-art {
   aspect-ratio: 16 / 10;
   margin-bottom: var(--space-2);

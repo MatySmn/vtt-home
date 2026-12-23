@@ -254,6 +254,11 @@ function saveName(scene: Scene, name: string) {
   text-shadow: 0 0 4px #000, 0 1px 2px #000;
 }
 
+/* Inside the edge, where it is not cut off. */
+.scene-link:focus-visible {
+  outline-offset: -2px;
+}
+
 .scene-name {
   overflow: hidden;
   text-overflow: ellipsis;
