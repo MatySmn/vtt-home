@@ -212,6 +212,11 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
   color: var(--color-text-secondary);
 }
 
+/* Inside the edge, where it is not cut off. */
+.tab :focus-visible {
+  outline-offset: -2px;
+}
+
 /* Saffron: the scene the game master is working on. */
 .tab.current {
   background: var(--glass-strong);
