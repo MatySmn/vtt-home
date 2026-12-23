@@ -1,0 +1,92 @@
+/* Design tokens from DESIGN.md. Components use the role tokens, not the scales. */
+:root {
+  --saffron-50: #fef8e7;
+  --saffron-100: #fdefc8;
+  --saffron-200: #fbe09a;
+  --saffron-300: #f9d270;
+  --saffron-400: #f8c85a;
+  --saffron-500: #f4b324;
+  --saffron-600: #d1920f;
+  --saffron-700: #a8740c;
+  --saffron-800: #7e570c;
+  --saffron-900: #573c0a;
+  --saffron-950: #2a1c03;
+
+  --espresso-50: #f4ebde;
+  --espresso-100: #ebe0d0;
+  --espresso-200: #dccdb9;
+  --espresso-300: #c8b8a4;
+  --espresso-400: #94826f;
+  --espresso-500: #76634f;
+  --espresso-600: #5a4636;
+  --espresso-700: #3f2f25;
+  --espresso-800: #261c16;
+  --espresso-900: #1b1410;
+  --espresso-950: #120d0a;
+
+  --success: #7fae6a;
+  --warning: #f08c2e;
+  --info: #86aee0;
+  --danger: #ff5f56;
+
+  --color-bg: var(--espresso-950);
+  --color-surface: var(--espresso-900);
+  --color-raised: var(--espresso-800);
+  --color-border: var(--espresso-700);
+  --color-border-strong: var(--espresso-600);
+  --color-text: var(--espresso-50);
+  --color-text-secondary: var(--espresso-300);
+  /* Muted text has enough contrast on bg and surface only, not on raised. */
+  --color-text-muted: var(--espresso-400);
+  --color-primary: var(--saffron-500);
+  --color-primary-hover: var(--saffron-400);
+  --color-on-primary: var(--saffron-950);
+  /* Honey marks what the players see. It always comes with a glow or a dark edge, so it shows on bright maps. */
+  --color-accent: var(--saffron-300);
+  --glow-accent: 0 0 6px rgb(249 210 112 / 0.85);
+  --color-danger: var(--danger);
+
+  --font-ui: 'Signika Variable', system-ui, sans-serif;
+  --text-sm: 12.5px;
+  --text-md: 14px;
+  --text-lg: 17px;
+  --text-xl: 24px;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --control-height: 32px;
+
+  /* Floating panels are dark, warm glass over the map. */
+  --glass: color-mix(in srgb, var(--espresso-900) 88%, transparent);
+  --glass-strong: color-mix(in srgb, var(--espresso-900) 97%, transparent);
+  --glass-edge: rgb(239 224 194 / 0.1);
+  --shadow-float: 0 0 18px rgb(0 0 0 / 0.85);
+  --raise: rgb(244 235 222 / 0.05);
+  --raise-hover: rgb(244 235 222 / 0.09);
+  --inset: rgb(0 0 0 / 0.35);
+
+  /* Saffron marks what the game master is doing: active, selected, hovered. */
+  --tint-primary: rgb(244 179 36 / 0.14);
+  --line-primary: rgb(248 200 90 / 0.55);
+  --glow-primary: 0 0 10px rgb(244 179 36 / 0.55);
+  --glow-hover: 0 0 8px rgb(248 200 90 / 0.3);
+  --focus-ring: 0 0 0 1px var(--saffron-400), 0 0 8px rgb(244 179 36 / 0.6);
+
+  color-scheme: dark;
+}
+
+/* Larger targets for fingers. */
+@media (pointer: coarse) {
+  :root {
+    --control-height: 40px;
+  }
+}

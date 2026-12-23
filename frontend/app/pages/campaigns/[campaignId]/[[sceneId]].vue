@@ -1,0 +1,277 @@
+<script setup lang="ts">
+import { openDialog } from '~/composables/useDialogs'
+import { ACCEPTED_MAP_TYPES, createScene, rotateScene } from '~/features/scenes/scenes'
+import { openTab, sceneTabs } from '~/features/scenes/scene-tabs'
+import { placingImageId, stopPlacing } from '~/features/tokens/placement'
+import { scenesInOrder } from '~/lib/live-state'
+import MapView from '~/map/MapView.vue'
+
+// Switching scenes keeps the page, its connection and its map renderer.
+definePageMeta({ key: route => `campaign-${route.params.campaignId}` })
+
+// The floating scene tabs, tool rail and side panel cover these edges of the map.
+const MAP_INSETS = { top: 52, right: 316, bottom: 8, left: 56 }
+
+const { t } = useI18n()
+const route = useRoute()
+const live = useLiveStore()
+const editor = useEditorStore()
+const { tools } = usePlugins()
+
+const campaignId = computed(() => route.params.campaignId as string)
+const sceneId = computed(() => route.params.sceneId as string | undefined)
+const scene = computed(() => (sceneId.value && live.state?.scenes[sceneId.value]) || null)
+const notFound = computed(() => live.status === 'notFound' || live.campaignDeleted)
+
+const fileInput = ref<HTMLInputElement>()
+const dropActive = ref(false)
+
+const disconnect = live.connect(`/api/campaigns/${campaignId.value}/live`)
+onBeforeUnmount(disconnect)
+
+watch(() => live.status, (status) => {
+  if (status === 'unauthorized') {
+    navigateTo({ path: '/login', query: { redirect: route.fullPath } })
+  }
+})
+
+const hasScenes = computed(() => Boolean(live.state && scenesInOrder(live.state).length))
+
+// Without a valid scene in the URL, open the first open tab. On the first visit
+// in this browser, open the live scene or else the first one.
+watch([() => live.state?.campaign.id, scene], () => {
+  if (!live.state) {
+    return
+  }
+  if (scene.value) {
+    openTab(campaignId.value, scene.value.id)
+    return
+  }
+  const tabs = sceneTabs(campaignId.value).value
+  const state = live.state
+  const fallback = tabs
+    ? tabs.find(id => state.scenes[id])
+    : state.campaign.liveSceneId ?? scenesInOrder(state)[0]?.id
+  if (fallback !== sceneId.value) {
+    navigateTo(`/campaigns/${campaignId.value}${fallback ? `/${fallback}` : ''}`, { replace: true })
+  }
+})
+
+watch(sceneId, () => {
+  editor.selectedTokenId = null
+  stopPlacing()
+})
+onBeforeUnmount(stopPlacing)
+
+const placingName = computed(() => (placingImageId.value && live.state?.tokenImages[placingImageId.value]?.name) || '')
+
+function upload(files: FileList | null | undefined) {
+  const file = files?.[0]
+  if (file) {
+    createScene(campaignId.value, file)
+  }
+}
+
+function onDrop(event: DragEvent) {
+  dropActive.value = false
+  upload(event.dataTransfer?.files)
+}
+
+function isTyping(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+}
+
+// Tool shortcuts and view keys work anywhere on the page except while typing.
+function onKeyDown(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target) || openDialog.value || !scene.value) {
+    return
+  }
+  if (event.key === 'Escape' && placingImageId.value) {
+    stopPlacing()
+    event.preventDefault()
+    return
+  }
+  const tool = tools.value.find(candidate => candidate.shortcut?.toLowerCase() === event.key.toLowerCase())
+  const view: Record<string, () => void> = {
+    '+': () => editor.map?.zoomBy(1.25),
+    '=': () => editor.map?.zoomBy(1.25),
+    '-': () => editor.map?.zoomBy(0.8),
+    '0': () => editor.map?.fitMap(),
+    'r': () => scene.value && rotateScene(scene.value),
+  }
+  if (tool) {
+    editor.toolId = tool.id
+  }
+  else if (view[event.key.toLowerCase()]) {
+    view[event.key.toLowerCase()]!()
+  }
+  else {
+    return
+  }
+  event.preventDefault()
+}
+
+onMounted(() => window.addEventListener('keydown', onKeyDown))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
+
+useHead({ title: () => [scene.value?.name, live.state?.campaign.name, 'vtt-home'].filter(Boolean).join(' · ') })
+</script>
+
+<template>
+  <div class="gm-view">
+    <div v-if="notFound" class="center">
+      <UiEmptyState icon="warning" :title="t('campaigns.notFound')">
+        <NuxtLink to="/" class="link">
+          {{ t('campaigns.all') }}
+        </NuxtLink>
+      </UiEmptyState>
+    </div>
+
+    <template v-else-if="live.state">
+      <MapView view="gm" :campaign-id="campaignId" :scene="scene" :insets="MAP_INSETS" />
+
+      <div v-if="!scene && hasScenes" class="center">
+        <div class="center-card float">
+          <UiIcon icon="map" :size="34" class="dim" />
+          <h2>{{ t('scenes.noneOpenTitle') }}</h2>
+          <p class="hint">
+            {{ t('scenes.noneOpenText') }}
+          </p>
+        </div>
+      </div>
+
+      <div
+        v-else-if="!scene"
+        class="center upload"
+        :class="{ 'drop-active': dropActive }"
+        @dragover.prevent="dropActive = true"
+        @dragleave.self="dropActive = false"
+        @drop.prevent="onDrop"
+      >
+        <input
+          ref="fileInput"
+          type="file"
+          class="visually-hidden"
+          :accept="ACCEPTED_MAP_TYPES"
+          tabindex="-1"
+          @change="upload(($event.target as HTMLInputElement).files)"
+        >
+        <UiEmptyState icon="map" :title="t('scenes.emptyTitle')" :text="t('scenes.emptyText')">
+          <UiButton variant="primary" icon="upload" @click="fileInput?.click()">
+            {{ t('scenes.chooseImage') }}
+          </UiButton>
+        </UiEmptyState>
+      </div>
+
+      <GmTopBar :campaign="live.state.campaign" :scene="scene" />
+      <template v-if="scene">
+        <GmToolRail />
+        <GmToolPanel />
+      </template>
+      <GmSidePanel />
+      <GmConnectionBanner />
+
+      <div v-if="placingImageId" class="banner" role="status">
+        <UiIcon icon="token" :size="16" class="placing-icon" />
+        <span>{{ t('tokens.placing', { name: placingName }) }}</span>
+        <span class="hint">{{ t('tokens.placingKeys') }}</span>
+        <button type="button" class="banner-close" :aria-label="t('common.cancel')" @click="stopPlacing">
+          <UiIcon icon="close" :size="14" />
+        </button>
+      </div>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.gm-view {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 1px 1px, var(--espresso-800) 1px, transparent 0) 0 0 / 24px 24px,
+    var(--color-bg);
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+}
+
+.center-card {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: min(380px, calc(100vw - 32px));
+  padding: var(--space-6);
+  text-align: center;
+}
+
+.center-card h2 {
+  margin-top: var(--space-1);
+  font-size: 18px;
+}
+
+.dim {
+  color: var(--color-text-muted);
+}
+
+.upload {
+  margin: 52px 316px 8px 56px;
+  border: 2px dashed transparent;
+  border-radius: var(--radius-lg);
+  transition: border-color 0.12s, background-color 0.12s;
+}
+
+.drop-active {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--saffron-500) 6%, transparent);
+}
+
+.link {
+  font-weight: 600;
+}
+
+/* A hint bar under the scene tabs while an action waits for a click on the map. */
+.banner {
+  position: absolute;
+  z-index: 12;
+  top: 52px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: calc(100vw - 440px);
+  padding: 6px 6px 6px 12px;
+  border: 1px solid #000;
+  border-radius: var(--radius-sm);
+  background: var(--glass);
+  box-shadow: var(--shadow-float), inset 0 0 0 1px var(--glass-edge);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.placing-icon {
+  color: var(--saffron-400);
+}
+
+.banner-close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  color: var(--color-text-secondary);
+}
+
+.banner-close:hover {
+  background: var(--raise-hover);
+  color: var(--color-text);
+}
+</style>

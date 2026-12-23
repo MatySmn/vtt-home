@@ -1,0 +1,169 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "rename": "Rename",
+    "close": "Close",
+    "apply": "Apply",
+    "name": "Name",
+    "moreActions": "More actions"
+  },
+  "errors": {
+    "bad_request": "The request was invalid.",
+    "unauthorized": "Please sign in again.",
+    "wrong_password": "That password isn't right.",
+    "not_found": "This no longer exists.",
+    "invalid_name": "Enter a name with 1 to 100 characters.",
+    "invalid_value": "This value isn't allowed.",
+    "file_too_large": "This file is too large.",
+    "unsupported_image": "Use a PNG, JPEG or WebP image.",
+    "image_too_large": "This image has too many pixels.",
+    "image_unreadable": "This image can't be read.",
+    "internal": "Something went wrong on the server.",
+    "network": "The server can't be reached."
+  },
+  "app": {
+    "tagline": "A virtual tabletop for in-person play"
+  },
+  "auth": {
+    "title": "Sign in to vtt-home",
+    "password": "Password",
+    "submit": "Sign in",
+    "signOut": "Sign out"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "backToCampaign": "Back to the campaign",
+    "sections": {
+      "general": "General",
+      "board": "Board",
+      "plugins": "Plugins",
+      "danger": "Danger zone"
+    },
+    "cover": "Cover image",
+    "coverHint": "Shown on the start page. Without one, a pattern is used.",
+    "changeCover": "Change image",
+    "chooseCover": "Choose image",
+    "removeCover": "Remove",
+    "noPluginsTitle": "No plugins installed",
+    "noPluginsText": "Plugins add features to vtt-home. Installed plugins are switched on here, for each campaign.",
+    "deleteCampaign": "Delete campaign",
+    "deleteCampaignHint": "Deletes all scenes, tokens and images of this campaign.",
+    "gridOnDisplay": "Show the grid on the shared display",
+    "gridOnDisplayHint": "When off, only the game master sees the grid.",
+    "snap": "Snap tokens to the grid",
+    "snapHint": "Holding Alt while dragging does the opposite."
+  },
+  "campaigns": {
+    "title": "Campaigns",
+    "new": "New campaign",
+    "newTitle": "New campaign",
+    "deleteTitle": "Delete this campaign?",
+    "deleteMessage": "“{name}” will be deleted with all its scenes, tokens and images. This can't be undone.",
+    "sceneCount": "No scenes | 1 scene | {count} scenes",
+    "emptyTitle": "Create your first campaign",
+    "emptyText": "A campaign holds the maps and tokens you prepare for one group.",
+    "notFound": "This campaign doesn't exist.",
+    "all": "All campaigns",
+    "create": "Create",
+    "continue": "Continue",
+    "lastPlayed": "Last played",
+    "neverPlayed": "not played yet",
+    "more": "More campaigns",
+    "dropCover": "Drop to use as cover",
+    "uploadingCover": "Uploading cover…"
+  },
+  "scenes": {
+    "panel": "Scenes",
+    "new": "New scene",
+    "uploading": "Uploading…",
+    "liveHint": "The players see this scene",
+    "showToPlayers": "Show to players",
+    "stopShowing": "Stop showing",
+    "deleteTitle": "Delete this scene?",
+    "deleteMessage": "“{name}” will be deleted with its tokens. This can't be undone.",
+    "emptyTitle": "Add a map",
+    "emptyText": "Drop an image here or choose one. PNG, JPEG or WebP.",
+    "chooseImage": "Choose image",
+    "emptyListTitle": "No scenes yet",
+    "emptyListText": "Add a map image, or drop one here.",
+    "closeTab": "Close tab",
+    "noneOpenTitle": "No scene open",
+    "noneOpenText": "Open a scene on the right or add a new one."
+  },
+  "folders": {
+    "newName": "New folder",
+    "newSubfolder": "New subfolder",
+    "deleteTitle": "Delete this folder?",
+    "deleteMessage": "“{name}” will be deleted. Everything in it moves up one level.",
+    "empty": "Empty",
+    "short": "Folder"
+  },
+  "tokens": {
+    "panel": "Tokens",
+    "addImages": "Add images",
+    "emptyTitle": "No token images yet",
+    "emptyText": "Add images, then drag them onto the map or click them.",
+    "deleteImageTitle": "Delete this image?",
+    "deleteImageMessage": "“{name}” will be deleted. Tokens using it are removed from all scenes ({count}).",
+    "size": "Size",
+    "sizeOption": "{size} squares",
+    "removeToken": "Remove token",
+    "place": "Place {name}",
+    "placing": "Click the map to place {name}",
+    "placingKeys": "⇧ several · Esc cancels"
+  },
+  "features": {
+    "scenes": "Scenes",
+    "tokens": "Tokens",
+    "grid": "Grid",
+    "playerView": "Player view",
+    "ping": "Ping"
+  },
+  "tools": {
+    "select": "Select",
+    "grid": "Grid",
+    "frame": "Player view"
+  },
+  "grid": {
+    "show": "Show grid",
+    "instructions": "Draw a box over 3 × 3 squares of the map.",
+    "cellWidth": "Width (px)",
+    "cellHeight": "Height (px)"
+  },
+  "frame": {
+    "fitMap": "Show whole map"
+  },
+  "display": {
+    "button": "Shared display",
+    "title": "Shared display",
+    "text": "Open this link on the screen your players look at.",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "open": "Open",
+    "reset": "Reset link",
+    "resetTitle": "Reset the display link?",
+    "resetMessage": "Screens using the current link stop showing the map. You'll have to open the new link on them.",
+    "connected": "No display connected | 1 display connected | {count} displays connected",
+    "waiting": "Waiting for the game master…",
+    "invalidTitle": "This link is no longer valid",
+    "invalidText": "Ask the game master for the current link.",
+    "fullscreen": "Full screen",
+    "showing": "Players see “{name}”",
+    "nothingShown": "Players see no scene right now"
+  },
+  "map": {
+    "label": "Map",
+    "fit": "Fit map to screen",
+    "rotate": "Rotate map"
+  },
+  "connection": {
+    "reconnecting": "Connection lost. Reconnecting…",
+    "online": "Connected"
+  },
+  "sidebar": {
+    "open": "Open side bar",
+    "collapse": "Collapse"
+  }
+}

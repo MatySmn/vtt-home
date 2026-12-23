@@ -1,0 +1,169 @@
+{
+  "common": {
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "rename": "Umbenennen",
+    "close": "Schließen",
+    "apply": "Übernehmen",
+    "name": "Name",
+    "moreActions": "Weitere Aktionen"
+  },
+  "errors": {
+    "bad_request": "Die Anfrage war ungültig.",
+    "unauthorized": "Bitte melde dich erneut an.",
+    "wrong_password": "Das Passwort stimmt nicht.",
+    "not_found": "Das gibt es nicht mehr.",
+    "invalid_name": "Gib einen Namen mit 1 bis 100 Zeichen ein.",
+    "invalid_value": "Dieser Wert ist nicht erlaubt.",
+    "file_too_large": "Die Datei ist zu groß.",
+    "unsupported_image": "Verwende ein PNG-, JPEG- oder WebP-Bild.",
+    "image_too_large": "Das Bild hat zu viele Pixel.",
+    "image_unreadable": "Das Bild kann nicht gelesen werden.",
+    "internal": "Auf dem Server ist etwas schiefgelaufen.",
+    "network": "Der Server ist nicht erreichbar."
+  },
+  "app": {
+    "tagline": "Ein virtueller Spieltisch für Runden vor Ort"
+  },
+  "auth": {
+    "title": "Bei vtt-home anmelden",
+    "password": "Passwort",
+    "submit": "Anmelden",
+    "signOut": "Abmelden"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "language": "Sprache",
+    "backToCampaign": "Zurück zur Spielrunde",
+    "sections": {
+      "general": "Allgemein",
+      "board": "Spielfeld",
+      "plugins": "Plugins",
+      "danger": "Gefahrenbereich"
+    },
+    "cover": "Titelbild",
+    "coverHint": "Erscheint auf der Startseite. Ohne Bild gibt es ein Muster.",
+    "changeCover": "Bild ändern",
+    "chooseCover": "Bild wählen",
+    "removeCover": "Entfernen",
+    "noPluginsTitle": "Keine Plugins installiert",
+    "noPluginsText": "Plugins erweitern vtt-home. Installierte Plugins schaltest du hier ein, für jede Spielrunde einzeln.",
+    "deleteCampaign": "Spielrunde löschen",
+    "deleteCampaignHint": "Löscht alle Szenen, Tokens und Bilder dieser Spielrunde.",
+    "gridOnDisplay": "Raster auf dem gemeinsamen Bildschirm zeigen",
+    "gridOnDisplayHint": "Ausgeschaltet sieht nur die Spielleitung das Raster.",
+    "snap": "Tokens am Raster einrasten",
+    "snapHint": "Alt beim Ziehen kehrt das um."
+  },
+  "campaigns": {
+    "title": "Spielrunden",
+    "new": "Neue Spielrunde",
+    "newTitle": "Neue Spielrunde",
+    "deleteTitle": "Diese Spielrunde löschen?",
+    "deleteMessage": "„{name}“ wird mit allen Szenen, Tokens und Bildern gelöscht. Das lässt sich nicht rückgängig machen.",
+    "sceneCount": "Keine Szenen | 1 Szene | {count} Szenen",
+    "emptyTitle": "Leg deine erste Spielrunde an",
+    "emptyText": "Eine Spielrunde enthält die Karten und Tokens, die du für eine Gruppe vorbereitest.",
+    "notFound": "Diese Spielrunde gibt es nicht.",
+    "all": "Alle Spielrunden",
+    "create": "Anlegen",
+    "continue": "Weiterspielen",
+    "lastPlayed": "Zuletzt gespielt",
+    "neverPlayed": "noch nicht gespielt",
+    "more": "Weitere Spielrunden",
+    "dropCover": "Loslassen für ein neues Titelbild",
+    "uploadingCover": "Titelbild wird hochgeladen…"
+  },
+  "scenes": {
+    "panel": "Szenen",
+    "new": "Neue Szene",
+    "uploading": "Wird hochgeladen…",
+    "liveHint": "Die Spieler sehen diese Szene",
+    "showToPlayers": "Den Spielern zeigen",
+    "stopShowing": "Nicht mehr zeigen",
+    "deleteTitle": "Diese Szene löschen?",
+    "deleteMessage": "„{name}“ wird mit ihren Tokens gelöscht. Das lässt sich nicht rückgängig machen.",
+    "emptyTitle": "Karte hinzufügen",
+    "emptyText": "Zieh ein Bild hierher oder wähle eines aus. PNG, JPEG oder WebP.",
+    "chooseImage": "Bild auswählen",
+    "emptyListTitle": "Noch keine Szenen",
+    "emptyListText": "Füge ein Kartenbild hinzu oder zieh eines hierher.",
+    "closeTab": "Tab schließen",
+    "noneOpenTitle": "Keine Szene geöffnet",
+    "noneOpenText": "Öffne rechts eine Szene oder lege eine neue an."
+  },
+  "folders": {
+    "newName": "Neuer Ordner",
+    "newSubfolder": "Neuer Unterordner",
+    "deleteTitle": "Diesen Ordner löschen?",
+    "deleteMessage": "„{name}“ wird gelöscht. Sein Inhalt rückt eine Ebene nach oben.",
+    "empty": "Leer",
+    "short": "Ordner"
+  },
+  "tokens": {
+    "panel": "Tokens",
+    "addImages": "Bilder hinzufügen",
+    "emptyTitle": "Noch keine Token-Bilder",
+    "emptyText": "Füge Bilder hinzu und zieh sie auf die Karte oder klick sie an.",
+    "deleteImageTitle": "Dieses Bild löschen?",
+    "deleteImageMessage": "„{name}“ wird gelöscht. Tokens mit diesem Bild verschwinden aus allen Szenen ({count}).",
+    "size": "Größe",
+    "sizeOption": "{size} Felder",
+    "removeToken": "Token entfernen",
+    "place": "{name} platzieren",
+    "placing": "Klicke auf die Karte, um {name} zu platzieren",
+    "placingKeys": "⇧ mehrmals · Esc bricht ab"
+  },
+  "features": {
+    "scenes": "Szenen",
+    "tokens": "Tokens",
+    "grid": "Raster",
+    "playerView": "Spieleransicht",
+    "ping": "Ping"
+  },
+  "tools": {
+    "select": "Auswählen",
+    "grid": "Raster",
+    "frame": "Spieleransicht"
+  },
+  "grid": {
+    "show": "Raster anzeigen",
+    "instructions": "Zieh einen Rahmen über 3 × 3 Felder der Karte.",
+    "cellWidth": "Breite (px)",
+    "cellHeight": "Höhe (px)"
+  },
+  "frame": {
+    "fitMap": "Ganze Karte zeigen"
+  },
+  "display": {
+    "button": "Gemeinsamer Bildschirm",
+    "title": "Gemeinsamer Bildschirm",
+    "text": "Öffne diesen Link auf dem Bildschirm, auf den deine Spieler schauen.",
+    "copy": "Link kopieren",
+    "copied": "Link kopiert",
+    "open": "Öffnen",
+    "reset": "Link zurücksetzen",
+    "resetTitle": "Display-Link zurücksetzen?",
+    "resetMessage": "Bildschirme mit dem bisherigen Link zeigen die Karte nicht mehr an. Du musst dort den neuen Link öffnen.",
+    "connected": "Kein Display verbunden | 1 Display verbunden | {count} Displays verbunden",
+    "waiting": "Warte auf die Spielleitung…",
+    "invalidTitle": "Dieser Link ist nicht mehr gültig",
+    "invalidText": "Frag die Spielleitung nach dem aktuellen Link.",
+    "fullscreen": "Vollbild",
+    "showing": "Spieler sehen „{name}“",
+    "nothingShown": "Spieler sehen gerade keine Szene"
+  },
+  "map": {
+    "label": "Karte",
+    "fit": "Karte einpassen",
+    "rotate": "Karte drehen"
+  },
+  "connection": {
+    "reconnecting": "Verbindung unterbrochen. Verbinde neu…",
+    "online": "Verbunden"
+  },
+  "sidebar": {
+    "open": "Seitenleiste öffnen",
+    "collapse": "Einklappen"
+  }
+}
