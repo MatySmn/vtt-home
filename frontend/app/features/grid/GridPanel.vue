@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ALIGN_BOX_CELLS } from '~/lib/grid'
-import { alignmentBox, applyAlignment, saveGrid } from './grid-state'
+import { align, alignmentBox, saveAlignment, setGridVisible } from './grid-state'
 
 const { t } = useI18n()
 const editor = useEditorStore()
@@ -11,7 +11,7 @@ const gridVisible = computed({
   get: () => scene.value?.grid.visible ?? false,
   set: (visible) => {
     if (scene.value) {
-      saveGrid(scene.value, { ...scene.value.grid, visible })
+      setGridVisible(scene.value, visible)
     }
   },
 })
@@ -22,40 +22,24 @@ function cellSize(axis: 'width' | 'height') {
     get: () => Math.round(((alignmentBox.value?.[axis] ?? 0) / ALIGN_BOX_CELLS) * 10) / 10,
     set: (size: number | string) => {
       const value = Number(size)
-      if (alignmentBox.value && value > 0) {
-        alignmentBox.value = { ...alignmentBox.value, [axis]: value * ALIGN_BOX_CELLS }
+      if (scene.value && alignmentBox.value && value >= 1) {
+        align(scene.value, { ...alignmentBox.value, [axis]: value * ALIGN_BOX_CELLS })
       }
     },
   })
 }
 const cellWidth = cellSize('width')
 const cellHeight = cellSize('height')
-
-function apply() {
-  if (editor.map) {
-    applyAlignment(editor.map)
-  }
-}
 </script>
 
 <template>
-  <GmToolCard :title="t('tools.grid')">
+  <GmToolCard :title="t('grid.align')" @keydown.esc="editor.toolId = 'select'">
     <UiSwitch v-model="gridVisible" :label="t('grid.show')" />
-    <p class="hint">
-      {{ t('grid.instructions') }}
-    </p>
-    <div class="size">
+    <!-- Saved on change, not on input: a half-typed size would reach the players. -->
+    <div class="size" @change="saveAlignment">
       <UiTextField v-model="cellWidth" type="number" :step="0.1" :min="1" :label="t('grid.cellWidth')" />
       <span class="times" aria-hidden="true">×</span>
       <UiTextField v-model="cellHeight" type="number" :step="0.1" :min="1" :label="t('grid.cellHeight')" />
-    </div>
-    <div class="actions">
-      <UiButton size="sm" variant="ghost" @click="editor.toolId = 'select'">
-        {{ t('common.cancel') }}
-      </UiButton>
-      <UiButton size="sm" variant="primary" icon="check" @click="apply">
-        {{ t('common.apply') }}
-      </UiButton>
     </div>
   </GmToolCard>
 </template>

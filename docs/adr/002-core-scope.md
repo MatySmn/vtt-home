@@ -21,7 +21,7 @@ The core provides:
   and shown to the players. The game master can prepare other scenes while
   one is live.
 - **Nested folders** for scenes and token images.
-- **A grid** that is aligned by drawing a box over a few cells of the map. It
+- **A grid** that is aligned by fitting a box to a few cells of the map. It
   can be shown or hidden, also only on the shared display.
 - **Tokens** from an image library per campaign. They can be placed, moved
   with snapping to the grid, renamed, resized and removed.

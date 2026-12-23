@@ -19,10 +19,4 @@ defineProps<{ title: string }>()
   width: 264px;
   padding: var(--space-3);
 }
-
-.tool-card :deep(.actions) {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-}
 </style>

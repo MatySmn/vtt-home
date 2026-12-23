@@ -33,6 +33,7 @@ function startDrag(pointer: MapPointer, map: MapApi): PointerDrag | void {
     return
   }
   return {
+    exact: corner >= 0,
     move: p => (draggedFrame.value = next(p)),
     end: (p) => {
       draggedFrame.value = null

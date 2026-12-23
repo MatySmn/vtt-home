@@ -30,6 +30,8 @@
   --danger: #ff5f56;
 
   --color-bg: var(--espresso-950);
+  /* Behind the map, so nothing competes with it. */
+  --color-map: #000;
   --color-surface: var(--espresso-900);
   --color-raised: var(--espresso-800);
   --color-border: var(--espresso-700);

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { MapPointer } from '~/plugin-api/types'
-import { attachInput } from './input'
+import type { MapPointer, PointerDrag } from '~/plugin-api/types'
+import { attachInput, LONG_PRESS_MS } from './input'
 
 class FakeInput {}
 
@@ -12,8 +12,8 @@ const handlers = {
     const point = { x: event.clientX, y: event.clientY }
     return { screen: point, world: point, altKey: false, shiftKey: false }
   },
-  pointerDown: vi.fn(() => drag),
-  canLongPress: () => false,
+  pointerDown: vi.fn((): PointerDrag => drag),
+  canLongPress: vi.fn(() => false),
   longPress: vi.fn(),
   pressing: vi.fn(),
   hover: vi.fn(),
@@ -80,6 +80,36 @@ describe('touch', () => {
     touch('pointerup', 2)
     touch('pointermove', 1, 50, 0)
     expect(handlers.pan).not.toHaveBeenCalled()
+  })
+})
+
+describe('long press', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    Object.assign(window, { setTimeout })
+    handlers.canLongPress.mockReturnValue(true)
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    handlers.canLongPress.mockReturnValue(false)
+  })
+
+  it('replaces a drag that holds still', () => {
+    touch('pointerdown', 1)
+    vi.advanceTimersByTime(LONG_PRESS_MS)
+    expect(handlers.longPress).toHaveBeenCalled()
+    expect(drag.cancel).toHaveBeenCalled()
+  })
+
+  it('does not interrupt an exact drag', () => {
+    handlers.pointerDown.mockReturnValueOnce({ ...drag, exact: true })
+    touch('pointerdown', 1)
+    vi.advanceTimersByTime(LONG_PRESS_MS)
+    expect(handlers.pressing).not.toHaveBeenCalled()
+    expect(handlers.longPress).not.toHaveBeenCalled()
+    touch('pointermove', 1, 5, 5)
+    expect(drag.move).toHaveBeenCalled()
   })
 })
 

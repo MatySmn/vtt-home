@@ -60,3 +60,14 @@ export function boxAround(grid: Grid, point: Point): GridBox {
 export function boxFromCorners(a: Point, b: Point): GridBox {
   return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(b.x - a.x), height: Math.abs(b.y - a.y) }
 }
+
+/** The center of the part of the map that shows in an area, or of the whole map when none of it does. */
+export function visibleCenter(map: Rect, area: Rect): Point {
+  const left = Math.max(map.x, area.x)
+  const top = Math.max(map.y, area.y)
+  const right = Math.min(map.x + map.width, area.x + area.width)
+  const bottom = Math.min(map.y + map.height, area.y + area.height)
+  return right > left && bottom > top
+    ? { x: (left + right) / 2, y: (top + bottom) / 2 }
+    : { x: map.x + map.width / 2, y: map.y + map.height / 2 }
+}

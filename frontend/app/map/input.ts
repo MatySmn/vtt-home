@@ -83,7 +83,7 @@ export function attachInput(element: HTMLElement, handlers: InputHandlers): () =
     const toolButton = event.button === 0 && !spaceHeld
     const drag = toolButton ? handlers.pointerDown(pointer) : undefined
     gesture = drag ? { kind: 'drag', drag } : { kind: 'pan', last: pointer.screen }
-    if (toolButton) {
+    if (toolButton && !drag?.exact) {
       startLongPress(pointer)
     }
   }

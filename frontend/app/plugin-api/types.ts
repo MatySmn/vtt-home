@@ -1,6 +1,6 @@
 import type { Component } from 'vue'
 import type { Container } from 'pixi.js'
-import type { Camera } from '~/map/camera'
+import type { Camera, Insets } from '~/map/camera'
 import type { LiveState } from '~/lib/live-state'
 import type { Point, Scene, Size } from '~/lib/types'
 
@@ -60,7 +60,7 @@ export interface MapTool {
   onDeactivate?: (map: MapApi) => void
   /** Returns a drag to take over the pointer, or nothing to let the map pan. */
   onPointerDown?: (pointer: MapPointer, map: MapApi) => PointerDrag | void
-  /** Called when the pointer is held still. The core tools ping here. */
+  /** Called when the pointer is held still. Most core tools ping here. */
   onLongPress?: (pointer: MapPointer, map: MapApi) => void
   /** Called when a mouse moves over the map without a button pressed, and with null when it leaves. */
   onHover?: (pointer: MapPointer | null, map: MapApi) => void
@@ -68,7 +68,10 @@ export interface MapTool {
   onKeyDown?: (event: KeyboardEvent, map: MapApi) => boolean
 }
 
+/** A drag ends without another call when the tool or the scene changes. Tools clean up in onDeactivate. */
 export interface PointerDrag {
+  /** Holding still does not become a long press, for corners that are placed slowly and exactly. */
+  exact?: boolean
   move: (pointer: MapPointer) => void
   end: (pointer: MapPointer) => void
   cancel: () => void
@@ -114,6 +117,8 @@ export interface MapApi {
   readonly state: LiveState | null
   readonly camera: Camera
   readonly viewport: Size
+  /** The edges of the viewport that floating panels cover. */
+  readonly insets: Insets
   /** The value of a plugin's setting in this campaign. */
   setting: (pluginId: string, key: string) => unknown
   screenToWorld: (point: Point) => Point
