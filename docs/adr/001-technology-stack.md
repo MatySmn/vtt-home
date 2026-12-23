@@ -9,7 +9,7 @@ vtt-home is rebuilt on the basis of a working prototype. It connects several
 devices at the same time, such as the game master's screen, a shared display
 and controllers, and keeps them in sync in real time. The map is rendered in
 the browser. vtt-home can run on a single machine or on a server with several
-users. Features are built as plugins (see [ADR-002](002-plugin-system.md)).
+users. Features are built as plugins (see [ADR-003](003-plugin-system.md)).
 
 ## Decision
 

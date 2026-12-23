@@ -25,8 +25,9 @@ Visual foundations of vtt-home.
 - **Saffron** is the brand color and the color of primary actions.
 - **Espresso** is the neutral scale: warm, dark browns for surfaces and warm
   cream for text.
-- **Cream** (`#efe0c2`) is the accent. It marks what players see, such as the
-  live scene, the player view frame and pings.
+- **Honey** (`saffron-300`) is the accent. It marks what players see, such as
+  the live scene, the player view frame and pings. On the map it always has a
+  dark edge and a glow, so it shows on bright and dark maps alike.
 
 ### Semantic colors
 
@@ -44,7 +45,7 @@ Visual foundations of vtt-home.
 | Primary | `saffron-500` |
 | Primary hover | `saffron-400` |
 | Text on primary | `saffron-950` |
-| Accent | Cream |
+| Accent | `saffron-300` |
 | Background | `espresso-950` |
 | Surface | `espresso-900` |
 | Raised surface | `espresso-800` |
@@ -58,3 +59,31 @@ Visual foundations of vtt-home.
 
 - Text on saffron is always dark (`saffron-950`), never white.
 - Saffron is used for the brand and primary actions. Large areas use espresso.
+
+## Typography
+
+- **Typeface:** Signika, shipped with the app, so no external font service is
+  needed. Fallback: `system-ui`.
+- **Sizes:** 12.5 px (small), 14 px (body), 17 px (headings), 24 px (titles).
+- **Weights:** 400 for text, 600 for headings and buttons.
+
+## Interface
+
+- **Floating panels** over the map are dark, warm glass: `espresso-900` at
+  88 %, a 1 px black border, a faint cream inner edge, a strong shadow and an
+  8 px blur.
+- **Shapes:** radii of 4, 6 and 8 px. Controls are 32 px high, 40 px on touch
+  screens.
+- **Accents have a fixed meaning.** Saffron marks what the game master is
+  doing: the active tool, the selection, the current scene, the main button.
+  Honey (`saffron-300`) marks what the players see: the live scene, the player
+  view, pings. It always has a glow or a dark edge, so it shows on bright maps.
+- **Section titles** are small, uppercase and followed by a fading line.
+- **Icons** are 24 × 24 with a 1.8 px round stroke (`frontend/app/lib/icons.ts`),
+  drawn small: 15 px in small buttons, 17 px in buttons, 19 px in the tool rail.
+  Plugin icons use the same style.
+- **Quiet status.** A state such as "live" is a small dot and a word, not a
+  badge. Rare actions such as stopping the live scene sit in menus and popovers.
+- **Context beside the object.** Options for a token appear next to it after a
+  click, never while it is being moved.
+- **No permanent hint texts.** Help appears briefly where the action happens.
