@@ -1,6 +1,10 @@
 package auth
 
 import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -24,5 +28,25 @@ func TestSessions(t *testing.T) {
 	}
 	if New("changed").validSession(session, now) {
 		t.Error("a session survives a password change")
+	}
+}
+
+func TestParallelGuessesWaitForEachOther(t *testing.T) {
+	mux := http.NewServeMux()
+	New("secret").Register(mux)
+	started := time.Now()
+	var guesses sync.WaitGroup
+	for range 3 {
+		guesses.Go(func() {
+			recorder := httptest.NewRecorder()
+			mux.ServeHTTP(recorder, httptest.NewRequest("POST", "/api/auth/login", strings.NewReader(`{"password":"guess"}`)))
+			if recorder.Code != http.StatusUnauthorized {
+				t.Errorf("got status %d", recorder.Code)
+			}
+		})
+	}
+	guesses.Wait()
+	if elapsed := time.Since(started); elapsed < 3*failedLoginDelay {
+		t.Errorf("3 guesses took only %v", elapsed)
 	}
 }

@@ -41,7 +41,9 @@ type Image struct {
 }
 
 // Prepare checks an uploaded image and scales it down to maxEdge if it is
-// larger. With thumbEdge > 0 it also returns a thumbnail of that size.
+// larger. Photos that rely on EXIF to be turned upright are turned for real, so
+// their size is the one browsers show. With thumbEdge > 0 it also returns a
+// thumbnail of that size.
 func Prepare(data []byte, maxEdge, thumbEdge int) (img Image, thumb Image, err error) {
 	if !isSupported(http.DetectContentType(data)) {
 		return Image{}, Image{}, httpx.ErrUnsupportedImage
@@ -54,24 +56,23 @@ func Prepare(data []byte, maxEdge, thumbEdge int) (img Image, thumb Image, err e
 		return Image{}, Image{}, httpx.ErrImageTooLarge
 	}
 	img = Image{Data: data, Width: config.Width, Height: config.Height}
-	needsScaling := max(config.Width, config.Height) > maxEdge
-	if !needsScaling && thumbEdge == 0 {
-		return img, Image{}, nil
-	}
+	orientation := exifOrientation(data)
+	needsEncoding := max(config.Width, config.Height) > maxEdge || orientation != upright
 
 	decodeSlot <- struct{}{}
 	defer func() { <-decodeSlot }()
+	// Images that stay as they are get decoded too, to reject damaged files.
 	source, _, err := image.Decode(bytes.NewReader(data))
 	if err != nil {
 		return Image{}, Image{}, httpx.ErrImageUnreadable
 	}
-	if needsScaling {
-		if img, err = scaleDown(source, maxEdge); err != nil {
+	if needsEncoding {
+		if img, err = scaleDown(source, maxEdge, orientation); err != nil {
 			return Image{}, Image{}, err
 		}
 	}
 	if thumbEdge > 0 {
-		if thumb, err = scaleDown(source, thumbEdge); err != nil {
+		if thumb, err = scaleDown(source, thumbEdge, orientation); err != nil {
 			return Image{}, Image{}, err
 		}
 	}
@@ -86,12 +87,13 @@ func isSupported(contentType string) bool {
 	return false
 }
 
-// scaleDown fits the image into maxEdge and encodes it as JPEG, or as PNG if
-// it has transparent parts.
-func scaleDown(source image.Image, maxEdge int) (Image, error) {
+// scaleDown fits the image into maxEdge, turns it upright and encodes it as
+// JPEG, or as PNG if it has transparent parts.
+func scaleDown(source image.Image, maxEdge, orientation int) (Image, error) {
 	width, height := fitWithin(source.Bounds().Dx(), source.Bounds().Dy(), maxEdge)
 	scaled := image.NewRGBA(image.Rect(0, 0, width, height))
 	draw.BiLinear.Scale(scaled, scaled.Bounds(), source, source.Bounds(), draw.Src, nil)
+	scaled = turnUpright(scaled, orientation)
 
 	var buffer bytes.Buffer
 	var err error
@@ -100,7 +102,7 @@ func scaleDown(source image.Image, maxEdge int) (Image, error) {
 	} else {
 		err = png.Encode(&buffer, scaled)
 	}
-	return Image{Data: buffer.Bytes(), Width: width, Height: height}, err
+	return Image{Data: buffer.Bytes(), Width: scaled.Bounds().Dx(), Height: scaled.Bounds().Dy()}, err
 }
 
 func fitWithin(width, height, maxEdge int) (int, int) {

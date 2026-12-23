@@ -99,11 +99,9 @@ func (a *API) resetDisplayKey(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	err = a.updateCampaign(w, r, ids[0], `UPDATE campaigns SET display_key = $2 WHERE id = $1 RETURNING `+campaignColumns, rand.Text())
-	if err == nil {
-		a.hub.Disconnect(ids[0], realtime.RoleDisplay, realtime.CloseNotFound)
-	}
-	return err
+	// Runs while the campaign is still locked, so it cannot hit a display that already joined with the new key.
+	disconnect := func() { a.hub.Disconnect(ids[0], realtime.RoleDisplay, realtime.CloseNotFound) }
+	return a.updateCampaign(w, r, ids[0], `UPDATE campaigns SET display_key = $2 WHERE id = $1 RETURNING `+campaignColumns, rand.Text(), disconnect)
 }
 
 func (a *API) setLiveScene(w http.ResponseWriter, r *http.Request) error {
@@ -124,13 +122,14 @@ func (a *API) setLiveScene(w http.ResponseWriter, r *http.Request) error {
 	return a.updateCampaign(w, r, ids[0], `UPDATE campaigns SET live_scene_id = $2 WHERE id = $1 RETURNING `+campaignColumns, sceneID)
 }
 
-func (a *API) updateCampaign(w http.ResponseWriter, r *http.Request, campaignID, query string, value any) error {
+func (a *API) updateCampaign(w http.ResponseWriter, r *http.Request, campaignID, query string, value any, afterCommit ...func()) error {
 	err := a.write(r.Context(), campaignID, func(tx pgx.Tx, c *change) error {
 		campaign, err := scanCampaign(tx.QueryRow(r.Context(), query, campaignID, value))
 		if err != nil {
 			return err
 		}
 		c.campaignSaved(campaign)
+		c.cleanups = append(c.cleanups, afterCommit...)
 		return nil
 	})
 	if err != nil {

@@ -3,6 +3,7 @@ package campaign
 import (
 	"context"
 	"errors"
+	"slices"
 
 	"github.com/jackc/pgx/v5"
 
@@ -80,6 +81,9 @@ func (a *API) write(ctx context.Context, campaignID string, fn func(tx pgx.Tx, c
 		}
 		snap.Campaign.DisplayKey = ""
 		c.toDisplays("snapshot", snap)
+		// First, so the displays know the new scene before the campaign refers to it.
+		last := len(c.messages) - 1
+		c.messages = slices.Insert(c.messages[:last], 0, c.messages[last])
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return err
