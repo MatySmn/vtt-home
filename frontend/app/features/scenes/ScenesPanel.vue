@@ -6,14 +6,14 @@ import type { Scene } from '~/lib/types'
 import FolderTree from '../folders/FolderTree.vue'
 import { createFolder, fileInto, renamingId, setCollapsed } from '../folders/folders'
 import { fileDrop, startItemDrag } from '../folders/item-drag'
-import { ACCEPTED_MAP_TYPES, createScene, deleteScene, renameScene, rotateScene, setLiveScene } from './scenes'
+import { createScene, createScenes, deleteScene, openNewScene, renameScene, rotateScene, setLiveScene } from './scenes'
 
 const { t } = useI18n()
 const route = useRoute()
 const live = useLiveStore()
 const dialogs = useDialogs()
 
-const fileInput = ref<HTMLInputElement>()
+const adding = ref(false)
 const uploading = ref(0)
 
 const campaign = computed(() => live.state!.campaign)
@@ -27,14 +27,17 @@ async function upload(files: File[], folderId: string | null = null) {
   }
   for (const file of files) {
     uploading.value++
-    await createScene(campaign.value.id, file, folderId)
+    await createScenes(campaign.value.id, [file], folderId)
     uploading.value--
   }
 }
 
-function chooseFiles(input: HTMLInputElement) {
-  upload([...(input.files ?? [])])
-  input.value = ''
+async function addUrl(url: string, signal: AbortSignal) {
+  const scene = await createScene(campaign.value.id, url, null, signal)
+  // The grid tool can only give the map the focus once the dialog is closed.
+  adding.value = false
+  await nextTick()
+  await openNewScene(scene)
 }
 
 const drop = fileDrop('scene', upload)
@@ -73,22 +76,15 @@ function saveName(scene: Scene, name: string) {
 <template>
   <div class="scenes-panel">
     <div class="panel-head">
-      <input
-        ref="fileInput"
-        type="file"
-        class="visually-hidden"
-        :accept="ACCEPTED_MAP_TYPES"
-        multiple
-        tabindex="-1"
-        @change="chooseFiles($event.target as HTMLInputElement)"
-      >
-      <UiButton size="sm" variant="primary" icon="plus" @click="fileInput?.click()">
+      <UiButton size="sm" variant="primary" icon="plus" @click="adding = true">
         {{ t('scenes.new') }}
       </UiButton>
       <UiButton size="sm" icon="folderPlus" @click="createFolder(campaign.id, 'scene', null, t('folders.newName'))">
         {{ t('folders.short') }}
       </UiButton>
     </div>
+
+    <ImageDialog v-model:open="adding" :title="t('scenes.new')" multiple :add-url="addUrl" @files="files => upload(files)" />
 
     <div
       class="list"

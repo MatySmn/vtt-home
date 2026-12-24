@@ -18,8 +18,21 @@
     "unsupported_image": "Verwende ein PNG-, JPEG- oder WebP-Bild.",
     "image_too_large": "Das Bild hat zu viele Pixel.",
     "image_unreadable": "Das Bild kann nicht gelesen werden.",
+    "invalid_url": "Gib eine Adresse ein, die mit http:// oder https:// beginnt.",
+    "private_url": "Adressen im privaten Netz sind nicht erlaubt.",
+    "url_is_page": "Das ist die Adresse einer Webseite. Kopiere dort die Adresse des Bildes.",
+    "download_failed": "Das Bild lässt sich von dieser Adresse nicht laden.",
     "internal": "Auf dem Server ist etwas schiefgelaufen.",
     "network": "Der Server ist nicht erreichbar."
+  },
+  "imagePicker": {
+    "chooseImage": "Bild auswählen oder hierher ziehen",
+    "chooseImages": "Bilder auswählen oder hierher ziehen",
+    "formats": "PNG, JPEG oder WebP",
+    "or": "oder",
+    "url": "Bild von einer URL laden",
+    "load": "Laden",
+    "loading": "Lädt…"
   },
   "app": {
     "tagline": "Ein virtueller Spieltisch für Runden vor Ort"
@@ -76,15 +89,13 @@
   "scenes": {
     "panel": "Szenen",
     "new": "Neue Szene",
-    "uploading": "Wird hochgeladen…",
+    "uploading": "Wird hinzugefügt…",
     "liveHint": "Die Spieler sehen diese Szene",
     "showToPlayers": "Den Spielern zeigen",
     "stopShowing": "Nicht mehr zeigen",
     "deleteTitle": "Diese Szene löschen?",
     "deleteMessage": "„{name}“ wird mit ihren Tokens gelöscht. Das lässt sich nicht rückgängig machen.",
     "emptyTitle": "Karte hinzufügen",
-    "emptyText": "Zieh ein Bild hierher oder wähle eines aus. PNG, JPEG oder WebP.",
-    "chooseImage": "Bild auswählen",
     "emptyListTitle": "Noch keine Szenen",
     "emptyListText": "Füge ein Kartenbild hinzu oder zieh eines hierher.",
     "closeTab": "Tab schließen",
@@ -101,7 +112,7 @@
   },
   "tokens": {
     "panel": "Tokens",
-    "addImages": "Bilder hinzufügen",
+    "new": "Neuer Token",
     "emptyTitle": "Noch keine Token-Bilder",
     "emptyText": "Füge Bilder hinzu und zieh sie auf die Karte oder klick sie an.",
     "deleteImageTitle": "Dieses Bild löschen?",

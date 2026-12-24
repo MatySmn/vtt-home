@@ -18,8 +18,21 @@
     "unsupported_image": "Use a PNG, JPEG or WebP image.",
     "image_too_large": "This image has too many pixels.",
     "image_unreadable": "This image can't be read.",
+    "invalid_url": "Enter an address that starts with http:// or https://.",
+    "private_url": "Addresses in a private network aren't allowed.",
+    "url_is_page": "This is the address of a web page. Copy the address of the image there.",
+    "download_failed": "The image can't be loaded from this address.",
     "internal": "Something went wrong on the server.",
     "network": "The server can't be reached."
+  },
+  "imagePicker": {
+    "chooseImage": "Choose an image or drop it here",
+    "chooseImages": "Choose images or drop them here",
+    "formats": "PNG, JPEG or WebP",
+    "or": "or",
+    "url": "Load an image from a URL",
+    "load": "Load",
+    "loading": "Loading…"
   },
   "app": {
     "tagline": "A virtual tabletop for in-person play"
@@ -76,15 +89,13 @@
   "scenes": {
     "panel": "Scenes",
     "new": "New scene",
-    "uploading": "Uploading…",
+    "uploading": "Adding…",
     "liveHint": "The players see this scene",
     "showToPlayers": "Show to players",
     "stopShowing": "Stop showing",
     "deleteTitle": "Delete this scene?",
     "deleteMessage": "“{name}” will be deleted with its tokens. This can't be undone.",
     "emptyTitle": "Add a map",
-    "emptyText": "Drop an image here or choose one. PNG, JPEG or WebP.",
-    "chooseImage": "Choose image",
     "emptyListTitle": "No scenes yet",
     "emptyListText": "Add a map image, or drop one here.",
     "closeTab": "Close tab",
@@ -101,7 +112,7 @@
   },
   "tokens": {
     "panel": "Tokens",
-    "addImages": "Add images",
+    "new": "New token",
     "emptyTitle": "No token images yet",
     "emptyText": "Add images, then drag them onto the map or click them.",
     "deleteImageTitle": "Delete this image?",

@@ -1,4 +1,5 @@
 import { api, campaignPath, uploadForm } from '~/lib/api'
+import type { ImageSource } from '~/lib/api'
 import { saveChange } from '~/lib/pending-changes'
 import type { Point, Token, TokenImage } from '~/lib/types'
 import { attempt, optimistic } from '../optimistic'
@@ -23,10 +24,8 @@ export const tokenHudOpen = ref(false)
 
 export const TOKEN_SIZES = [0.5, 1, 2, 3, 4]
 
-export async function uploadTokenImages(campaignId: string, files: File[], folderId: string | null) {
-  for (const file of files) {
-    await attempt(() => api.post<TokenImage>(`${campaignPath(campaignId)}/token-images`, uploadForm(file, folderId)))
-  }
+export function addTokenImage(campaignId: string, source: ImageSource, folderId: string | null = null, signal?: AbortSignal): Promise<TokenImage> {
+  return api.post(`${campaignPath(campaignId)}/token-images`, uploadForm(source, folderId), signal)
 }
 
 export function renameTokenImage(campaignId: string, image: TokenImage, name: string) {

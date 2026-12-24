@@ -6,17 +6,17 @@ import FolderTree from '../folders/FolderTree.vue'
 import { createFolder, fileInto, renamingId, setCollapsed } from '../folders/folders'
 import { fileDrop, startItemDrag } from '../folders/item-drag'
 import { landingPoint, placeImage, placingImageId, startPlacing, stopPlacing } from './placement'
-import { deleteTokenImage, renameTokenImage, tokenPreview, uploadTokenImages } from './tokens'
+import { attempt } from '../optimistic'
+import { addTokenImage, deleteTokenImage, renameTokenImage, tokenPreview } from './tokens'
 
 const { t } = useI18n()
 const live = useLiveStore()
 const editor = useEditorStore()
 const dialogs = useDialogs()
 
-const ACCEPTED_TYPES = 'image/png,image/jpeg,image/webp'
 const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
 
-const fileInput = ref<HTMLInputElement>()
+const adding = ref(false)
 const uploading = ref(0)
 const campaignId = computed(() => live.state!.campaign.id)
 const images = computed(() => Object.values(live.state?.tokenImages ?? {}).sort((a, b) => byName.compare(a.name, b.name)))
@@ -28,13 +28,14 @@ async function upload(files: File[], folderId: string | null = null) {
     setCollapsed(folderId, false)
   }
   uploading.value += files.length
-  await uploadTokenImages(campaignId.value, files, folderId)
-  uploading.value -= files.length
+  for (const file of files) {
+    await attempt(() => addTokenImage(campaignId.value, file, folderId))
+    uploading.value--
+  }
 }
 
-function chooseFiles(input: HTMLInputElement) {
-  upload([...(input.files ?? [])])
-  input.value = ''
+function addUrl(url: string, signal: AbortSignal) {
+  return addTokenImage(campaignId.value, url, null, signal)
 }
 
 const drop = fileDrop('token', upload)
@@ -104,22 +105,15 @@ function menuItems(image: TokenImage) {
 <template>
   <div class="tokens-panel">
     <div class="panel-head">
-      <input
-        ref="fileInput"
-        type="file"
-        class="visually-hidden"
-        :accept="ACCEPTED_TYPES"
-        multiple
-        tabindex="-1"
-        @change="chooseFiles($event.target as HTMLInputElement)"
-      >
-      <UiButton size="sm" variant="primary" icon="upload" @click="fileInput?.click()">
-        {{ t('tokens.addImages') }}
+      <UiButton size="sm" variant="primary" icon="plus" @click="adding = true">
+        {{ t('tokens.new') }}
       </UiButton>
       <UiButton size="sm" icon="folderPlus" @click="createFolder(campaignId, 'token', null, t('folders.newName'))">
         {{ t('folders.short') }}
       </UiButton>
     </div>
+
+    <ImageDialog v-model:open="adding" :title="t('tokens.new')" multiple :add-url="addUrl" @files="files => upload(files)" />
 
     <div
       class="list"

@@ -19,12 +19,20 @@ type API struct {
 	db             *pgxpool.Pool
 	hub            *realtime.Hub
 	files          *images.Store
+	downloader     *images.Downloader
 	auth           *auth.Auth
 	maxUploadBytes int64
 }
 
 func New(db *pgxpool.Pool, hub *realtime.Hub, files *images.Store, auth *auth.Auth, maxUploadBytes int64) *API {
-	return &API{db: db, hub: hub, files: files, auth: auth, maxUploadBytes: maxUploadBytes}
+	return &API{
+		db:             db,
+		hub:            hub,
+		files:          files,
+		downloader:     images.NewDownloader(maxUploadBytes),
+		auth:           auth,
+		maxUploadBytes: maxUploadBytes,
+	}
 }
 
 func (a *API) Register(mux *http.ServeMux) {
@@ -83,13 +91,17 @@ func pathIDs(r *http.Request, names ...string) ([]string, error) {
 	return ids, nil
 }
 
-// readUpload reads the "file" field of a multipart form.
+// readUpload reads the "file" field of a multipart form, or loads the image
+// from the address in the "url" field.
 func (a *API) readUpload(w http.ResponseWriter, r *http.Request) ([]byte, error) {
 	r.Body = http.MaxBytesReader(w, r.Body, a.maxUploadBytes)
 	file, _, err := r.FormFile("file")
 	var tooLarge *http.MaxBytesError
 	if errors.As(err, &tooLarge) {
 		return nil, httpx.ErrFileTooLarge
+	}
+	if address := r.FormValue("url"); errors.Is(err, http.ErrMissingFile) && address != "" {
+		return a.downloader.Download(r.Context(), address)
 	}
 	if err != nil {
 		return nil, httpx.ErrBadRequest

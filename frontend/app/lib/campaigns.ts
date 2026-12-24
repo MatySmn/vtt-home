@@ -1,10 +1,9 @@
-import { api, campaignPath } from './api'
+import { api, campaignPath, imageForm } from './api'
+import type { ImageSource } from './api'
 import type { Campaign, CampaignSettings } from './types'
 
-export function uploadCover(campaignId: string, file: File): Promise<void> {
-  const form = new FormData()
-  form.append('file', file)
-  return api.post(`${campaignPath(campaignId)}/cover`, form)
+export function uploadCover(campaignId: string, source: ImageSource, signal?: AbortSignal): Promise<void> {
+  return api.post(`${campaignPath(campaignId)}/cover`, imageForm(source), signal)
 }
 
 export function removeCover(campaignId: string): Promise<void> {
