@@ -66,9 +66,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
       :aria-expanded="open"
       aria-haspopup="dialog"
       @click="open = !open"
-    >
-      <span v-if="live.displays.length" class="count" aria-hidden="true">{{ live.displays.length }}</span>
-    </UiIconButton>
+    />
 
     <Transition name="pop">
       <section v-if="open" class="popover float" role="dialog" :aria-label="t('display.title')">
@@ -113,23 +111,6 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
 <style scoped>
 .display-button {
   position: relative;
-}
-
-.count {
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  display: grid;
-  place-items: center;
-  min-width: 15px;
-  height: 15px;
-  padding: 0 4px;
-  border: 1px solid #000;
-  border-radius: 8px;
-  background: var(--color-accent);
-  color: var(--espresso-950);
-  font-size: 11px;
-  font-weight: 700;
 }
 
 .popover {

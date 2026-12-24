@@ -31,7 +31,6 @@ const NuxtLink = resolveComponent('NuxtLink')
     :data-tooltip="shortcut ? `${label} · ${shortcut}` : label"
   >
     <UiIcon :icon="icon" :size="size === 'sm' ? 15 : size === 'lg' ? 19 : 17" />
-    <slot />
   </component>
 </template>
 
