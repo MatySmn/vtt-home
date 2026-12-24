@@ -15,7 +15,7 @@ const LIFTED_SCALE = 1.08
 const LINE_WIDTH_PX = 2
 const START_RADIUS_PX = 5.5
 // Enough for thin saffron lines to show on snow and other bright ground.
-const DIM_ALPHA = 0.35
+const DIM_ALPHA = 0.45
 const DIM_FADE_MS = 140
 const INK = 0x000000
 const PAPER = 0xffffff
@@ -36,7 +36,7 @@ export const tokenLayer: MapLayer = {
     const dim = new Graphics()
     dim.alpha = 0
     const helpers = new Graphics()
-    // Above the tokens, which would cover most of their cells.
+    // Above the tokens and the lifted copy, which would cover most of their cells.
     const outlines = new Graphics()
     const target = new Sprite()
     const lifted = new Container()
@@ -46,7 +46,7 @@ export const tokenLayer: MapLayer = {
     target.alpha = WAITING_ALPHA
     liftedSprite.anchor.set(0.5)
     lifted.addChild(liftedShadow, liftedSprite)
-    const container = new Container({ children: [dim, helpers, tokensContainer, target, outlines, lifted] })
+    const container = new Container({ children: [dim, helpers, tokensContainer, target, lifted, outlines] })
     const sprites = new Map<string, Sprite>()
     const spriteImages = new Map<Sprite, string>()
 
@@ -136,7 +136,7 @@ export const tokenLayer: MapLayer = {
       const fade = ++fades
       const from = dim.alpha
       map.animate(DIM_FADE_MS, (t) => {
-        if (fade === fades && !dim.destroyed) {
+        if (fade === fades) {
           dim.alpha = from + ((on ? DIM_ALPHA : 0) - from) * t
         }
       })
@@ -158,7 +158,7 @@ export const tokenLayer: MapLayer = {
         if (preview.origin) {
           const { origin, target } = preview
           helpers
-            .poly(tokenOutline(origin, preview.size, grid)).stroke({ width: px, color: PAPER, alpha: 0.5 })
+            .poly(tokenOutline(origin, preview.size, grid)).stroke({ width: 1.5 * px, color: PAPER, alpha: 0.7 })
             .moveTo(origin.x, origin.y).lineTo(target.x, target.y).stroke({ width: LINE_WIDTH_PX * px, color: saffron })
             .circle(origin.x, origin.y, START_RADIUS_PX * px).fill(PAPER).stroke({ width: 2.5 * px, color: saffron })
         }
