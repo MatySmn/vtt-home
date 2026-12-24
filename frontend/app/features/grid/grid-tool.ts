@@ -1,18 +1,19 @@
 import { icons } from '~/lib/icons'
-import { boxAround, boxFromCorners } from '~/lib/grid'
-import type { GridBox } from '~/lib/grid'
-import type { Point } from '~/lib/types'
+import { boxAround, visibleCenter } from '~/lib/grid'
+import type { Point, Scene } from '~/lib/types'
 import { screenStepToWorld } from '~/map/camera'
-import { contains, grabbedCorner, oppositeCorner } from '~/map/handles'
+import { screenRect } from '~/map/handles'
 import type { MapApi, MapPointer, MapTool, PointerDrag } from '~/plugin-api/types'
-import { ping } from '../ping/ping'
-import { alignmentBox, applyAlignment } from './grid-state'
+import { grabBox } from './grab'
+import { align, alignmentBox, saveAlignment, saveAlignmentSoon } from './grid-state'
 import GridPanel from './GridPanel.vue'
 
 export const GRID_TOOL_ID = 'grid'
 
-// Below this size in screen pixels a drawn box counts as a click, not a box.
-const MIN_DRAWN_BOX_PX = 12
+// A box smaller than this many screen pixels could not be grabbed again.
+const MIN_BOX_PX = 12
+// A press must move this far before it becomes a drag, so clicks don't shift the grid.
+const DRAG_THRESHOLD_PX = 3
 const NUDGE_KEYS: Record<string, Point> = {
   ArrowLeft: { x: -1, y: 0 },
   ArrowRight: { x: 1, y: 0 },
@@ -20,60 +21,61 @@ const NUDGE_KEYS: Record<string, Point> = {
   ArrowDown: { x: 0, y: 1 },
 }
 
-/**
- * Corners resize the box, dragging inside moves it, and dragging anywhere else
- * draws a new box over the cells of the map.
- */
+/** Drags a corner or the whole box and saves the grid at the end. Dragging anywhere else pans the map. */
 function startDrag(pointer: MapPointer, map: MapApi): PointerDrag | void {
+  const scene = map.scene
   const box = alignmentBox.value
-  if (!map.scene || !box) {
+  const grab = scene && box && grabBox(map, box, pointer)
+  if (!grab) {
     return
   }
-  const corner = grabbedCorner(map, box, pointer.screen)
-  let next: (pointer: MapPointer) => GridBox
-  if (corner >= 0) {
-    const fixedCorner = oppositeCorner(box, corner)
-    next = p => boxFromCorners(fixedCorner, p.world)
+  // Otherwise the timer would save a position from the middle of this drag.
+  saveAlignment()
+  // The grabbed point keeps its distance to the pointer, so the box does not jump.
+  const offsetX = grab.point.x - pointer.world.x
+  const offsetY = grab.point.y - pointer.world.y
+  let dragging = false
+  const move = (p: MapPointer) => {
+    dragging ||= Math.hypot(p.screen.x - pointer.screen.x, p.screen.y - pointer.screen.y) > DRAG_THRESHOLD_PX
+    const next = grab.place({ x: p.world.x + offsetX, y: p.world.y + offsetY })
+    if (dragging && Math.min(next.width, next.height) * map.camera.scale >= MIN_BOX_PX) {
+      align(scene, next)
+    }
   }
-  else if (contains(box, pointer.world)) {
-    const offsetX = box.x - pointer.world.x
-    const offsetY = box.y - pointer.world.y
-    next = p => ({ ...box, x: p.world.x + offsetX, y: p.world.y + offsetY })
-  }
-  else {
-    next = p => boxFromCorners(pointer.world, p.world)
-  }
-  const tooSmall = (candidate: GridBox) =>
-    Math.min(candidate.width, candidate.height) * map.camera.scale < MIN_DRAWN_BOX_PX
   return {
-    move: (p) => {
-      const candidate = next(p)
-      if (!tooSmall(candidate)) {
-        alignmentBox.value = candidate
-      }
+    move,
+    end(p) {
+      move(p)
+      saveAlignment()
     },
-    end: (p) => {
-      const candidate = next(p)
-      alignmentBox.value = tooSmall(candidate) ? box : candidate
-    },
-    cancel: () => (alignmentBox.value = box),
+    cancel: () => align(scene, box),
   }
+}
+
+/** The middle of the map as far as it shows between the floating panels. */
+function startPoint(map: MapApi, scene: Scene): Point {
+  const { insets, viewport } = map
+  const clear = {
+    x: insets.left,
+    y: insets.top,
+    width: viewport.width - insets.left - insets.right,
+    height: viewport.height - insets.top - insets.bottom,
+  }
+  const shown = screenRect(map, { x: 0, y: 0, width: scene.mapWidth, height: scene.mapHeight })
+  return map.screenToWorld(visibleCenter(shown, clear))
 }
 
 function onKeyDown(event: KeyboardEvent, map: MapApi): boolean {
   const box = alignmentBox.value
   const key = NUDGE_KEYS[event.key]
-  if (box && key) {
-    const nudge = screenStepToWorld(key, map.scene?.rotation ?? 0)
+  if (map.scene && box && key) {
+    const nudge = screenStepToWorld(key, map.scene.rotation)
     const step = event.shiftKey ? 1 : 0.1
-    alignmentBox.value = { ...box, x: box.x + nudge.x * step, y: box.y + nudge.y * step }
+    align(map.scene, { ...box, x: box.x + nudge.x * step, y: box.y + nudge.y * step })
+    saveAlignmentSoon()
     return true
   }
-  if (event.key === 'Enter') {
-    applyAlignment(map)
-    return true
-  }
-  if (event.key === 'Escape') {
+  if (event.key === 'Enter' || event.key === 'Escape') {
     useEditorStore().toolId = 'select'
     return true
   }
@@ -89,11 +91,13 @@ export const gridTool: MapTool = {
   panel: GridPanel,
   onActivate(map) {
     const scene = map.scene
-    const center = map.screenToWorld({ x: map.viewport.width / 2, y: map.viewport.height / 2 })
-    alignmentBox.value = scene ? boxAround(scene.grid, center) : null
+    alignmentBox.value = scene ? boxAround(scene.grid, startPoint(map, scene)) : null
   },
-  onDeactivate: () => (alignmentBox.value = null),
+  onDeactivate: () => {
+    saveAlignment()
+    alignmentBox.value = null
+  },
+  // No ping here: holding still is part of aligning exactly.
   onPointerDown: startDrag,
-  onLongPress: ping,
   onKeyDown,
 }

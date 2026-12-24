@@ -4,7 +4,6 @@
     "delete": "Löschen",
     "rename": "Umbenennen",
     "close": "Schließen",
-    "apply": "Übernehmen",
     "name": "Name",
     "moreActions": "Weitere Aktionen"
   },
@@ -128,7 +127,7 @@
   },
   "grid": {
     "show": "Raster anzeigen",
-    "instructions": "Zieh einen Rahmen über 3 × 3 Felder der Karte.",
+    "align": "Raster ausrichten",
     "cellWidth": "Breite (px)",
     "cellHeight": "Höhe (px)"
   },

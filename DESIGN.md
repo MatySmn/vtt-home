@@ -47,6 +47,7 @@ Visual foundations of vtt-home.
 | Text on primary | `saffron-950` |
 | Accent | `saffron-300` |
 | Background | `espresso-950` |
+| Behind the map | black |
 | Surface | `espresso-900` |
 | Raised surface | `espresso-800` |
 | Border | `espresso-700` |
@@ -59,6 +60,10 @@ Visual foundations of vtt-home.
 
 - Text on saffron is always dark (`saffron-950`), never white.
 - Saffron is used for the brand and primary actions. Large areas use espresso.
+- Behind the map is plain black without a pattern, so nothing competes with it.
+- Saffron lines on the map have a dark edge, so they show on bright maps. The
+  grid tool is the exception: a dark edge would look like the black lines
+  printed on the map, so the map under the box is slightly dimmed instead.
 
 ## Typography
 

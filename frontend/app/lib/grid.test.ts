@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { boxAround, boxFromCorners, gridFromBox, snapTokenCenter, tokenFootprint } from './grid'
+import { boxAround, boxFromCorners, gridFromBox, snapTokenCenter, tokenFootprint, visibleCenter } from './grid'
 import type { Grid } from './types'
 
 const grid: Grid = { cellWidth: 100, cellHeight: 100, offsetX: 10, offsetY: 20, visible: true }
@@ -36,5 +36,21 @@ describe('grid alignment box', () => {
 
   it('is drawn from any corner', () => {
     expect(boxFromCorners({ x: 300, y: 50 }, { x: 0, y: 350 })).toEqual({ x: 0, y: 50, width: 300, height: 300 })
+  })
+})
+
+describe('visibleCenter', () => {
+  const area = { x: 50, y: 50, width: 900, height: 700 }
+
+  it('is the center of a map that shows completely', () => {
+    expect(visibleCenter({ x: 100, y: 100, width: 200, height: 300 }, area)).toEqual({ x: 200, y: 250 })
+  })
+
+  it('is the center of the visible part when panels or the screen edge cover the rest', () => {
+    expect(visibleCenter({ x: -1000, y: -1000, width: 1250, height: 3000 }, area)).toEqual({ x: 150, y: 400 })
+  })
+
+  it('is the center of the map when nothing of it shows', () => {
+    expect(visibleCenter({ x: 2000, y: 0, width: 200, height: 100 }, area)).toEqual({ x: 2100, y: 50 })
   })
 })

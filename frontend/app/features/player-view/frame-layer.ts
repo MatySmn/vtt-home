@@ -2,6 +2,7 @@ import { Container, Graphics, Text } from 'pixi.js'
 import { themeColor } from '~/map/colors'
 import { dimOutside, drawHandles, drawOutline, screenRect } from '~/map/handles'
 import type { MapApi, MapLayer } from '~/plugin-api/types'
+import { alignmentBox } from '../grid/grid-state'
 import { displayAspect, frameRect } from './frame'
 import { draggedFrame } from './frame-state'
 import { FRAME_TOOL_ID } from './frame-tool'
@@ -13,7 +14,8 @@ const DIM_ALPHA = 0.5
 
 /**
  * Shows the game master which part of the map the players see. With the
- * frame tool active, everything outside it is dimmed.
+ * frame tool active, everything outside it is dimmed. It hides while the grid
+ * is aligned, so its lines are not mistaken for grid lines.
  */
 export const frameLayer: MapLayer = {
   id: 'player-view-frame',
@@ -30,7 +32,7 @@ export const frameLayer: MapLayer = {
 
     const draw = () => {
       graphics.clear()
-      const frame = draggedFrame.value ?? map.scene?.frame
+      const frame = alignmentBox.value ? null : draggedFrame.value ?? map.scene?.frame
       label.visible = Boolean(frame)
       if (frame) {
         const honey = themeColor('saffron-300')
@@ -58,7 +60,7 @@ export const frameLayer: MapLayer = {
     }
 
     watch(
-      () => [draggedFrame.value, map.scene?.frame, map.scene?.rotation, live.displays, editor.toolId, $i18n.locale.value],
+      () => [Boolean(alignmentBox.value), draggedFrame.value, map.scene?.frame, map.scene?.rotation, live.displays, editor.toolId, $i18n.locale.value],
       draw,
       { deep: true, immediate: true },
     )

@@ -19,12 +19,14 @@ export function oppositeCorner(rect: Rect, index: number): Point {
   return corners(rect)[(index + 2) % 4]!
 }
 
-/** The index of the corner of a map rectangle near a screen point, or -1. */
+/** The index of the corner of a map rectangle closest to a screen point, or -1 if none is near. */
 export function grabbedCorner(map: MapApi, rect: Rect, screen: Point): number {
-  return corners(rect).findIndex((corner) => {
+  const distances = corners(rect).map((corner) => {
     const position = map.worldToScreen(corner)
-    return Math.hypot(position.x - screen.x, position.y - screen.y) <= GRAB_DISTANCE_PX
+    return Math.hypot(position.x - screen.x, position.y - screen.y)
   })
+  const closest = Math.min(...distances)
+  return closest <= GRAB_DISTANCE_PX ? distances.indexOf(closest) : -1
 }
 
 export function contains(rect: Rect, point: Point): boolean {
@@ -48,12 +50,14 @@ export function drawOutline(graphics: Graphics, map: MapApi, rect: Rect, color: 
     .stroke({ width, color, alpha: 0.95 })
 }
 
-/** Round handles at the corners: white with a colored ring. */
+/** A round handle at a point of the map: white with a colored ring. */
+export function drawHandle(graphics: Graphics, map: MapApi, point: Point, color: number): void {
+  const { x, y } = map.worldToScreen(point)
+  graphics.circle(x, y, HANDLE_RADIUS_PX).fill(PAPER).stroke({ width: 2.5, color })
+}
+
 export function drawHandles(graphics: Graphics, map: MapApi, rect: Rect, color: number): void {
-  for (const corner of corners(rect)) {
-    const { x, y } = map.worldToScreen(corner)
-    graphics.circle(x, y, HANDLE_RADIUS_PX).fill(PAPER).stroke({ width: 2.5, color })
-  }
+  corners(rect).forEach(corner => drawHandle(graphics, map, corner, color))
 }
 
 /** Darkens everything outside a map rectangle. */

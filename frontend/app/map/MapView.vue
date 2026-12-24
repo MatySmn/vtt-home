@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Container, Sprite } from 'pixi.js'
 import { fileUrl } from '~/lib/api'
+import { isTyping } from '~/lib/typing'
 import type { Point, Scene, Size } from '~/lib/types'
-import type { LayerInstance, MapApi, MapPointer, MapTool, MapViewKind } from '~/plugin-api/types'
+import type { LayerInstance, MapApi, MapPointer, MapTool, MapViewKind, PointerDrag } from '~/plugin-api/types'
 import { attachInput } from './input'
 import { createRenderer } from './renderer'
 import type { Renderer } from './renderer'
@@ -47,6 +48,10 @@ let mapImage: Container | null = null
 /** Counts the maps to show, so a slow image cannot replace a newer one. */
 let mapRequest = 0
 let disposed = false
+/** Counts how often a tool was started. */
+let toolRun = 0
+/** The tool run in which the current press began. */
+let pressRun = 0
 const instances: LayerInstance[] = []
 const scope = effectScope()
 let detachInput: (() => void) | null = null
@@ -58,6 +63,7 @@ const api: MapApi = {
   get state() { return live.state },
   get camera() { return camera.value },
   get viewport() { return viewport.value },
+  get insets() { return props.insets },
   setting: (pluginId, key) => settingValue($pluginHost, campaignSettings(), pluginId, key),
   screenToWorld: point => screenToWorld(camera.value, viewport.value, point),
   worldToScreen: point => worldToScreen(camera.value, viewport.value, point),
@@ -191,17 +197,39 @@ function pointerFrom(event: PointerEvent | MouseEvent): MapPointer {
   return { screen, world: api.screenToWorld(screen), altKey: event.altKey, shiftKey: event.shiftKey }
 }
 
+/** Gives the map keyboard focus. The focus ring only shows if it was already visible elsewhere. */
+function focusMap(focusVisible = false) {
+  // focusVisible is newer than TypeScript's DOM types.
+  element.value?.focus({ preventScroll: true, focusVisible } as FocusOptions)
+}
+
+/** Drops the rest of a drag once the tool restarts, so it cannot reach another tool or scene. */
+function untilRestart(drag: PointerDrag): PointerDrag {
+  const run = toolRun
+  const ifRunning = <T extends unknown[]>(call: (...args: T) => void) => (...args: T) => {
+    if (run === toolRun) {
+      call(...args)
+    }
+  }
+  return { ...drag, move: ifRunning(drag.move), end: ifRunning(drag.end), cancel: ifRunning(drag.cancel) }
+}
+
 function listenToInput(host: HTMLElement) {
   detachInput = attachInput(host, {
     pointer: pointerFrom,
     pointerDown(pointer) {
-      // Clicking the map takes keyboard focus without the focus ring.
-      // focusVisible is newer than TypeScript's DOM types.
-      host.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
-      return activeTool.value?.onPointerDown?.(pointer, api)
+      focusMap()
+      pressRun = toolRun
+      const drag = activeTool.value?.onPointerDown?.(pointer, api)
+      return drag && untilRestart(drag)
     },
     canLongPress: () => Boolean(activeTool.value?.onLongPress),
-    longPress: pointer => activeTool.value?.onLongPress?.(pointer, api),
+    longPress(pointer) {
+      // A tool or scene that started during the press gets nothing of it.
+      if (pressRun === toolRun) {
+        activeTool.value?.onLongPress?.(pointer, api)
+      }
+    },
     pressing: point => (pressing.value = point),
     hover: pointer => activeTool.value?.onHover?.(pointer, api),
     pan: (dx, dy) => setCamera(panBy(camera.value, dx, dy)),
@@ -255,9 +283,18 @@ onMounted(async () => {
     }
     else {
       watch(() => props.scene?.rotation, () => easeTo(mapCamera()))
-      watch(activeTool, (tool, previous) => {
+      watch([activeTool, () => props.scene?.id], ([tool], [previous]) => {
+        // Tools also start over for another scene, so nothing of the last one stays.
+        toolRun++
         previous?.onDeactivate?.(api)
         tool?.onActivate?.(api)
+        // The keys of the new tool work right away, not only after a click on the map.
+        const focused = document.activeElement
+        // The panel of the last tool closes, so its fields lose the focus anyway.
+        const typing = isTyping(focused)
+        if (previous && previous !== tool && (!typing || focused?.closest('.tool-panel'))) {
+          focusMap(!typing && focused?.matches(':focus-visible'))
+        }
       }, { immediate: true })
     }
   })

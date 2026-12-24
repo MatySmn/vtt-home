@@ -28,9 +28,10 @@ function tokenAt(map: MapApi, scene: Scene, point: Point): Token | undefined {
   return sceneTokens(map).findLast(token => contains(tokenFootprint(token, token.size, scene.grid), point))
 }
 
-/** Places the image where the pointer is released, so a pinch or a long press leaves no token behind. */
+/** Places the image where the pointer is released, so a pinch leaves no token behind. */
 function placeOnRelease(imageId: string, map: MapApi): PointerDrag {
   return {
+    exact: true,
     move: pointer => onHover(pointer, map),
     end(pointer) {
       placeImage(map, imageId, pointer.world, pointer.altKey)

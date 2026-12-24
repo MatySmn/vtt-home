@@ -4,6 +4,7 @@ import { ACCEPTED_MAP_TYPES, createScene, rotateScene } from '~/features/scenes/
 import { openTab, sceneTabs } from '~/features/scenes/scene-tabs'
 import { placingImageId, stopPlacing } from '~/features/tokens/placement'
 import { scenesInOrder } from '~/lib/live-state'
+import { isTyping } from '~/lib/typing'
 import MapView from '~/map/MapView.vue'
 
 // Switching scenes keeps the page, its connection and its map renderer.
@@ -76,10 +77,6 @@ function upload(files: FileList | null | undefined) {
 function onDrop(event: DragEvent) {
   dropActive.value = false
   upload(event.dataTransfer?.files)
-}
-
-function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
 }
 
 // Tool shortcuts and view keys work anywhere on the page except while typing.
@@ -189,9 +186,7 @@ useHead({ title: () => [scene.value?.name, live.state?.campaign.name, 'vtt-home'
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 1px 1px, var(--espresso-800) 1px, transparent 0) 0 0 / 24px 24px,
-    var(--color-bg);
+  background: var(--color-map);
 }
 
 .center {

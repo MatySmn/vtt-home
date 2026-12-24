@@ -122,7 +122,7 @@ useHead({ title: () => [campaign.value?.name, 'vtt-home'].filter(Boolean).join('
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: #000;
+  background: var(--color-map);
 }
 
 .pointer-idle {

@@ -24,7 +24,6 @@ export const icons = {
   edit: 'M4 20h4L19 9l-4-4L4 16z M14 6l4 4',
   more: 'M5 12h.01 M12 12h.01 M19 12h.01',
   close: 'M6 6l12 12 M18 6L6 18',
-  check: 'M5 12l5 5L20 7',
   chevron: 'M9 6l6 6-6 6',
   chevronDown: 'M6 9l6 6 6-6',
   arrowLeft: 'M19 12H5 M11 6l-6 6 6 6',

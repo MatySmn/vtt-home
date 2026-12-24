@@ -4,7 +4,6 @@
     "delete": "Delete",
     "rename": "Rename",
     "close": "Close",
-    "apply": "Apply",
     "name": "Name",
     "moreActions": "More actions"
   },
@@ -128,7 +127,7 @@
   },
   "grid": {
     "show": "Show grid",
-    "instructions": "Draw a box over 3 × 3 squares of the map.",
+    "align": "Align grid",
     "cellWidth": "Width (px)",
     "cellHeight": "Height (px)"
   },
