@@ -4,7 +4,6 @@ import { tokenFootprint, tokenOutline } from '~/lib/grid'
 import { tokensOfScene } from '~/lib/live-state'
 import type { Grid, Point } from '~/lib/types'
 import { themeColor } from '~/map/colors'
-import { dimAround } from '~/map/handles'
 import { loadSharedTexture } from '~/map/textures'
 import type { MapApi, MapLayer } from '~/plugin-api/types'
 import { tokenPreview } from './tokens'
@@ -12,11 +11,11 @@ import type { TokenPreview } from './tokens'
 
 const WAITING_ALPHA = 0.45
 const LIFTED_SCALE = 1.08
-const LINE_WIDTH_PX = 2
+const SELECTION_WIDTH_PX = 2
+const WAY_WIDTH_PX = 2.5
 const START_RADIUS_PX = 5.5
-// Enough for thin saffron lines to show on snow and other bright ground.
-const DIM_ALPHA = 0.45
-const DIM_FADE_MS = 140
+// Strokes that are wider than the line by this many pixels add up to a soft shadow.
+const SHADOW = [{ spread: 7.5, alpha: 0.08 }, { spread: 5, alpha: 0.12 }, { spread: 2.5, alpha: 0.17 }]
 const INK = 0x000000
 const PAPER = 0xffffff
 
@@ -33,8 +32,6 @@ export const tokenLayer: MapLayer = {
     const editor = useEditorStore()
     const isGM = map.view === 'gm'
     const tokensContainer = new Container()
-    const dim = new Graphics()
-    dim.alpha = 0
     const helpers = new Graphics()
     // Above the tokens and the lifted copy, which would cover most of their cells.
     const outlines = new Graphics()
@@ -46,7 +43,7 @@ export const tokenLayer: MapLayer = {
     target.alpha = WAITING_ALPHA
     liftedSprite.anchor.set(0.5)
     lifted.addChild(liftedShadow, liftedSprite)
-    const container = new Container({ children: [dim, helpers, tokensContainer, target, lifted, outlines] })
+    const container = new Container({ children: [helpers, tokensContainer, target, lifted, outlines] })
     const sprites = new Map<string, Sprite>()
     const spriteImages = new Map<Sprite, string>()
 
@@ -125,48 +122,28 @@ export const tokenLayer: MapLayer = {
       lifted.position.set(preview.pointer.x, preview.pointer.y)
     }
 
-    let dimmed = false
-    let fades = 0
-    /** Dims the map while a token moves. Short moves would flicker without the fade. */
-    const fadeDim = (on: boolean) => {
-      if (dimmed === on) {
-        return
-      }
-      dimmed = on
-      const fade = ++fades
-      const from = dim.alpha
-      map.animate(DIM_FADE_MS, (t) => {
-        if (fade === fades) {
-          dim.alpha = from + ((on ? DIM_ALPHA : 0) - from) * t
-        }
-      })
-    }
-
-    /** The way of a moving token over the dimmed map, and the outline of its target or of the selected token. */
+    /** The way of a moving token, and the outline of its target cell or of the selected token. */
     const drawHelpers = (grid: Grid, preview: TokenPreview | null) => {
       helpers.clear()
       outlines.clear()
       const px = 1 / map.camera.scale
       const saffron = themeColor('saffron-500')
-      const outline = (center: Point, size: number) =>
-        outlines.poly(tokenOutline(center, size, grid)).stroke({ width: LINE_WIDTH_PX * px, color: saffron, alignment: 1 })
-
-      fadeDim(Boolean(preview))
-      if (preview && map.scene) {
-        const area = { x: 0, y: 0, width: map.scene.mapWidth, height: map.scene.mapHeight }
-        dimAround(dim.clear(), area, tokenOutline(preview.target, preview.size, grid), 1)
+      if (preview) {
+        const cell = tokenOutline(preview.target, preview.size, grid)
+        helpers.poly(cell).fill({ color: saffron, alpha: 0.25 })
         if (preview.origin) {
           const { origin, target } = preview
-          helpers
-            .poly(tokenOutline(origin, preview.size, grid)).stroke({ width: 1.5 * px, color: PAPER, alpha: 0.7 })
-            .moveTo(origin.x, origin.y).lineTo(target.x, target.y).stroke({ width: LINE_WIDTH_PX * px, color: saffron })
-            .circle(origin.x, origin.y, START_RADIUS_PX * px).fill(PAPER).stroke({ width: 2.5 * px, color: saffron })
+          strokeWithShadow(helpers, () => helpers.moveTo(origin.x, origin.y).lineTo(target.x, target.y), saffron, px)
+          strokeWithShadow(helpers, () => helpers.circle(origin.x, origin.y, START_RADIUS_PX * px), saffron, px)
+          helpers.circle(origin.x, origin.y, (START_RADIUS_PX - WAY_WIDTH_PX / 2) * px).fill(PAPER)
         }
-        outline(preview.target, preview.size)
+        strokeWithShadow(outlines, () => outlines.poly(cell), saffron, px)
       }
       const selected = editor.selectedTokenId ? map.state?.tokens[editor.selectedTokenId] : null
       if (selected && selected.sceneId === map.scene?.id && preview?.tokenId !== selected.id) {
-        outline(selected, selected.size)
+        outlines
+          .poly(tokenOutline(selected, selected.size, grid))
+          .stroke({ width: SELECTION_WIDTH_PX * px, color: saffron, alignment: 1 })
       }
     }
 
@@ -207,6 +184,16 @@ export const tokenLayer: MapLayer = {
     })
     return { container, destroy: stopCameraListener }
   },
+}
+
+/** Draws a thin line with a soft shadow, so it shows on bright and on dark maps. */
+function strokeWithShadow(graphics: Graphics, path: () => void, color: number, px: number) {
+  const stroke = (width: number, style: { color: number, alpha?: number }) => {
+    path()
+    graphics.stroke({ ...style, width: width * px, cap: 'round', join: 'round' })
+  }
+  SHADOW.forEach(({ spread, alpha }) => stroke(WAY_WIDTH_PX + spread, { color: INK, alpha }))
+  stroke(WAY_WIDTH_PX, { color })
 }
 
 function place(sprite: Sprite, center: Point, size: number, grid: Grid, rotation: number) {

@@ -61,10 +61,10 @@ Visual foundations of vtt-home.
 - Text on saffron is always dark (`saffron-950`), never white.
 - Saffron is used for the brand and primary actions. Large areas use espresso.
 - Behind the map is plain black without a pattern, so nothing competes with it.
-- Saffron lines on the map have a dark edge, so they show on bright maps.
-  While the game master aligns the grid or moves a token, the map is dimmed
-  instead and the lines stay thin. A dark edge would look like the black lines
-  printed on the map.
+- Saffron lines on the map have a dark edge or a soft shadow, so they show on
+  bright maps. The grid tool is the exception: a dark edge would look like the
+  black lines printed on the map, so the map under the box is slightly dimmed
+  instead.
 
 ## Typography
 
