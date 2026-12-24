@@ -37,6 +37,10 @@ var (
 	ErrUnsupportedImage = newError(http.StatusUnsupportedMediaType, "unsupported_image")
 	ErrImageTooLarge    = newError(http.StatusUnprocessableEntity, "image_too_large")
 	ErrImageUnreadable  = newError(http.StatusUnprocessableEntity, "image_unreadable")
+	ErrInvalidURL       = newError(http.StatusUnprocessableEntity, "invalid_url")
+	ErrPrivateURL       = newError(http.StatusUnprocessableEntity, "private_url")
+	ErrURLIsPage        = newError(http.StatusUnprocessableEntity, "url_is_page")
+	ErrDownloadFailed   = newError(http.StatusUnprocessableEntity, "download_failed")
 	ErrInternal         = newError(http.StatusInternalServerError, "internal")
 )
 

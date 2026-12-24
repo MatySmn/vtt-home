@@ -13,7 +13,7 @@ const { host, enabled, setting } = usePlugins()
 const campaignId = route.params.campaignId as string
 const campaign = computed(() => live.state?.campaign ?? null)
 const name = ref('')
-const coverInput = ref<HTMLInputElement>()
+const choosingCover = ref(false)
 const coverDrop = ref(false)
 const coverBusy = ref(false)
 
@@ -66,9 +66,6 @@ async function setCover(file: File | undefined) {
   coverBusy.value = true
   await attempt(() => uploadCover(campaignId, file))
   coverBusy.value = false
-  if (coverInput.value) {
-    coverInput.value.value = ''
-  }
 }
 
 function onCoverDragOver(event: DragEvent) {
@@ -159,21 +156,19 @@ useHead({ title: () => [t('settings.title'), campaign.value?.name, 'vtt-home'].f
                 {{ t('settings.coverHint') }}
               </p>
               <div class="buttons">
-                <input
-                  ref="coverInput"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  class="visually-hidden"
-                  tabindex="-1"
-                  @change="setCover(($event.target as HTMLInputElement).files?.[0])"
-                >
-                <UiButton icon="image" @click="coverInput?.click()">
+                <UiButton icon="image" @click="choosingCover = true">
                   {{ campaign.coverImageId ? t('settings.changeCover') : t('settings.chooseCover') }}
                 </UiButton>
                 <UiButton v-if="campaign.coverImageId" variant="ghost" icon="trash" @click="attempt(() => removeCover(campaignId))">
                   {{ t('settings.removeCover') }}
                 </UiButton>
               </div>
+              <ImageDialog
+                v-model:open="choosingCover"
+                :title="t('settings.cover')"
+                :add-url="(url, signal) => uploadCover(campaignId, url, signal)"
+                @files="files => setCover(files[0])"
+              />
             </div>
           </div>
         </section>

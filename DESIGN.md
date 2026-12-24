@@ -92,4 +92,7 @@ Visual foundations of vtt-home.
   badge. Rare actions such as stopping the live scene sit in menus and popovers.
 - **Context beside the object.** Options for a token appear next to it after a
   click, never while it is being moved.
+- **Adding starts with the thing.** A button with a plus names what it creates,
+  such as "New scene". The ways to get there, a file or a URL, appear together
+  in the dialog it opens.
 - **No permanent hint texts.** Help appears briefly where the action happens.

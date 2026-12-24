@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { openDialog } from '~/composables/useDialogs'
-import { ACCEPTED_MAP_TYPES, createScene, rotateScene } from '~/features/scenes/scenes'
+import { createScene, createScenes, openNewScene, rotateScene } from '~/features/scenes/scenes'
 import { openTab, sceneTabs } from '~/features/scenes/scene-tabs'
 import { placingImageId, stopPlacing } from '~/features/tokens/placement'
+import { draggingFiles } from '~/lib/campaigns'
 import { scenesInOrder } from '~/lib/live-state'
 import { isTyping } from '~/lib/typing'
 import MapView from '~/map/MapView.vue'
@@ -25,8 +25,8 @@ const sceneId = computed(() => route.params.sceneId as string | undefined)
 const scene = computed(() => (sceneId.value && live.state?.scenes[sceneId.value]) || null)
 const notFound = computed(() => live.status === 'notFound' || live.campaignDeleted)
 
-const fileInput = ref<HTMLInputElement>()
 const dropActive = ref(false)
+const uploading = ref(false)
 
 const disconnect = live.connect(`/api/campaigns/${campaignId.value}/live`)
 onBeforeUnmount(disconnect)
@@ -67,21 +67,45 @@ onBeforeUnmount(stopPlacing)
 
 const placingName = computed(() => (placingImageId.value && live.state?.tokenImages[placingImageId.value]?.name) || '')
 
-function upload(files: FileList | null | undefined) {
-  const file = files?.[0]
-  if (file) {
-    createScene(campaignId.value, file)
+async function upload(files: File[]) {
+  uploading.value = true
+  await createScenes(campaignId.value, files)
+  uploading.value = false
+}
+
+async function addUrl(url: string) {
+  await openNewScene(await createScene(campaignId.value, url))
+}
+
+function onDragOver(event: DragEvent) {
+  if (draggingFiles(event)) {
+    event.preventDefault()
+    dropActive.value = true
+  }
+}
+
+function onDragLeave(event: DragEvent) {
+  if (!(event.currentTarget as Element).contains(event.relatedTarget as Node | null)) {
+    dropActive.value = false
   }
 }
 
 function onDrop(event: DragEvent) {
   dropActive.value = false
-  upload(event.dataTransfer?.files)
+  // The drop zone in the middle takes its own files.
+  if (event.defaultPrevented) {
+    return
+  }
+  event.preventDefault()
+  const files = [...(event.dataTransfer?.files ?? [])]
+  if (files.length && !uploading.value) {
+    upload(files)
+  }
 }
 
 // Tool shortcuts and view keys work anywhere on the page except while typing.
 function onKeyDown(event: KeyboardEvent) {
-  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target) || openDialog.value || !scene.value) {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target) || document.querySelector('dialog[open]') || !scene.value) {
     return
   }
   if (event.key === 'Escape' && placingImageId.value) {
@@ -145,24 +169,17 @@ useHead({ title: () => [scene.value?.name, live.state?.campaign.name, 'vtt-home'
       <div
         v-else-if="!scene"
         class="center upload"
-        :class="{ 'drop-active': dropActive }"
-        @dragover.prevent="dropActive = true"
-        @dragleave.self="dropActive = false"
-        @drop.prevent="onDrop"
+        @dragover="onDragOver"
+        @dragleave="onDragLeave"
+        @drop="onDrop"
       >
-        <input
-          ref="fileInput"
-          type="file"
-          class="visually-hidden"
-          :accept="ACCEPTED_MAP_TYPES"
-          tabindex="-1"
-          @change="upload(($event.target as HTMLInputElement).files)"
-        >
-        <UiEmptyState icon="map" :title="t('scenes.emptyTitle')" :text="t('scenes.emptyText')">
-          <UiButton variant="primary" icon="upload" @click="fileInput?.click()">
-            {{ t('scenes.chooseImage') }}
-          </UiButton>
-        </UiEmptyState>
+        <div class="first-scene">
+          <h2>{{ t('scenes.emptyTitle') }}</h2>
+          <p v-if="uploading" class="hint" role="status">
+            {{ t('scenes.uploading') }}
+          </p>
+          <ImagePicker v-else multiple :highlighted="dropActive" :load-url="addUrl" @files="upload" />
+        </div>
       </div>
 
       <GmTopBar :campaign="live.state.campaign" :scene="scene" />
@@ -221,14 +238,17 @@ useHead({ title: () => [scene.value?.name, live.state?.campaign.name, 'vtt-home'
 
 .upload {
   margin: 52px 316px 8px 56px;
-  border: 2px dashed transparent;
-  border-radius: var(--radius-lg);
-  transition: border-color 0.12s, background-color 0.12s;
 }
 
-.drop-active {
-  border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--saffron-500) 6%, transparent);
+.first-scene {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  width: min(400px, 100%);
+}
+
+.first-scene h2 {
+  font-size: var(--text-lg);
 }
 
 .link {

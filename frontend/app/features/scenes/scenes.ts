@@ -1,22 +1,33 @@
 import { api, campaignPath, uploadForm } from '~/lib/api'
+import type { ImageSource } from '~/lib/api'
 import { saveChange } from '~/lib/pending-changes'
 import type { Campaign, Scene } from '~/lib/types'
 import { displayAspect, turnedFrame } from '../player-view/frame'
 import { attempt, optimistic } from '../optimistic'
 
-export const ACCEPTED_MAP_TYPES = 'image/png,image/jpeg,image/webp'
+/** Creates a scene from a map image. */
+export function createScene(campaignId: string, source: ImageSource, folderId: string | null = null, signal?: AbortSignal): Promise<Scene> {
+  return api.post<Scene>(`${campaignPath(campaignId)}/scenes`, uploadForm(source, folderId), signal)
+}
 
-/** Creates a scene from a map image and opens it with the grid tool, the usual next step. */
-export async function createScene(campaignId: string, file: File, folderId: string | null = null): Promise<void> {
-  const scene = await attempt(() => api.post<Scene>(`${campaignPath(campaignId)}/scenes`, uploadForm(file, folderId)))
-  if (scene) {
-    // The event with the new scene may arrive later, and an unknown scene would redirect to another one.
-    const { state } = useLiveStore()
-    if (state?.campaign.id === campaignId) {
-      state.scenes[scene.id] ??= scene
+/** Opens a scene that was just created, with the grid tool as the usual next step. */
+export async function openNewScene(scene: Scene): Promise<void> {
+  // The event with the new scene may arrive later, and an unknown scene would redirect to another one.
+  const { state } = useLiveStore()
+  if (state?.campaign.id === scene.campaignId) {
+    state.scenes[scene.id] ??= scene
+  }
+  await navigateTo(`/campaigns/${scene.campaignId}/${scene.id}`)
+  useEditorStore().toolId = 'grid'
+}
+
+/** Creates a scene from each file, one after the other. Failed files are reported and skipped. */
+export async function createScenes(campaignId: string, files: File[], folderId: string | null = null): Promise<void> {
+  for (const file of files) {
+    const scene = await attempt(() => createScene(campaignId, file, folderId))
+    if (scene) {
+      await openNewScene(scene)
     }
-    await navigateTo(`/campaigns/${campaignId}/${scene.id}`)
-    useEditorStore().toolId = 'grid'
   }
 }
 
