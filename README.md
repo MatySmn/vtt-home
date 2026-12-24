@@ -18,10 +18,9 @@
   <img src="assets/readme/setup.svg" alt="A table with five seats. The game master's laptop shows a whole dungeon map with a frame around one part. A large screen in the middle of the table shows that part to the players." width="830">
 </p>
 
-Existing virtual tabletops are designed for online play, where every
-participant joins from their own computer. Groups that play in person and want
-a digital map on a shared screen have to adapt these tools to a setup they were
-not built for.
+Most virtual tabletops are designed for online play, where every participant
+joins from their own computer. Groups that play in person and want a digital map
+on a shared screen have to adapt these tools to a setup they were not built for.
 
 vtt-home is built for groups that sit at the same table. In the standard setup,
 the game master controls everything from one device, such as a laptop, and a
@@ -60,8 +59,9 @@ master view.
 To work on vtt-home, start it with `just dev` instead. It runs at the same
 address with the same data and picks up every change on its own.
 
-To protect the game master view, set `VTT_PASSWORD` in a `.env` file next to
-`compose.yaml`. On a server, also put vtt-home behind HTTPS.
+Without a password, everyone who can reach this address can change and delete
+all campaigns. To protect the game master view, set `VTT_PASSWORD` in a `.env`
+file next to `compose.yaml`. On a server, also put vtt-home behind HTTPS.
 
 ## License
 
