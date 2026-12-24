@@ -12,6 +12,10 @@ import type { TokenPreview } from './tokens'
 const WAITING_ALPHA = 0.45
 const LIFTED_SCALE = 1.08
 const SELECTION_WIDTH_PX = 2
+const WAY_WIDTH_PX = 2.5
+const START_RADIUS_PX = 5.5
+// Strokes that are wider than the line by this many pixels add up to a soft shadow.
+const SHADOW = [{ spread: 7.5, alpha: 0.08 }, { spread: 5, alpha: 0.12 }, { spread: 2.5, alpha: 0.17 }]
 const INK = 0x000000
 const PAPER = 0xffffff
 
@@ -29,7 +33,8 @@ export const tokenLayer: MapLayer = {
     const isGM = map.view === 'gm'
     const tokensContainer = new Container()
     const helpers = new Graphics()
-    const selection = new Graphics()
+    // Above the tokens and the lifted copy, which would cover most of their cells.
+    const outlines = new Graphics()
     const target = new Sprite()
     const lifted = new Container()
     const liftedShadow = new Graphics()
@@ -38,7 +43,7 @@ export const tokenLayer: MapLayer = {
     target.alpha = WAITING_ALPHA
     liftedSprite.anchor.set(0.5)
     lifted.addChild(liftedShadow, liftedSprite)
-    const container = new Container({ children: [helpers, tokensContainer, selection, target, lifted] })
+    const container = new Container({ children: [helpers, tokensContainer, target, lifted, outlines] })
     const sprites = new Map<string, Sprite>()
     const spriteImages = new Map<Sprite, string>()
 
@@ -117,28 +122,28 @@ export const tokenLayer: MapLayer = {
       lifted.position.set(preview.pointer.x, preview.pointer.y)
     }
 
-    /** Start cell, path and target cell of a drag, and the selection outline above the tokens. */
+    /** The way of a moving token, and the outline of its target cell or of the selected token. */
     const drawHelpers = (grid: Grid, preview: TokenPreview | null) => {
       helpers.clear()
-      selection.clear()
+      outlines.clear()
       const px = 1 / map.camera.scale
+      const saffron = themeColor('saffron-500')
       if (preview) {
-        const saffron = themeColor('saffron-500')
-        helpers.poly(tokenOutline(preview.target, preview.size, grid)).fill({ color: saffron, alpha: 0.2 })
+        const cell = tokenOutline(preview.target, preview.size, grid)
+        helpers.poly(cell).fill({ color: saffron, alpha: 0.25 })
         if (preview.origin) {
-          const start = tokenOutline(preview.origin, preview.size, grid)
-          helpers
-            .poly(start).stroke({ width: 3.5 * px, color: INK, alpha: 0.45 })
-            .poly(start).stroke({ width: 1.5 * px, color: PAPER, alpha: 0.85 })
-            .moveTo(preview.origin.x, preview.origin.y).lineTo(preview.target.x, preview.target.y)
-            .stroke({ width: 2 * px, color: saffron, alpha: 0.6 })
+          const { origin, target } = preview
+          strokeWithShadow(helpers, () => helpers.moveTo(origin.x, origin.y).lineTo(target.x, target.y), saffron, px)
+          strokeWithShadow(helpers, () => helpers.circle(origin.x, origin.y, START_RADIUS_PX * px), saffron, px)
+          helpers.circle(origin.x, origin.y, (START_RADIUS_PX - WAY_WIDTH_PX / 2) * px).fill(PAPER)
         }
+        strokeWithShadow(outlines, () => outlines.poly(cell), saffron, px)
       }
       const selected = editor.selectedTokenId ? map.state?.tokens[editor.selectedTokenId] : null
       if (selected && selected.sceneId === map.scene?.id && preview?.tokenId !== selected.id) {
-        selection
+        outlines
           .poly(tokenOutline(selected, selected.size, grid))
-          .stroke({ width: SELECTION_WIDTH_PX * px, color: themeColor('saffron-500'), alignment: 1 })
+          .stroke({ width: SELECTION_WIDTH_PX * px, color: saffron, alignment: 1 })
       }
     }
 
@@ -179,6 +184,16 @@ export const tokenLayer: MapLayer = {
     })
     return { container, destroy: stopCameraListener }
   },
+}
+
+/** Draws a thin line with a soft shadow, so it shows on bright and on dark maps. */
+function strokeWithShadow(graphics: Graphics, path: () => void, color: number, px: number) {
+  const stroke = (width: number, style: { color: number, alpha?: number }) => {
+    path()
+    graphics.stroke({ ...style, width: width * px, cap: 'round', join: 'round' })
+  }
+  SHADOW.forEach(({ spread, alpha }) => stroke(WAY_WIDTH_PX + spread, { color: INK, alpha }))
+  stroke(WAY_WIDTH_PX, { color })
 }
 
 function place(sprite: Sprite, center: Point, size: number, grid: Grid, rotation: number) {
