@@ -184,5 +184,47 @@
   "sidebar": {
     "open": "Open side bar",
     "collapse": "Collapse"
+  },
+  "guide": {
+    "title": "Guided tour",
+    "progress": "{step} of {count}",
+    "end": "End the tour",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "steps": {
+      "scenes": {
+        "title": "Every map is a scene",
+        "text": "Add the image of a map and the scene is ready. Folders keep things tidy when you have many maps."
+      },
+      "move": {
+        "title": "Move around the map",
+        "text": "Drag an empty spot to move the map. To zoom, use two fingers, Ctrl and the mouse wheel, or + and −."
+      },
+      "grid": {
+        "title": "Align the grid",
+        "text": "Drag the corners of the box until its lines match those of your map. Tokens then snap exactly into the cells."
+      },
+      "tokens": {
+        "title": "Drag tokens onto the map",
+        "text": "Your characters are kept here. Drag them from the list onto the map, and click them there to change their size or name."
+      },
+      "display": {
+        "title": "A screen for your players",
+        "text": "You'll find a link here. Open it on the TV or tablet at the table, and your players see the map there."
+      },
+      "show": {
+        "title": "You decide what they see",
+        "text": "Click the target of a scene to show it to your players. You prepare all the other scenes unseen."
+      },
+      "playerView": {
+        "title": "Choose their view",
+        "text": "This tool sets which part of the map your players see. Move the bright frame or drag its corners."
+      },
+      "ping": {
+        "title": "Point at something",
+        "text": "Press and hold the mouse or your finger on the map, and the spot lights up, for your players too. This does not work while aligning the grid."
+      }
+    }
   }
 }

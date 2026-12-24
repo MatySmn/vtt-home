@@ -16,6 +16,7 @@ function showPlayersWholeMap() {
   <nav class="tool-rail" :aria-label="t('map.label')">
     <button
       v-for="tool in tools"
+      :id="`tool-${tool.id}`"
       :key="tool.id"
       type="button"
       class="control"

@@ -5,6 +5,7 @@ defineProps<{
   campaign: Campaign
   scene: Scene | null
 }>()
+defineEmits<{ guide: [] }>()
 
 const { t } = useI18n()
 </script>
@@ -13,6 +14,7 @@ const { t } = useI18n()
   <header class="top-bar">
     <GmSceneNav :campaign="campaign" :scene="scene" class="nav" />
     <div class="group">
+      <UiIconButton icon="help" :label="t('guide.title')" tooltip="left" @click="$emit('guide')" />
       <GmDisplayButton :campaign="campaign" />
       <UiIconButton :to="`/campaigns/${campaign.id}/settings`" icon="settings" :label="t('settings.title')" tooltip="left" />
     </div>

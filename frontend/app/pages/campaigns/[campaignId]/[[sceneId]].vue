@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import type { Component } from 'vue'
+import { shouldStartGuide } from '~/features/guide/guide'
+import { attempt } from '~/features/optimistic'
 import { createScene, createScenes, openNewScene, rotateScene } from '~/features/scenes/scenes'
 import { openTab, sceneTabs } from '~/features/scenes/scene-tabs'
 import { placingImageId, stopPlacing } from '~/features/tokens/placement'
@@ -140,6 +143,29 @@ function onKeyDown(event: KeyboardEvent) {
 onMounted(() => window.addEventListener('keydown', onKeyDown))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
 
+/** The guide, loaded only when it starts. */
+const guide = shallowRef<Component | null>(null)
+
+async function startGuide() {
+  const module = await attempt(() => import('~/features/guide/GuideTour.vue'))
+  guide.value = module?.default ?? null
+}
+
+function endGuide() {
+  guide.value = null
+}
+
+let isGone = false
+onBeforeUnmount(() => (isGone = true))
+onMounted(async () => {
+  const wanted = await shouldStartGuide()
+  // The answer can come late. Whoever has started to work by then is left alone.
+  const isBusy = hasScenes.value || document.querySelector('dialog[open]') || isTyping(document.activeElement)
+  if (wanted && !isGone && !isBusy) {
+    startGuide()
+  }
+})
+
 useHead({ title: () => [scene.value?.name, live.state?.campaign.name, 'vtt-home'].filter(Boolean).join(' · ') })
 </script>
 
@@ -156,7 +182,8 @@ useHead({ title: () => [scene.value?.name, live.state?.campaign.name, 'vtt-home'
     <template v-else-if="live.state">
       <MapView view="gm" :campaign-id="campaignId" :scene="scene" :insets="mapInsets" />
 
-      <div v-if="!scene && hasScenes" class="center">
+      <!-- While the guide runs, its card stands here. -->
+      <div v-if="!scene && hasScenes" v-show="!guide" class="center">
         <div class="center-card float">
           <UiIcon icon="map" :size="34" class="dim" />
           <h2>{{ t('scenes.noneOpenTitle') }}</h2>
@@ -168,6 +195,7 @@ useHead({ title: () => [scene.value?.name, live.state?.campaign.name, 'vtt-home'
 
       <div
         v-else-if="!scene"
+        v-show="!guide"
         class="center upload"
         @dragover="onDragOver"
         @dragleave="onDragLeave"
@@ -182,13 +210,13 @@ useHead({ title: () => [scene.value?.name, live.state?.campaign.name, 'vtt-home'
         </div>
       </div>
 
-      <GmTopBar :campaign="live.state.campaign" :scene="scene" />
-      <template v-if="scene">
-        <GmToolRail />
-        <GmToolPanel />
-      </template>
+      <GmTopBar :campaign="live.state.campaign" :scene="scene" @guide="startGuide" />
+      <!-- The guide points at the tools, also before there is a scene to use them on. -->
+      <GmToolRail v-if="scene || guide" />
+      <GmToolPanel v-if="scene" />
       <GmSidePanel />
       <GmConnectionBanner />
+      <component :is="guide" v-if="guide" :insets="mapInsets" @close="endGuide" />
 
       <div v-if="placingImageId" class="banner" role="status">
         <UiIcon icon="token" :size="16" class="placing-icon" />

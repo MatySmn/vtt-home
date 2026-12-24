@@ -184,5 +184,47 @@
   "sidebar": {
     "open": "Seitenleiste öffnen",
     "collapse": "Einklappen"
+  },
+  "guide": {
+    "title": "Rundgang",
+    "progress": "{step} von {count}",
+    "end": "Rundgang beenden",
+    "back": "Zurück",
+    "next": "Weiter",
+    "done": "Fertig",
+    "steps": {
+      "scenes": {
+        "title": "Jede Karte ist eine Szene",
+        "text": "Füge das Bild einer Karte hinzu, und die Szene ist fertig. In Ordnern behältst du auch bei vielen Karten den Überblick."
+      },
+      "move": {
+        "title": "Auf der Karte bewegen",
+        "text": "Zieh an einer freien Stelle, um die Karte zu verschieben. Zum Zoomen nimm zwei Finger, Strg und das Mausrad oder + und −."
+      },
+      "grid": {
+        "title": "Das Raster ausrichten",
+        "text": "Zieh die Ecken des Rahmens, bis seine Linien auf denen deiner Karte liegen. Dann rasten Tokens genau in den Feldern ein."
+      },
+      "tokens": {
+        "title": "Tokens auf die Karte ziehen",
+        "text": "Hier liegen deine Figuren. Zieh sie von der Liste auf die Karte und klick sie dort an, um Größe oder Name zu ändern."
+      },
+      "display": {
+        "title": "Ein Bildschirm für die Spieler",
+        "text": "Hier findest du einen Link. Öffne ihn auf dem Fernseher oder Tablet am Tisch, und deine Spieler sehen dort die Karte."
+      },
+      "show": {
+        "title": "Du bestimmst, was sie sehen",
+        "text": "Ein Klick auf die Zielscheibe einer Szene zeigt sie den Spielern. Alle anderen Szenen bereitest du ungesehen vor."
+      },
+      "playerView": {
+        "title": "Den Ausschnitt wählen",
+        "text": "Mit diesem Werkzeug legst du fest, welchen Teil der Karte die Spieler sehen. Verschieb den hellen Rahmen oder zieh an seinen Ecken."
+      },
+      "ping": {
+        "title": "Auf eine Stelle zeigen",
+        "text": "Halte Maus oder Finger auf der Karte gedrückt: Die Stelle leuchtet auf, auch bei den Spielern. Nur beim Ausrichten des Rasters nicht."
+      }
+    }
   }
 }
