@@ -25,7 +25,11 @@
   },
   "overrides": {
     "@intlify/bundle-utils": {
-      "esbuild": "^0.27.0"
-    }
+      "esbuild": "^0.28.2"
+    },
+    "readdir-glob": {
+      "minimatch": "^11.0.22"
+    },
+    "tar": "^8.2.0"
   }
 }
