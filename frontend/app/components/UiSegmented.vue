@@ -1,6 +1,9 @@
 <script setup lang="ts" generic="T extends string | number">
+import type { IconName } from '~/lib/icons'
+
 defineProps<{
-  options: { value: T, label: string, title?: string }[]
+  /** An icon replaces the label, which then becomes the accessible name and the tooltip. */
+  options: { value: T, label: string, title?: string, icon?: IconName }[]
   /** Accessible name of the group. */
   label: string
 }>()
@@ -15,10 +18,14 @@ const model = defineModel<T>({ required: true })
       type="button"
       class="segment"
       :aria-pressed="model === option.value"
-      :aria-label="option.title"
+      :aria-label="option.title ?? (option.icon && option.label)"
+      :title="option.icon && option.label"
       @click="model = option.value"
     >
-      {{ option.label }}
+      <UiIcon v-if="option.icon" :icon="option.icon" :size="17" />
+      <template v-else>
+        {{ option.label }}
+      </template>
     </button>
   </div>
 </template>
@@ -34,6 +41,8 @@ const model = defineModel<T>({ required: true })
 }
 
 .segment {
+  display: grid;
+  place-items: center;
   min-width: 34px;
   height: calc(var(--control-height) - 6px);
   padding: 0 var(--space-2);

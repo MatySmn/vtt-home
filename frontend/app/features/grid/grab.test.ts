@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { screenToWorld, worldToScreen } from '../../map/camera'
 import type { Camera } from '../../map/camera'
+import type { GridBox } from '../../lib/grid'
 import type { MapApi, MapPointer } from '../../plugin-api/types'
 import { grabBox } from './grab'
 
 const viewport = { width: 1000, height: 800 }
-const box = { x: 300, y: 300, width: 300, height: 300 }
+const box: GridBox = { type: 'square', x: 300, y: 300, width: 300, height: 300 }
 
 function mapWith(rotation: number): MapApi {
   const camera: Camera = { x: 450, y: 450, scale: 1, rotation }
@@ -27,7 +28,7 @@ describe.each([['upright', 0], ['turned', Math.PI / 2]])('grabbing the alignment
   it('resizes the box at a corner and keeps the opposite corner', () => {
     const grab = grabBox(map, box, pointerAt(map, 604, 596))
     expect(grab?.point).toEqual({ x: 600, y: 600 })
-    expect(grab?.place({ x: 630, y: 570 })).toEqual({ x: 300, y: 300, width: 330, height: 270 })
+    expect(grab?.place({ x: 630, y: 570 })).toEqual({ type: 'square', x: 300, y: 300, width: 330, height: 270 })
   })
 
   it('moves the box from inside', () => {
@@ -42,6 +43,12 @@ describe.each([['upright', 0], ['turned', Math.PI / 2]])('grabbing the alignment
   it('grabs the closest corner of a box that is small on the screen', () => {
     const small = { ...box, width: 13, height: 13 }
     expect(grabBox(map, small, pointerAt(map, 313, 313))?.point).toEqual({ x: 313, y: 313 })
+  })
+
+  it('moves the box from the part of a hexagon that reaches past it', () => {
+    const hexBox: GridBox = { ...box, type: 'hex-pointy' }
+    expect(grabBox(map, hexBox, pointerAt(map, 265, 360))?.point).toEqual({ x: 300, y: 300 })
+    expect(grabBox(map, box, pointerAt(map, 265, 360))).toBeNull()
   })
 
   it('leaves the map to pan outside the box', () => {

@@ -1,8 +1,8 @@
 import { campaignPath } from '~/lib/api'
-import { boxAround, gridFromBox } from '~/lib/grid'
+import { boxAround, gridFromBox, withGridType } from '~/lib/grid'
 import type { GridBox } from '~/lib/grid'
 import { saveChange } from '~/lib/pending-changes'
-import type { Grid, Scene } from '~/lib/types'
+import type { Grid, GridType, Scene } from '~/lib/types'
 
 const SAVE_DELAY_MS = 300
 
@@ -28,6 +28,14 @@ export function align(scene: Scene, box: GridBox) {
   clearTimeout(saveTimer)
   alignmentBox.value = box
   unsavedScene = scene
+}
+
+/** Switches between squares and hexagons in place. */
+export function setGridType(scene: Scene, type: GridType) {
+  if (alignmentBox.value) {
+    align(scene, withGridType(alignmentBox.value, type))
+    saveAlignment()
+  }
 }
 
 /** Saves the aligned grid if it changed. */

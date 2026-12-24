@@ -126,6 +126,10 @@
     "frame": "Spieleransicht"
   },
   "grid": {
+    "type": "Form der Felder",
+    "square": "Quadrate",
+    "hexPointy": "Sechsecke mit Spitze oben",
+    "hexFlat": "Sechsecke mit flacher Seite oben",
     "show": "Raster anzeigen",
     "align": "Raster ausrichten",
     "cellWidth": "Breite (px)",

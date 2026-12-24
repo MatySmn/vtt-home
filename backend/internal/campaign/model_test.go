@@ -30,7 +30,13 @@ func TestDefaultFrameShowsTheWholeMapOn16By9(t *testing.T) {
 }
 
 func TestValidation(t *testing.T) {
-	if (Grid{CellWidth: 50}).valid() || (Grid{CellWidth: 50, CellHeight: 50, OffsetX: math.NaN()}).valid() {
+	for _, gridType := range []string{squareGrid, hexPointyGrid, hexFlatGrid} {
+		if !(Grid{Type: gridType, CellWidth: 50, CellHeight: 40}).valid() {
+			t.Errorf("valid %s grid rejected", gridType)
+		}
+	}
+	if (Grid{Type: squareGrid, CellWidth: 50}).valid() || (Grid{Type: squareGrid, CellWidth: 50, CellHeight: 50, OffsetX: math.NaN()}).valid() ||
+		(Grid{Type: "triangle", CellWidth: 50, CellHeight: 50}).valid() || (Grid{CellWidth: 50, CellHeight: 50}).valid() {
 		t.Error("invalid grid accepted")
 	}
 	if !(Frame{X: -10, Y: 5, Width: 1}).valid() || (Frame{Width: math.Inf(1)}).valid() {

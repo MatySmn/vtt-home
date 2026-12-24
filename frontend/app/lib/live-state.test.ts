@@ -10,7 +10,7 @@ const scene: Scene = {
   folderId: null,
   mapWidth: 1000,
   mapHeight: 800,
-  grid: { cellWidth: 100, cellHeight: 100, offsetX: 0, offsetY: 0, visible: true },
+  grid: { type: 'square', cellWidth: 100, cellHeight: 100, offsetX: 0, offsetY: 0, visible: true },
   frame: { x: 500, y: 400, width: 1000 },
   rotation: 0,
 }

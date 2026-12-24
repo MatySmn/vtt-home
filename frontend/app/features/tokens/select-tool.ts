@@ -1,9 +1,9 @@
 import { icons } from '~/lib/icons'
 import { tokensOfScene } from '~/lib/live-state'
-import { tokenFootprint } from '~/lib/grid'
+import { stepTokenCenter, tokenOutline } from '~/lib/grid'
 import type { Point, Scene, Token } from '~/lib/types'
 import { screenStepToWorld } from '~/map/camera'
-import { contains } from '~/map/handles'
+import { containsPoint } from '~/map/handles'
 import type { MapApi, MapPointer, MapTool, PointerDrag } from '~/plugin-api/types'
 import { ping } from '../ping/ping'
 import { landingPoint, placeImage, placingImageId, stopPlacing } from './placement'
@@ -25,7 +25,7 @@ function sceneTokens(map: MapApi): Token[] {
 
 /** The topmost token under a map point. */
 function tokenAt(map: MapApi, scene: Scene, point: Point): Token | undefined {
-  return sceneTokens(map).findLast(token => contains(tokenFootprint(token, token.size, scene.grid), point))
+  return sceneTokens(map).findLast(token => containsPoint(tokenOutline(token, token.size, scene.grid), point))
 }
 
 /** Places the image where the pointer is released, so a pinch leaves no token behind. */
@@ -123,9 +123,7 @@ function onKeyDown(event: KeyboardEvent, map: MapApi): boolean {
   }
   const arrow = ARROW_STEPS[event.key]
   if (arrow) {
-    const step = screenStepToWorld(arrow, map.scene.rotation)
-    const { cellWidth, cellHeight } = map.scene.grid
-    moveToken(map.campaignId, selected, { x: selected.x + step.x * cellWidth, y: selected.y + step.y * cellHeight })
+    moveToken(map.campaignId, selected, stepTokenCenter(selected, screenStepToWorld(arrow, map.scene.rotation), map.scene.grid))
     return true
   }
   if (event.key === 'Delete' || event.key === 'Backspace') {

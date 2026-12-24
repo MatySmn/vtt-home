@@ -34,8 +34,15 @@ export interface CampaignSummary {
   openedAt: string | null
 }
 
-/** A grid of cells in map pixels. Width and height are measured separately. */
+/** Squares, or hexagons with a corner (pointy) or a side (flat) at the top of the map. */
+export type GridType = 'square' | 'hex-pointy' | 'hex-flat'
+
+/**
+ * A grid of cells in map pixels. Width and height of the box around a cell are
+ * measured separately. The offset is the top-left corner of one such box.
+ */
 export interface Grid {
+  type: GridType
   cellWidth: number
   cellHeight: number
   offsetX: number

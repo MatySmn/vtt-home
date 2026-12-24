@@ -45,9 +45,17 @@ type Scene struct {
 	Rotation int `json:"rotation"`
 }
 
-// Grid is a grid of rectangular cells in map pixels. Width and height are
+// Grid types: squares, or hexagons with a corner or a side at the top.
+const (
+	squareGrid    = "square"
+	hexPointyGrid = "hex-pointy"
+	hexFlatGrid   = "hex-flat"
+)
+
+// Grid is a grid of cells in map pixels. Width and height of a cell are
 // measured separately, so slightly distorted maps can be aligned too.
 type Grid struct {
+	Type       string  `json:"type"`
 	CellWidth  float64 `json:"cellWidth"`
 	CellHeight float64 `json:"cellHeight"`
 	OffsetX    float64 `json:"offsetX"`
@@ -119,7 +127,8 @@ func defaultFrame(mapWidth, mapHeight int) Frame {
 }
 
 func (g Grid) valid() bool {
-	return finite(g.OffsetX, g.OffsetY) && positive(g.CellWidth) && positive(g.CellHeight)
+	validType := g.Type == squareGrid || g.Type == hexPointyGrid || g.Type == hexFlatGrid
+	return validType && finite(g.OffsetX, g.OffsetY) && positive(g.CellWidth) && positive(g.CellHeight)
 }
 
 // validSettings accepts any JSON object up to a size limit. The core stores
