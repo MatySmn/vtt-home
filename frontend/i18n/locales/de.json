@@ -132,7 +132,7 @@
     "cellHeight": "Höhe (px)"
   },
   "frame": {
-    "fitMap": "Ganze Karte zeigen"
+    "showWholeMap": "Spielern die ganze Karte zeigen"
   },
   "display": {
     "button": "Gemeinsamer Bildschirm",
@@ -154,7 +154,6 @@
   },
   "map": {
     "label": "Karte",
-    "fit": "Karte einpassen",
     "rotate": "Karte drehen"
   },
   "connection": {

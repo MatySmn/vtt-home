@@ -5,7 +5,6 @@ import type { MapApi, MapPointer, MapTool, PointerDrag } from '~/plugin-api/type
 import { displayAspect, frameRect, resizeFromCorner } from './frame'
 import { draggedFrame, saveFrame } from './frame-state'
 import { ping } from '../ping/ping'
-import FramePanel from './FramePanel.vue'
 
 export const FRAME_TOOL_ID = 'frame'
 
@@ -49,7 +48,6 @@ export const frameTool: MapTool = {
   icon: icons.monitor,
   label: 'tools.frame',
   shortcut: 'C',
-  panel: FramePanel,
   onPointerDown: startDrag,
   onLongPress: ping,
   onDeactivate: () => (draggedFrame.value = null),
