@@ -51,6 +51,14 @@ export default defineNuxtConfig({
   vite: {
     server: { fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] } },
     optimizeDeps: { include: ['pixi.js'] },
+    plugins: [{
+      // Vite watches files outside app/ one by one and can lose them when Docker's
+      // sync replaces them. Watching the folder keeps hot reload for the texts.
+      name: 'watch-translations',
+      configureServer: (server) => {
+        server.watcher.add(fileURLToPath(new URL('./i18n', import.meta.url)))
+      },
+    }],
   },
   typescript: { strict: true },
 })
