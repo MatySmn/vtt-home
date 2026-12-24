@@ -6,3 +6,4 @@ frontend/.nuxt
 frontend/.output
 backend/internal/web/dist/*
 !backend/internal/web/dist/.gitkeep
+assets/readme

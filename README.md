@@ -14,6 +14,12 @@
   <img src="https://img.shields.io/badge/languages-English%20%7C%20Deutsch-76634f" alt="Languages: English, Deutsch">
 </p>
 
+<p align="center">
+  <a href="assets/readme/demo.mp4">
+    <img src="assets/readme/demo.webp" alt="The game master prepares a map with heroes and a hidden boss, shows it on the screen at the table and reveals the boss during the game." width="830">
+  </a>
+</p>
+
 ---
 
 Existing virtual tabletops are designed for online play, where every
