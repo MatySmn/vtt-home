@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Container, Sprite } from 'pixi.js'
 import { fileUrl } from '~/lib/api'
+import { prefersReducedMotion } from '~/lib/motion'
 import { isTyping } from '~/lib/typing'
 import type { Point, Scene, Size } from '~/lib/types'
 import type { LayerInstance, MapApi, MapPointer, MapTool, MapViewKind, PointerDrag } from '~/plugin-api/types'
@@ -9,6 +10,7 @@ import { createRenderer } from './renderer'
 import type { Renderer } from './renderer'
 import { NO_INSETS, degreesToRadians, fitRect, lerpCamera, panBy, screenToWorld, usableInsets, worldToScreen, zoomAt } from './camera'
 import type { Camera, Insets } from './camera'
+import { easeOut } from './motion'
 import { loadTexture } from './textures'
 import { displayAspect, frameRect } from '~/features/player-view/frame'
 import { isEnabled, settingValue } from '~/plugin-api/host'
@@ -28,6 +30,9 @@ const editor = useEditorStore()
 const { $pluginHost } = useNuxtApp()
 
 const EASE_MS = 300
+const KEY_EASE_MS = 140
+/** The game master wants to work at once, the players may enjoy the new map. */
+const FADE_MS = { gm: 120, display: 300 }
 const MAP_RETRY_MS = 5000
 
 const element = ref<HTMLElement>()
@@ -45,6 +50,8 @@ const pressing = ref<Point | null>(null)
 
 let renderer: Renderer | null = null
 let mapImage: Container | null = null
+/** Where the camera is gliding to, or null while it stands still. */
+let cameraTarget: Camera | null = null
 /** Counts the maps to show, so a slow image cannot replace a newer one. */
 let mapRequest = 0
 let disposed = false
@@ -82,14 +89,9 @@ const api: MapApi = {
   },
   zoomBy(factor) {
     const center = { x: viewport.value.width / 2, y: viewport.value.height / 2 }
-    setCamera(zoomAt(camera.value, viewport.value, center, factor))
+    easeTo(zoomAt(inputCamera(), viewport.value, center, factor), KEY_EASE_MS)
   },
-  fitMap() {
-    const target = mapCamera()
-    if (target) {
-      setCamera(target)
-    }
-  },
+  fitMap: () => easeTo(mapCamera(), KEY_EASE_MS),
 }
 
 /** The camera that shows the whole map, and the whole player view frame where it reaches past the map. */
@@ -105,7 +107,15 @@ function mapCamera(): Camera | null {
   return fitRect(viewport.value, area, usableInsets(viewport.value, props.insets), degreesToRadians(rotation))
 }
 
-function setCamera(next: Camera) {
+/** Moves the camera at once. Direct input also stops a camera that is still gliding. */
+function setCamera(next: Camera | null) {
+  if (next) {
+    cameraTarget = null
+    applyCamera(next)
+  }
+}
+
+function applyCamera(next: Camera) {
   camera.value = next
   if (!renderer) {
     return
@@ -128,12 +138,45 @@ function displayCamera(): Camera | null {
   return fitRect(viewport.value, frameRect(frame, aspect, rotation), NO_INSETS, degreesToRadians(rotation))
 }
 
-function easeTo(target: Camera | null) {
-  if (!target) {
+function easeTo(target: Camera | null, durationMs = EASE_MS) {
+  if (!target || prefersReducedMotion()) {
+    setCamera(target)
     return
   }
   const from = camera.value
-  api.animate(EASE_MS, t => setCamera(lerpCamera(from, target, 1 - (1 - t) ** 3)))
+  cameraTarget = target
+  api.animate(durationMs, (t) => {
+    if (cameraTarget !== target) {
+      return
+    }
+    applyCamera(lerpCamera(from, target, easeOut(t)))
+    if (t === 1) {
+      cameraTarget = null
+    }
+  })
+}
+
+/** Shows the map that just loaded. */
+function fadeIn(request: number) {
+  const { world } = renderer!
+  world.visible = true
+  world.alpha = prefersReducedMotion() ? 1 : 0
+  api.requestRender()
+  if (world.alpha === 1) {
+    return
+  }
+  const start = () => api.animate(FADE_MS[props.view], (t) => {
+    if (request === mapRequest) {
+      world.alpha = easeOut(t)
+    }
+  })
+  if (props.view === 'gm') {
+    start()
+  }
+  else {
+    // The first frame with a large map takes long. The players should see the whole fade after it.
+    requestAnimationFrame(() => requestAnimationFrame(start))
+  }
 }
 
 function removeMap() {
@@ -168,8 +211,7 @@ async function showMap(scene: Scene | null) {
   sprite.setSize(scene.mapWidth, scene.mapHeight)
   mapImage = new Container({ children: [sprite] })
   renderer.world.addChildAt(mapImage, 0)
-  renderer.world.visible = true
-  renderer.requestRender()
+  fadeIn(request)
 }
 
 function resize(size: Size) {
@@ -178,16 +220,13 @@ function resize(size: Size) {
   const hadNoRoom = viewport.value.width <= left + right || viewport.value.height <= top + bottom
   viewport.value = size
   if (props.view === 'display') {
-    const target = displayCamera()
-    if (target) {
-      setCamera(target)
-    }
+    setCamera(displayCamera())
   }
   else if (hadNoRoom) {
-    api.fitMap()
+    setCamera(mapCamera())
   }
   else {
-    setCamera(camera.value)
+    applyCamera(camera.value)
   }
 }
 
@@ -214,6 +253,14 @@ function untilRestart(drag: PointerDrag): PointerDrag {
   return { ...drag, move: ifRunning(drag.move), end: ifRunning(drag.end), cancel: ifRunning(drag.cancel) }
 }
 
+/**
+ * The camera that input starts from. A camera that is still gliding counts as
+ * arrived, so no key press or turn gets lost when a trackpad keeps scrolling.
+ */
+function inputCamera(): Camera {
+  return cameraTarget ?? camera.value
+}
+
 function listenToInput(host: HTMLElement) {
   detachInput = attachInput(host, {
     pointer: pointerFrom,
@@ -232,8 +279,8 @@ function listenToInput(host: HTMLElement) {
     },
     pressing: point => (pressing.value = point),
     hover: pointer => activeTool.value?.onHover?.(pointer, api),
-    pan: (dx, dy) => setCamera(panBy(camera.value, dx, dy)),
-    zoomAt: (point, factor) => setCamera(zoomAt(camera.value, viewport.value, point, factor)),
+    pan: (dx, dy) => setCamera(panBy(inputCamera(), dx, dy)),
+    zoomAt: (point, factor) => setCamera(zoomAt(inputCamera(), viewport.value, point, factor)),
   })
 }
 
@@ -245,7 +292,7 @@ function onKeyDown(event: KeyboardEvent) {
 
 onMounted(async () => {
   const host = element.value!
-  const created = await createRenderer(host, () => setCamera(camera.value))
+  const created = await createRenderer(host, () => applyCamera(camera.value))
   if (disposed) {
     created.destroy()
     return
@@ -267,15 +314,7 @@ onMounted(async () => {
     resizeObserver.observe(host)
     onScopeDispose(() => resizeObserver.disconnect())
     watch(() => props.scene?.id, async () => {
-      if (props.view === 'gm') {
-        api.fitMap()
-      }
-      else {
-        const target = displayCamera()
-        if (target) {
-          setCamera(target)
-        }
-      }
+      setCamera(props.view === 'gm' ? mapCamera() : displayCamera())
       await showMap(props.scene)
     }, { immediate: true })
     if (props.view === 'display') {

@@ -62,7 +62,8 @@ export async function createRenderer(host: HTMLElement, onPixelRatioChange: () =
       return
     }
     for (const animation of animations) {
-      const t = Math.min(1, (now - animation.start) / animation.durationMs)
+      // The browser's time for this frame can lie just before the start.
+      const t = Math.min(1, Math.max(0, (now - animation.start) / animation.durationMs))
       animation.frame(t)
       if (t === 1) {
         animations.delete(animation)

@@ -1,4 +1,5 @@
 import { Container, Graphics } from 'pixi.js'
+import { prefersReducedMotion } from '~/lib/motion'
 import type { Point } from '~/lib/types'
 import { themeColor } from '~/map/colors'
 import type { MapApi, MapLayer } from '~/plugin-api/types'
@@ -18,7 +19,7 @@ export const pingLayer: MapLayer = {
   space: 'screen',
   create(map: MapApi) {
     const container = new Container()
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reducedMotion = prefersReducedMotion()
 
     const show = (point: Point) => {
       const graphics = new Graphics()

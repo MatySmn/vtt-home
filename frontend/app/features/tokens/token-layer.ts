@@ -2,12 +2,14 @@ import { Container, Graphics, Sprite } from 'pixi.js'
 import { fileUrl } from '~/lib/api'
 import { tokenFootprint, tokenOutline } from '~/lib/grid'
 import { tokensOfScene } from '~/lib/live-state'
+import { prefersReducedMotion } from '~/lib/motion'
 import type { Grid, Point } from '~/lib/types'
 import { themeColor } from '~/map/colors'
 import { pixelRatio } from '~/map/renderer'
 import { loadSharedImage } from '~/map/textures'
 import type { ScaledImage } from '~/map/textures'
 import type { MapApi, MapLayer } from '~/plugin-api/types'
+import { tokenGlides } from './glide'
 import { tokenPreview } from './tokens'
 import type { TokenPreview } from './tokens'
 
@@ -23,7 +25,8 @@ const PAPER = 0xffffff
 
 /**
  * Draws the tokens of the scene. For the game master it also draws the
- * selection and, while dragging, where a token will land.
+ * selection and, while dragging, where a token will land. On a display, tokens
+ * glide to a new position.
  */
 export const tokenLayer: MapLayer = {
   id: 'tokens',
@@ -66,8 +69,13 @@ export const tokenLayer: MapLayer = {
       return images.get(imageId) ?? null
     }
 
+    const glides = isGM || prefersReducedMotion()
+      ? null
+      : tokenGlides(map.animate, (tokenId, { x, y }) => sprites.get(tokenId)?.position.set(x, y))
+
     const removeSprite = (tokenId: string, sprite: Sprite) => {
       sprites.delete(tokenId)
+      glides?.forget(tokenId)
       sprite.destroy()
     }
 
@@ -104,7 +112,8 @@ export const tokenLayer: MapLayer = {
         const sprite = spriteFor(token.id)
         const moving = preview?.tokenId === token.id
         tokensContainer.addChildAt(sprite, index)
-        show(sprite, token.imageId, moving ? preview.target : token, token.size, grid)
+        const place = glides ? glides.placeOf(token.id, token) : token
+        show(sprite, token.imageId, moving ? preview.target : place, token.size, grid)
         sprite.alpha = moving ? WAITING_ALPHA : 1
       })
     }

@@ -129,6 +129,8 @@ export interface MapApi {
   /** Calls frame with t from 0 to 1 over the duration, rendering each frame. */
   animate: (durationMs: number, frame: (t: number) => void) => void
   onCameraChange: (listener: () => void) => () => void
+  /** Glides to the new view. The camera arrives within the next frames, not at once. */
   zoomBy: (factor: number) => void
+  /** Glides to the whole map, like zoomBy. */
   fitMap: () => void
 }
