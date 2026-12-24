@@ -132,7 +132,7 @@
     "cellHeight": "Height (px)"
   },
   "frame": {
-    "fitMap": "Show whole map"
+    "showWholeMap": "Show players the whole map"
   },
   "display": {
     "button": "Shared display",
@@ -154,7 +154,6 @@
   },
   "map": {
     "label": "Map",
-    "fit": "Fit map to screen",
     "rotate": "Rotate map"
   },
   "connection": {

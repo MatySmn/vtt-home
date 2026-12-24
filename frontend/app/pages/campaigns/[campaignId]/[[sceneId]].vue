@@ -98,6 +98,10 @@ function onKeyDown(event: KeyboardEvent) {
     'r': () => scene.value && rotateScene(scene.value),
   }
   if (tool) {
+    // After a key press, a button clicked before counts as focused by keyboard and would pass its focus ring on to the map.
+    if (document.activeElement instanceof HTMLButtonElement) {
+      document.activeElement.blur()
+    }
     editor.toolId = tool.id
   }
   else if (view[event.key.toLowerCase()]) {

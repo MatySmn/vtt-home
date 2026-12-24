@@ -1,7 +1,15 @@
 <script setup lang="ts">
+import { showWholeMap } from '~/features/player-view/frame-state'
+
 const { t } = useI18n()
 const editor = useEditorStore()
 const { tools } = usePlugins()
+
+function showPlayersWholeMap() {
+  if (editor.map?.scene) {
+    showWholeMap(editor.map.scene)
+  }
+}
 </script>
 
 <template>
@@ -23,10 +31,9 @@ const { tools } = usePlugins()
     <button
       type="button"
       class="control small"
-      :aria-label="t('map.fit')"
-      aria-keyshortcuts="0"
-      :data-tip="`${t('map.fit')} (0)`"
-      @click="editor.map?.fitMap()"
+      :aria-label="t('frame.showWholeMap')"
+      :data-tip="t('frame.showWholeMap')"
+      @click="showPlayersWholeMap"
     >
       <UiIcon icon="fit" :size="18" />
     </button>
