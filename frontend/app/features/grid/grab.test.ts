@@ -31,6 +31,11 @@ describe.each([['upright', 0], ['turned', Math.PI / 2]])('grabbing the alignment
     expect(grab?.place({ x: 630, y: 570 })).toEqual({ type: 'square', x: 300, y: 300, width: 330, height: 270 })
   })
 
+  it.each(['square', 'hex-pointy', 'hex-flat'] as const)('turns the box of type %s over when a corner passes the opposite one', (type) => {
+    const place = grabBox(map, { ...box, type }, pointerAt(map, 600, 600))!.place
+    expect(place({ x: 200, y: 180 })).toEqual({ type, x: 200, y: 180, width: 100, height: 120 })
+  })
+
   it('moves the box from inside', () => {
     expect(grabBox(map, box, pointerAt(map, 450, 450))?.place({ x: 310, y: 290 })).toEqual({ ...box, x: 310, y: 290 })
   })

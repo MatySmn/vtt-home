@@ -24,7 +24,7 @@ const typeOptions = computed(() => [
   { value: 'hex-pointy' as const, label: t('grid.hexPointy'), icon: 'hexPointy' as const },
   { value: 'hex-flat' as const, label: t('grid.hexFlat'), icon: 'hexFlat' as const },
 ])
-// The options show the hexagons as they appear on the screen, also on a turned map.
+// Type and size are those on the screen, also on a turned map.
 const gridType = computed({
   get: () => turnedGridType(alignmentBox.value?.type ?? 'square', scene.value?.rotation ?? 0),
   set: (type: GridType) => {
@@ -35,13 +35,17 @@ const gridType = computed({
 })
 
 /** The size of one cell, edited through the size of the box. */
-function cellSize(axis: 'width' | 'height') {
+function cellSize(screenAxis: 'width' | 'height') {
+  const mapAxis = computed(() => {
+    const turned = (scene.value?.rotation ?? 0) % 180 !== 0
+    return turned === (screenAxis === 'width') ? 'height' : 'width'
+  })
   return computed({
-    get: () => Math.round((alignmentBox.value ? boxCellSize(alignmentBox.value)[axis] : 0) * 10) / 10,
+    get: () => Math.round((alignmentBox.value ? boxCellSize(alignmentBox.value)[mapAxis.value] : 0) * 10) / 10,
     set: (size: number | string) => {
       const value = Number(size)
       if (scene.value && alignmentBox.value && value >= 1) {
-        align(scene.value, withCellSize(alignmentBox.value, { [axis]: value }))
+        align(scene.value, withCellSize(alignmentBox.value, { [mapAxis.value]: value }))
       }
     },
   })
