@@ -33,6 +33,9 @@ just up
 Open <http://localhost:8080>. The link for the shared display is in the game
 master view.
 
+To work on vtt-home, start it with `just dev` instead. It runs at the same
+address with the same data and picks up every change on its own.
+
 To protect the game master view, set `VTT_PASSWORD` in a `.env` file next to
 `compose.yaml`. On a server, also put vtt-home behind HTTPS.
 
