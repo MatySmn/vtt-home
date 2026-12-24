@@ -3,7 +3,7 @@ import { fileUrl } from '~/lib/api'
 import { folderTree } from '~/lib/folders'
 import type { TokenImage } from '~/lib/types'
 import FolderTree from '../folders/FolderTree.vue'
-import { createFolder, fileInto, renamingId, setCollapsed } from '../folders/folders'
+import { createFolder, fileInto, renamingId, setCollapsed, useTreeSearch } from '../folders/folders'
 import { fileDrop, startItemDrag } from '../folders/item-drag'
 import { landingPoint, placeImage, placingImageId, startPlacing, stopPlacing } from './placement'
 import { attempt } from '../optimistic'
@@ -22,8 +22,10 @@ const campaignId = computed(() => live.state!.campaign.id)
 const images = computed(() => Object.values(live.state?.tokenImages ?? {}).sort((a, b) => byName.compare(a.name, b.name)))
 const tree = computed(() => folderTree(Object.values(live.state?.folders ?? {}), 'token', images.value))
 const isEmpty = computed(() => !tree.value.folders.length && !tree.value.items.length && !uploading.value)
+const { query, searching, shown, nothingFound } = useTreeSearch(tree)
 
 async function upload(files: File[], folderId: string | null = null) {
+  query.value = '' // New items must not hide behind a search.
   if (folderId) {
     setCollapsed(folderId, false)
   }
@@ -34,8 +36,14 @@ async function upload(files: File[], folderId: string | null = null) {
   }
 }
 
-function addUrl(url: string, signal: AbortSignal) {
-  return addTokenImage(campaignId.value, url, null, signal)
+async function addUrl(url: string, signal: AbortSignal) {
+  await addTokenImage(campaignId.value, url, null, signal)
+  query.value = ''
+}
+
+function newFolder() {
+  query.value = ''
+  createFolder(campaignId.value, 'token', null, t('folders.newName'))
 }
 
 const drop = fileDrop('token', upload)
@@ -108,10 +116,14 @@ function menuItems(image: TokenImage) {
       <UiButton size="sm" variant="primary" icon="plus" @click="adding = true">
         {{ t('tokens.new') }}
       </UiButton>
-      <UiButton size="sm" icon="folderPlus" @click="createFolder(campaignId, 'token', null, t('folders.newName'))">
+      <UiButton size="sm" icon="folderPlus" @click="newFolder">
         {{ t('folders.short') }}
       </UiButton>
     </div>
+
+    <Teleport defer to="#side-panel-tools">
+      <UiSearchField v-if="!isEmpty" v-model="query" :label="t('tokens.search')" />
+    </Teleport>
 
     <ImageDialog v-model:open="adding" :title="t('tokens.new')" multiple :add-url="addUrl" @files="files => upload(files)" />
 
@@ -125,7 +137,11 @@ function menuItems(image: TokenImage) {
     >
       <UiEmptyState v-if="isEmpty" icon="token" :title="t('tokens.emptyTitle')" :text="t('tokens.emptyText')" />
 
-      <FolderTree :branch="tree" kind="token" :campaign-id="campaignId">
+      <p v-if="nothingFound" class="hint nothing" role="status">
+        {{ t('search.nothing', { query: query.trim() }) }}
+      </p>
+
+      <FolderTree :branch="shown" :all-open="searching" kind="token" :campaign-id="campaignId">
         <template #item="{ item: image }">
           <div class="token" :class="{ placing: placingImageId === image.id }">
             <div v-if="renamingId === image.id" class="token-body">
@@ -174,6 +190,12 @@ function menuItems(image: TokenImage) {
   gap: 6px;
   padding: 0 10px 10px;
   border-bottom: 1px solid var(--glass-edge);
+}
+
+.nothing {
+  padding: var(--space-4) var(--space-2);
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .list {

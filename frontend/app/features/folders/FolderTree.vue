@@ -11,6 +11,8 @@ const props = withDefaults(defineProps<{
   kind: FolderKind
   campaignId: string
   nested?: boolean
+  /** Shows all folders open and keeps them so, for search results. */
+  allOpen?: boolean
 }>(), { nested: false })
 
 defineSlots<{ item: (props: { item: T }) => unknown }>()
@@ -19,7 +21,13 @@ const { t } = useI18n()
 const live = useLiveStore()
 const dialogs = useDialogs()
 
-const isOpen = (folder: Folder) => !collapsedFolders.value.has(folder.id)
+const isOpen = (folder: Folder) => props.allOpen || !collapsedFolders.value.has(folder.id)
+
+function toggle(folder: Folder) {
+  if (!props.allOpen) {
+    setCollapsed(folder.id, isOpen(folder))
+  }
+}
 
 async function remove(folder: Folder) {
   const confirmed = await dialogs.confirm({
@@ -64,7 +72,8 @@ function drag(event: PointerEvent, folder: Folder) {
           class="toggle"
           :aria-expanded="isOpen(node.folder)"
           :aria-label="node.folder.name"
-          @click="setCollapsed(node.folder.id, isOpen(node.folder))"
+          :disabled="allOpen"
+          @click="toggle(node.folder)"
         >
           <UiIcon :icon="isOpen(node.folder) ? 'chevronDown' : 'chevron'" :size="13" class="dim" />
           <UiIcon icon="folder" :size="16" class="dim" />
@@ -80,7 +89,7 @@ function drag(event: PointerEvent, folder: Folder) {
         <span
           v-else
           class="name"
-          @click="setCollapsed(node.folder.id, isOpen(node.folder))"
+          @click="toggle(node.folder)"
           @dblclick.stop="renamingId = node.folder.id"
         >{{ node.folder.name }}</span>
         <span class="actions">
@@ -95,7 +104,7 @@ function drag(event: PointerEvent, folder: Folder) {
           </button>
         </span>
       </div>
-      <FolderTree v-if="isOpen(node.folder)" :branch="node" :kind="kind" :campaign-id="campaignId" nested>
+      <FolderTree v-if="isOpen(node.folder)" :branch="node" :kind="kind" :campaign-id="campaignId" :all-open="allOpen" nested>
         <template #item="{ item }">
           <slot name="item" :item="item" />
         </template>

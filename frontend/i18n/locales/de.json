@@ -34,6 +34,10 @@
     "load": "Laden",
     "loading": "Lädt…"
   },
+  "search": {
+    "close": "Suche schließen",
+    "nothing": "Nichts gefunden für „{query}“"
+  },
   "app": {
     "tagline": "Ein virtueller Spieltisch für Runden vor Ort"
   },
@@ -89,6 +93,7 @@
   "scenes": {
     "panel": "Szenen",
     "new": "Neue Szene",
+    "search": "Szenen suchen",
     "uploading": "Wird hinzugefügt…",
     "liveHint": "Die Spieler sehen diese Szene",
     "showToPlayers": "Den Spielern zeigen",
@@ -113,6 +118,7 @@
   "tokens": {
     "panel": "Tokens",
     "new": "Neuer Token",
+    "search": "Tokens suchen",
     "emptyTitle": "Noch keine Token-Bilder",
     "emptyText": "Füge Bilder hinzu und zieh sie auf die Karte oder klick sie an.",
     "deleteImageTitle": "Dieses Bild löschen?",

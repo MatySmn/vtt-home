@@ -1,4 +1,6 @@
 import { api, campaignPath } from '~/lib/api'
+import type { FolderBranch } from '~/lib/folders'
+import { nameSearch, searchTree } from '~/lib/search'
 import type { Folder, FolderKind } from '~/lib/types'
 import { attempt, optimistic } from '../optimistic'
 
@@ -34,6 +36,15 @@ export function setCollapsed(folderId: string, collapsed: boolean) {
   catch {
     // Private windows may refuse storage; folders then just open again next time.
   }
+}
+
+/** Search by name in a folder tree. Without a query, the whole tree is shown. */
+export function useTreeSearch<T extends { name: string }>(tree: Ref<FolderBranch<T>>) {
+  const query = ref('')
+  const searching = computed(() => Boolean(query.value.trim()))
+  const shown = computed(() => (searching.value ? searchTree(tree.value, nameSearch(query.value), renamingId.value) : tree.value))
+  const nothingFound = computed(() => searching.value && !shown.value.folders.length && !shown.value.items.length)
+  return { query, searching, shown, nothingFound }
 }
 
 /** Creates a folder and lets the game master name it right away. */
