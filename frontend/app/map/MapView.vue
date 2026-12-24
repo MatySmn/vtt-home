@@ -245,7 +245,7 @@ function onKeyDown(event: KeyboardEvent) {
 
 onMounted(async () => {
   const host = element.value!
-  const created = await createRenderer(host)
+  const created = await createRenderer(host, () => setCamera(camera.value))
   if (disposed) {
     created.destroy()
     return

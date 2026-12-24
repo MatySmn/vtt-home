@@ -4,7 +4,9 @@ import { tokenFootprint, tokenOutline } from '~/lib/grid'
 import { tokensOfScene } from '~/lib/live-state'
 import type { Grid, Point } from '~/lib/types'
 import { themeColor } from '~/map/colors'
-import { loadSharedTexture } from '~/map/textures'
+import { pixelRatio } from '~/map/renderer'
+import { loadSharedImage } from '~/map/textures'
+import type { ScaledImage } from '~/map/textures'
 import type { MapApi, MapLayer } from '~/plugin-api/types'
 import { tokenPreview } from './tokens'
 import type { TokenPreview } from './tokens'
@@ -45,39 +47,49 @@ export const tokenLayer: MapLayer = {
     lifted.addChild(liftedShadow, liftedSprite)
     const container = new Container({ children: [helpers, tokensContainer, target, lifted, outlines] })
     const sprites = new Map<string, Sprite>()
-    const spriteImages = new Map<Sprite, string>()
+    /** Images by ID, or null while they load. */
+    const images = new Map<string, ScaledImage | null>()
 
-    /** Loading is cached, so this is cheap to call on every draw. */
-    const showImage = (sprite: Sprite, imageId: string) => {
-      loadSharedTexture(fileUrl(map.campaignId, imageId))
-        .then((loaded) => {
-          if (!sprite.destroyed && sprite.texture !== loaded) {
-            sprite.texture = loaded
-            draw()
-          }
-        })
-        .catch(() => {})
+    /** Returns an image once it is loaded, and then draws again. */
+    const imageFor = (imageId: string): ScaledImage | null => {
+      if (!images.has(imageId)) {
+        images.set(imageId, null)
+        loadSharedImage(fileUrl(map.campaignId, imageId))
+          .then((image) => {
+            images.set(imageId, image)
+            if (!container.destroyed) {
+              draw()
+            }
+          })
+          .catch(() => {})
+      }
+      return images.get(imageId) ?? null
     }
 
     const removeSprite = (tokenId: string, sprite: Sprite) => {
-      spriteImages.delete(sprite)
       sprites.delete(tokenId)
       sprite.destroy()
     }
 
-    const spriteFor = (tokenId: string, imageId: string): Sprite => {
+    const spriteFor = (tokenId: string): Sprite => {
       let sprite = sprites.get(tokenId)
-      if (!sprite || spriteImages.get(sprite) !== imageId) {
-        if (sprite) {
-          removeSprite(tokenId, sprite)
-        }
+      if (!sprite) {
         sprite = new Sprite()
         sprite.anchor.set(0.5)
         sprites.set(tokenId, sprite)
-        spriteImages.set(sprite, imageId)
-        showImage(sprite, imageId)
       }
       return sprite
+    }
+
+    /** Puts an image upright into the cells of a token, sharp at the current zoom. */
+    const show = (sprite: Sprite, imageId: string, center: Point, size: number, grid: Grid) => {
+      const image = imageFor(imageId)
+      sprite.visible = image !== null
+      if (image) {
+        const { width, height } = tokenFootprint(center, size, grid)
+        fitInto(sprite, image, width, height, upright(), detail())
+        sprite.position.set(center.x, center.y)
+      }
     }
 
     const syncTokens = (grid: Grid, preview: TokenPreview | null) => {
@@ -89,20 +101,19 @@ export const tokenLayer: MapLayer = {
         }
       }
       tokens.forEach((token, index) => {
-        const sprite = spriteFor(token.id, token.imageId)
+        const sprite = spriteFor(token.id)
         const moving = preview?.tokenId === token.id
         tokensContainer.addChildAt(sprite, index)
-        place(sprite, moving ? preview.target : token, token.size, grid, upright())
+        show(sprite, token.imageId, moving ? preview.target : token, token.size, grid)
         sprite.alpha = moving ? WAITING_ALPHA : 1
       })
     }
 
     /** Placing a new token: it waits on the target cell like a moved one. */
     const syncTarget = (grid: Grid, preview: TokenPreview | null) => {
-      target.visible = Boolean(preview && !preview.tokenId)
+      target.visible = false
       if (preview && !preview.tokenId) {
-        showImage(target, preview.imageId)
-        place(target, preview.target, preview.size, grid, upright())
+        show(target, preview.imageId, preview.target, preview.size, grid)
       }
     }
 
@@ -113,9 +124,8 @@ export const tokenLayer: MapLayer = {
       if (!preview || free) {
         return
       }
-      showImage(liftedSprite, preview.imageId)
+      show(liftedSprite, preview.imageId, { x: 0, y: 0 }, preview.size, grid)
       const footprint = tokenFootprint({ x: 0, y: 0 }, preview.size, grid)
-      fitInto(liftedSprite, footprint.width, footprint.height, upright())
       liftedShadow.clear().ellipse(footprint.width * 0.05, footprint.height * 0.1, footprint.width / 2 - 2, footprint.height / 2 - 2)
         .fill({ color: INK, alpha: 0.4 })
       lifted.scale.set(LIFTED_SCALE)
@@ -149,10 +159,14 @@ export const tokenLayer: MapLayer = {
 
     // Token images stay upright on a turned map.
     const upright = () => -map.camera.rotation
+    /** Screen pixels per map pixel. */
+    const detail = () => map.camera.scale * pixelRatio()
     let drawnRotation = upright()
+    let drawnDetail = detail()
 
     const draw = () => {
       drawnRotation = upright()
+      drawnDetail = detail()
       const grid = map.scene?.grid
       if (!grid) {
         sprites.forEach((sprite, id) => removeSprite(id, sprite))
@@ -175,7 +189,7 @@ export const tokenLayer: MapLayer = {
       { deep: true, immediate: true },
     )
     const stopCameraListener = map.onCameraChange(() => {
-      if (drawnRotation !== upright()) {
+      if (drawnRotation !== upright() || drawnDetail !== detail()) {
         draw()
       }
       else if (isGM && map.scene) {
@@ -196,18 +210,13 @@ function strokeWithShadow(graphics: Graphics, path: () => void, color: number, p
   stroke(WAY_WIDTH_PX, { color })
 }
 
-function place(sprite: Sprite, center: Point, size: number, grid: Grid, rotation: number) {
-  const footprint = tokenFootprint(center, size, grid)
-  fitInto(sprite, footprint.width, footprint.height, rotation)
-  sprite.position.set(center.x, center.y)
-}
-
 /** Turns a token image and scales it to fit its cells, keeping its proportions. */
-function fitInto(sprite: Sprite, width: number, height: number, rotation: number) {
+function fitInto(sprite: Sprite, image: ScaledImage, width: number, height: number, rotation: number, detail: number) {
   // A quarter turn lays the image's width along the cells' height.
   const turned = Math.abs(Math.sin(rotation)) > 0.5
   const [fitWidth, fitHeight] = turned ? [height, width] : [width, height]
-  const scale = Math.min(fitWidth / Math.max(sprite.texture.width, 1), fitHeight / Math.max(sprite.texture.height, 1))
-  sprite.scale.set(scale)
+  const scale = Math.min(fitWidth / image.width, fitHeight / image.height)
+  sprite.texture = image.textureFor(scale * detail)
+  sprite.setSize(image.width * scale, image.height * scale)
   sprite.rotation = rotation
 }

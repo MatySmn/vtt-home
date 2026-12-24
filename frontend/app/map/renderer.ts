@@ -1,4 +1,7 @@
 import { Application, Container } from 'pixi.js'
+import type { Rect } from '~/lib/types'
+
+const PAGE_ZOOM_SETTLE_MS = 120
 
 export interface Renderer {
   canvas: HTMLCanvasElement
@@ -17,19 +20,27 @@ interface Animation {
   frame: (t: number) => void
 }
 
+/** Canvas pixels per CSS pixel. More than two per visible pixel only cost time to draw. */
+export function pixelRatio(): number {
+  return Math.min(window.devicePixelRatio, 2) * pageZoom()
+}
+
+/** How far the page is zoomed in with two fingers. The browser only enlarges what is already drawn. */
+function pageZoom(): number {
+  return window.visualViewport?.scale ?? 1
+}
+
 /**
  * Creates a Pixi renderer that draws only when something changed. The map is
- * still most of the time, so this saves battery on tablets and TVs.
+ * still most of the time, so this saves battery on tablets and TVs. The pixel
+ * ratio changes when the window moves to another screen or the page is zoomed.
  */
-export async function createRenderer(host: HTMLElement): Promise<Renderer> {
+export async function createRenderer(host: HTMLElement, onPixelRatioChange: () => void): Promise<Renderer> {
   const app = new Application()
   await app.init({
-    resizeTo: host,
     backgroundAlpha: 0,
     antialias: true,
     autoStart: false,
-    autoDensity: true,
-    resolution: Math.min(window.devicePixelRatio, 2),
     // All input is handled on the DOM element, see input.ts.
     eventFeatures: { move: false, globalMove: false, click: false, wheel: false },
   })
@@ -68,11 +79,60 @@ export async function createRenderer(host: HTMLElement): Promise<Renderer> {
       requestAnimationFrame(renderFrame)
     }
   }
-  const resizeObserver = new ResizeObserver(() => {
-    app.resize()
+  /** Draws one part of the host, in host pixels. */
+  const drawPart = (part: Rect, ratio: number) => {
+    app.renderer.resize(part.width, part.height, ratio)
+    app.stage.position.set(-part.x, -part.y)
+    // Pixi's autoDensity misses a new size with the same number of pixels.
+    Object.assign(app.canvas.style, { width: `${part.width}px`, height: `${part.height}px`, translate: `${part.x}px ${part.y}px` })
     requestRender()
-  })
+  }
+  const drawAll = () => drawPart({ x: 0, y: 0, width: host.clientWidth, height: host.clientHeight }, pixelRatio() / pageZoom())
+
+  /** On a zoomed page, all pixels go to the part that is visible, so it is as sharp as without zoom. */
+  const drawVisiblePart = () => {
+    const visible = window.visualViewport
+    if (visible && pageZoom() > 1) {
+      const rect = host.getBoundingClientRect()
+      const x = Math.max(0, visible.offsetLeft - rect.left)
+      const y = Math.max(0, visible.offsetTop - rect.top)
+      const width = Math.min(rect.width, visible.offsetLeft + visible.width - rect.left) - x
+      const height = Math.min(rect.height, visible.offsetTop + visible.height - rect.top) - y
+      if (width > 0 && height > 0) {
+        drawPart({ x, y, width, height }, pixelRatio())
+      }
+    }
+    onPixelRatioChange()
+  }
+
+  let zoomTimer = 0
+  const redraw = () => {
+    clearTimeout(zoomTimer)
+    drawAll()
+    if (pageZoom() > 1) {
+      // While the fingers move, everything stays drawn, so no edge shows up empty.
+      zoomTimer = window.setTimeout(drawVisiblePart, PAGE_ZOOM_SETTLE_MS)
+    }
+    else {
+      onPixelRatioChange()
+    }
+  }
+  drawAll()
+  const resizeObserver = new ResizeObserver(redraw)
   resizeObserver.observe(host)
+  window.visualViewport?.addEventListener('resize', redraw)
+  window.visualViewport?.addEventListener('scroll', redraw)
+
+  let currentRatio: MediaQueryList | null = null
+  const watchPixelRatio = () => {
+    currentRatio = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
+    currentRatio.addEventListener('change', updatePixelRatio, { once: true })
+  }
+  const updatePixelRatio = () => {
+    redraw()
+    watchPixelRatio()
+  }
+  watchPixelRatio()
 
   return {
     canvas: app.canvas,
@@ -85,7 +145,11 @@ export async function createRenderer(host: HTMLElement): Promise<Renderer> {
     },
     destroy() {
       destroyed = true
+      clearTimeout(zoomTimer)
       resizeObserver.disconnect()
+      window.visualViewport?.removeEventListener('resize', redraw)
+      window.visualViewport?.removeEventListener('scroll', redraw)
+      currentRatio?.removeEventListener('change', updatePixelRatio)
       animations.clear()
       app.destroy(true, { children: true })
     },
