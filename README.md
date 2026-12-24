@@ -67,3 +67,5 @@ file next to `compose.yaml`. On a server, also put vtt-home behind HTTPS.
 
 [PolyForm Noncommercial 1.0.0](LICENSE.md) with
 [additional permissions](LICENSE-EXCEPTIONS.md).
+
+Work from other projects is listed in [THIRD-PARTY.md](THIRD-PARTY.md).

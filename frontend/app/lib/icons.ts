@@ -1,6 +1,7 @@
 /**
  * The icon set: 24 × 24 stroke paths, drawn with a 1.8 px round stroke by
  * UiIcon. Plugins pass their own paths in the same style.
+ * `settings` is based on Feather and `wifiOff` on Lucide, see THIRD-PARTY.md.
  */
 export const icons = {
   select: 'M5 3l13 7.5-5.5 1.5L10 18z M13 13l5 5',
