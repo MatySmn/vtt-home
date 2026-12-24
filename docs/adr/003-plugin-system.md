@@ -29,6 +29,10 @@ vtt-home consists of a small core and plugins.
 - Every plugin has its own README. It states the plugin's purpose in one or
   two sentences, what it adds (tools, settings, parts of the interface) and
   which other plugins it depends on.
+- Plugins that ship with vtt-home live in `frontend/plugins/<plugin-id>/`,
+  together with their README. The main README lists them and links to each one.
+  `frontend/app/plugins/` is not used for them, because Nuxt loads the files in
+  there as its own plugins.
 
 The first plugins ship with vtt-home itself. Support for third-party plugins
 follows once the extension points have proven stable. It will get its own ADR.

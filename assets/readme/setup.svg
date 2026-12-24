@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 324" role="img" aria-label="A table with five seats. The game master's laptop shows a whole dungeon map with a frame around one part. A large screen in the middle of the table shows that part to the players.">
+<style>
+.table{fill:#ebe0d0}.edge{fill:#dccdb9}.seat{fill:#c8b8a4}.body{fill:#3f2f25}.deck{fill:#5a4636}.keys{fill:#4c3a2d}
+/* map: rock around it, then fill is the floor, stroke the walls, color the doors */
+.far{fill:#76634f}.hidden{fill:#94826f;stroke:#5a4636;color:#5a4636}
+.rock{fill:#1b1410}.shown{fill:#f9d270;stroke:#76634f;color:#a8740c}
+@media (prefers-color-scheme:dark){.table{fill:#3f2f25}.edge{fill:#261c16}.seat{fill:#76634f}.body{fill:#c8b8a4}.deck{fill:#dccdb9}.keys{fill:#c8b8a4}}
+</style>
+<defs>
+<!-- the dungeon, 14 x 9 squares: four rooms, then the corridors -->
+<path id="floor" d="M1 1h3v3h-3zM5 3h4v3h-4zM10 1h3v3h-3zM1 5h3v3h-3zM4 1h3v2h-1v-1h-2zM9 3h1v1h-1zM11 4h1v4h-8v-1h7zM2 4h1v1h-1z"/>
+<clipPath id="inside"><use href="#floor"/></clipPath>
+<!-- what the players see -->
+<clipPath id="part"><path d="M4.5 2.5h9v4h-9z"/></clipPath>
+<use id="map" href="#floor" stroke-width=".3" paint-order="stroke"/>
+<path id="doors" stroke="currentColor" stroke-width=".2" d="M4 1v1M6 3h1M9 3v1M11 4h1M4 7v1M2 5h1"/>
+</defs>
+
+<!-- seats on the far side -->
+<path class="seat" d="M402 64V34a22 22 0 0 1 22-22h60a22 22 0 0 1 22 22v30zM586 64V34a22 22 0 0 1 22-22h60a22 22 0 0 1 22 22v30z"/>
+
+<rect class="edge" x="40" y="64" width="750" height="208" rx="24"/>
+<rect class="table" x="40" y="52" width="750" height="208" rx="24"/>
+
+<!-- the game master's laptop: the whole dungeon, the shown part lit and framed -->
+<path class="body" d="M104 175V45a8 8 0 0 1 8-8h182a8 8 0 0 1 8 8v130z"/>
+<path class="deck" d="M104 174H302L309.4 211.7A7 7 0 0 1 302.5 220H103.5A7 7 0 0 1 96.6 211.7z"/>
+<path class="keys" d="M115.9 182H290.1L293.6 201.7A2 2 0 0 1 291.6 204H114.4A2 2 0 0 1 112.4 201.7z"/>
+<g transform="translate(112 45) scale(13)">
+<rect class="far" width="14" height="9" rx=".15"/>
+<g class="hidden"><use href="#map"/><use href="#doors"/></g>
+<g class="shown" clip-path="url(#part)">
+<path class="rock" stroke="none" d="M4 2h10v5h-10z"/>
+<use href="#map"/><use href="#doors"/>
+</g>
+<rect x="4.5" y="2.5" width="9" height="4" rx=".2" fill="none" stroke="#f9d270" stroke-width=".22"/>
+</g>
+
+<!-- the players' screen, lying in the table: only the shown part -->
+<rect class="body" x="358" y="72" width="376" height="148" rx="8"/>
+<svg x="366" y="80" width="360" height="132" viewBox="4.5 2.5 9 4" preserveAspectRatio="none">
+<path class="rock" d="M0 0h14v9h-14z"/>
+<g class="shown">
+<use href="#map"/>
+<path clip-path="url(#inside)" stroke="#120d0a" stroke-opacity=".2" stroke-width=".04" d="M5 0v10M6 0v10M7 0v10M8 0v10M9 0v10M10 0v10M11 0v10M12 0v10M13 0v10M0 3h14M0 4h14M0 5h14M0 6h14"/>
+<use href="#doors"/>
+</g>
+</svg>
+
+<!-- seats on the near side -->
+<path class="seat" d="M151 266a22 22 0 0 1 22-22h60a22 22 0 0 1 22 22v36a10 10 0 0 1-10 10h-84a10 10 0 0 1-10-10zM402 266a22 22 0 0 1 22-22h60a22 22 0 0 1 22 22v36a10 10 0 0 1-10 10h-84a10 10 0 0 1-10-10zM586 266a22 22 0 0 1 22-22h60a22 22 0 0 1 22 22v36a10 10 0 0 1-10 10h-84a10 10 0 0 1-10-10z"/>
+</svg>

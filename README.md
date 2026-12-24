@@ -15,18 +15,36 @@
 </p>
 
 <p align="center">
-  <a href="assets/readme/demo.mp4">
-    <img src="assets/readme/demo.webp" alt="The game master prepares a map with heroes and a hidden boss, shows it on the screen at the table and reveals the boss during the game." width="830">
-  </a>
+  <img src="assets/readme/setup.svg" alt="A table with five seats. The game master's laptop shows a whole dungeon map with a frame around one part. A large screen in the middle of the table shows that part to the players." width="830">
 </p>
-
----
 
 Existing virtual tabletops are designed for online play, where every
 participant joins from their own computer. Groups that play in person and want
 a digital map on a shared screen have to adapt these tools to a setup they were
-not built for. vtt-home is built for this case: it supports games played at the
-table rather than moving them online.
+not built for.
+
+vtt-home is built for groups that sit at the same table. In the standard setup,
+the game master controls everything from one device, such as a laptop, and a
+second screen shows the map to the players.
+
+## Goals
+
+The development of vtt-home focuses on three goals:
+
+- **Extensible and configurable:** vtt-home itself stays small and provides the
+  basics: scenes, grids and tokens. Every further feature is a plugin that can be
+  switched on, adjusted or left out for each campaign. This way, every group can
+  set up vtt-home to fit its needs and only has the features it actually uses.
+- **Fast and light:** vtt-home is built to use few resources, both on the
+  machine that hosts it and in the browser of everyone who uses it.
+- **Independent of the game system:** vtt-home contains no rules and can be used
+  with any game system. Plugins can add individual features that are useful for
+  certain systems.
+
+## Plugins
+
+The plugins developed as part of vtt-home are listed here, each with a link to
+its description. There are none yet.
 
 ## Getting started
 
