@@ -1,5 +1,6 @@
 # Development with hot reload, started by `just dev`. The backend restarts on
 # changes, and the Nuxt dev server on port 8080 forwards /api and /files to it.
+# The initial sync catches files that change while the containers start.
 services:
   app:
     build:
@@ -13,6 +14,7 @@ services:
         - path: ./backend
           target: /src/backend
           action: sync+restart
+          initial_sync: true
 
   web:
     build:
@@ -30,9 +32,14 @@ services:
         - path: ./frontend
           target: /src/frontend
           action: sync
+          initial_sync: true
           ignore:
             - node_modules/
             - .nuxt/
             - .output/
+        - path: ./assets
+          target: /src/assets
+          action: sync
+          initial_sync: true
         - path: ./frontend/package-lock.json
           action: rebuild
