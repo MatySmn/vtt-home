@@ -42,8 +42,8 @@ type Image struct {
 
 // Prepare checks an uploaded image and scales it down to maxEdge if it is
 // larger. Photos that rely on EXIF to be turned upright are turned for real, so
-// their size is the one browsers show. With thumbEdge > 0 it also returns a
-// thumbnail of that size.
+// their size is the one browsers show. Metadata such as the place of a photo is
+// removed. With thumbEdge > 0 it also returns a thumbnail of that size.
 func Prepare(data []byte, maxEdge, thumbEdge int) (img Image, thumb Image, err error) {
 	if !isSupported(http.DetectContentType(data)) {
 		return Image{}, Image{}, httpx.ErrUnsupportedImage
@@ -55,9 +55,14 @@ func Prepare(data []byte, maxEdge, thumbEdge int) (img Image, thumb Image, err e
 	if config.Width*config.Height > maxPixels {
 		return Image{}, Image{}, httpx.ErrImageTooLarge
 	}
-	img = Image{Data: data, Width: config.Width, Height: config.Height}
 	orientation := exifOrientation(data)
-	needsEncoding := max(config.Width, config.Height) > maxEdge || orientation != upright
+	clean, ok := withoutMetadata(data)
+	if ok {
+		data = clean
+	}
+	img = Image{Data: data, Width: config.Width, Height: config.Height}
+	// Encoding an image again also drops its metadata.
+	needsEncoding := max(config.Width, config.Height) > maxEdge || orientation != upright || !ok
 
 	decodeSlot <- struct{}{}
 	defer func() { <-decodeSlot }()
