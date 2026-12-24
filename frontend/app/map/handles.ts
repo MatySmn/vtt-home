@@ -91,3 +91,9 @@ export function dimOutside(graphics: Graphics, map: MapApi, rect: Rect, alpha: n
     .rect(x + width, y, Math.max(0, screenWidth - x - width), height)
     .fill({ color: INK, alpha })
 }
+
+/** Darkens an area except for a polygon, which may reach past the area. */
+export function dimAround(graphics: Graphics, area: Rect, polygon: Point[], alpha: number): void {
+  const all = boundsOf([...corners(area), ...polygon])
+  graphics.rect(all.x - 1, all.y - 1, all.width + 2, all.height + 2).fill({ color: INK, alpha }).poly(polygon).cut()
+}

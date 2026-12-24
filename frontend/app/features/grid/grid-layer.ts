@@ -4,7 +4,7 @@ import { boxCellSize, boxCells, boxOutline } from '~/lib/grid'
 import type { GridBox } from '~/lib/grid'
 import type { Grid, Point, Rect } from '~/lib/types'
 import { themeColor } from '~/map/colors'
-import { boundsOf, corners, drawHandle } from '~/map/handles'
+import { corners, dimAround, drawHandle } from '~/map/handles'
 import type { MapApi, MapLayer } from '~/plugin-api/types'
 import { alignmentBox } from './grid-state'
 
@@ -75,19 +75,12 @@ function isDrawable(grid: Grid, area: Rect): boolean {
   return Math.min(grid.cellWidth, grid.cellHeight) >= MIN_CELL_SIZE && (grid.type === 'square' || cells <= MAX_HEXAGONS)
 }
 
-/** Darkens the whole screen except for a polygon, which may reach past the screen. */
-function dimAround(graphics: Graphics, map: MapApi, polygon: Point[]) {
-  const { width, height } = map.viewport
-  const all = boundsOf([{ x: 0, y: 0 }, { x: width, y: height }, ...polygon])
-  graphics.rect(all.x - 1, all.y - 1, all.width + 2, all.height + 2).fill({ color: INK, alpha: OUTER_DIM_ALPHA }).poly(polygon).cut()
-}
-
 function drawAlignment(graphics: Graphics, map: MapApi, box: GridBox) {
   const saffron = themeColor('saffron-500')
   const { grid, cells } = boxCells(box)
   const onScreen = (points: Point[]) => points.map(point => map.worldToScreen(point))
   const outline = onScreen(boxOutline(box))
-  dimAround(graphics, map, outline)
+  dimAround(graphics, { x: 0, y: 0, ...map.viewport }, outline, OUTER_DIM_ALPHA)
   graphics.poly(outline).fill({ color: INK, alpha: INNER_DIM_ALPHA })
   // Thin and without a dark edge, which would look like the black lines printed on the map.
   cells.forEach(cell => graphics.poly(onScreen(cellCorners(grid, cell))))

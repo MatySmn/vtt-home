@@ -4,6 +4,7 @@ import { tokenFootprint, tokenOutline } from '~/lib/grid'
 import { tokensOfScene } from '~/lib/live-state'
 import type { Grid, Point } from '~/lib/types'
 import { themeColor } from '~/map/colors'
+import { dimAround } from '~/map/handles'
 import { loadSharedTexture } from '~/map/textures'
 import type { MapApi, MapLayer } from '~/plugin-api/types'
 import { tokenPreview } from './tokens'
@@ -11,7 +12,11 @@ import type { TokenPreview } from './tokens'
 
 const WAITING_ALPHA = 0.45
 const LIFTED_SCALE = 1.08
-const SELECTION_WIDTH_PX = 2
+const LINE_WIDTH_PX = 2
+const START_RADIUS_PX = 5.5
+// Enough for thin saffron lines to show on snow and other bright ground.
+const DIM_ALPHA = 0.35
+const DIM_FADE_MS = 140
 const INK = 0x000000
 const PAPER = 0xffffff
 
@@ -28,8 +33,11 @@ export const tokenLayer: MapLayer = {
     const editor = useEditorStore()
     const isGM = map.view === 'gm'
     const tokensContainer = new Container()
+    const dim = new Graphics()
+    dim.alpha = 0
     const helpers = new Graphics()
-    const selection = new Graphics()
+    // Above the tokens, which would cover most of their cells.
+    const outlines = new Graphics()
     const target = new Sprite()
     const lifted = new Container()
     const liftedShadow = new Graphics()
@@ -38,7 +46,7 @@ export const tokenLayer: MapLayer = {
     target.alpha = WAITING_ALPHA
     liftedSprite.anchor.set(0.5)
     lifted.addChild(liftedShadow, liftedSprite)
-    const container = new Container({ children: [helpers, tokensContainer, selection, target, lifted] })
+    const container = new Container({ children: [dim, helpers, tokensContainer, target, outlines, lifted] })
     const sprites = new Map<string, Sprite>()
     const spriteImages = new Map<Sprite, string>()
 
@@ -117,28 +125,48 @@ export const tokenLayer: MapLayer = {
       lifted.position.set(preview.pointer.x, preview.pointer.y)
     }
 
-    /** Start cell, path and target cell of a drag, and the selection outline above the tokens. */
+    let dimmed = false
+    let fades = 0
+    /** Dims the map while a token moves. Short moves would flicker without the fade. */
+    const fadeDim = (on: boolean) => {
+      if (dimmed === on) {
+        return
+      }
+      dimmed = on
+      const fade = ++fades
+      const from = dim.alpha
+      map.animate(DIM_FADE_MS, (t) => {
+        if (fade === fades && !dim.destroyed) {
+          dim.alpha = from + ((on ? DIM_ALPHA : 0) - from) * t
+        }
+      })
+    }
+
+    /** The way of a moving token over the dimmed map, and the outline of its target or of the selected token. */
     const drawHelpers = (grid: Grid, preview: TokenPreview | null) => {
       helpers.clear()
-      selection.clear()
+      outlines.clear()
       const px = 1 / map.camera.scale
-      if (preview) {
-        const saffron = themeColor('saffron-500')
-        helpers.poly(tokenOutline(preview.target, preview.size, grid)).fill({ color: saffron, alpha: 0.2 })
+      const saffron = themeColor('saffron-500')
+      const outline = (center: Point, size: number) =>
+        outlines.poly(tokenOutline(center, size, grid)).stroke({ width: LINE_WIDTH_PX * px, color: saffron, alignment: 1 })
+
+      fadeDim(Boolean(preview))
+      if (preview && map.scene) {
+        const area = { x: 0, y: 0, width: map.scene.mapWidth, height: map.scene.mapHeight }
+        dimAround(dim.clear(), area, tokenOutline(preview.target, preview.size, grid), 1)
         if (preview.origin) {
-          const start = tokenOutline(preview.origin, preview.size, grid)
+          const { origin, target } = preview
           helpers
-            .poly(start).stroke({ width: 3.5 * px, color: INK, alpha: 0.45 })
-            .poly(start).stroke({ width: 1.5 * px, color: PAPER, alpha: 0.85 })
-            .moveTo(preview.origin.x, preview.origin.y).lineTo(preview.target.x, preview.target.y)
-            .stroke({ width: 2 * px, color: saffron, alpha: 0.6 })
+            .poly(tokenOutline(origin, preview.size, grid)).stroke({ width: px, color: PAPER, alpha: 0.5 })
+            .moveTo(origin.x, origin.y).lineTo(target.x, target.y).stroke({ width: LINE_WIDTH_PX * px, color: saffron })
+            .circle(origin.x, origin.y, START_RADIUS_PX * px).fill(PAPER).stroke({ width: 2.5 * px, color: saffron })
         }
+        outline(preview.target, preview.size)
       }
       const selected = editor.selectedTokenId ? map.state?.tokens[editor.selectedTokenId] : null
       if (selected && selected.sceneId === map.scene?.id && preview?.tokenId !== selected.id) {
-        selection
-          .poly(tokenOutline(selected, selected.size, grid))
-          .stroke({ width: SELECTION_WIDTH_PX * px, color: themeColor('saffron-500'), alignment: 1 })
+        outline(selected, selected.size)
       }
     }
 
