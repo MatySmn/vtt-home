@@ -1,4 +1,4 @@
-# ADR-003: Interface languages
+# ADR-004: Interface languages
 
 - **Status:** Accepted
 - **Date:** 2026-11-16

@@ -22,6 +22,20 @@ a digital map on a shared screen have to adapt these tools to a setup they were
 not built for. vtt-home is built for this case: it supports games played at the
 table rather than moving them online.
 
+## Getting started
+
+Requires [Docker](https://www.docker.com/) and [just](https://just.systems/).
+
+```sh
+just up
+```
+
+Open <http://localhost:8080>. The link for the shared display is in the game
+master view.
+
+To protect the game master view, set `VTT_PASSWORD` in a `.env` file next to
+`compose.yaml`. On a server, also put vtt-home behind HTTPS.
+
 ## License
 
 [PolyForm Noncommercial 1.0.0](LICENSE.md) with

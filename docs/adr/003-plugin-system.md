@@ -1,4 +1,4 @@
-# ADR-002: Plugin system
+# ADR-003: Plugin system
 
 - **Status:** Accepted
 - **Date:** 2026-11-16
@@ -18,13 +18,14 @@ group should be able to choose which features it uses.
 
 vtt-home consists of a small core and plugins.
 
-- The core provides the basics: campaigns, scenes, maps, tokens, the shared
-  display and the controllers.
+- The scope of the core is defined in [ADR-002](002-core-scope.md).
 - Features beyond that are built as plugins.
 - Plugins attach to the core only through defined extension points, such as
   tools, map layers, sidebar panels, token actions and settings. They don't
   reach into the core directly.
-- Plugins can be enabled and disabled in the settings.
+- Plugins bring their own settings. They are enabled and configured per
+  campaign, on the campaign's settings page. The core's own settings appear
+  there in the same way.
 - Every plugin has its own README. It states the plugin's purpose in one or
   two sentences, what it adds (tools, settings, parts of the interface) and
   which other plugins it depends on.

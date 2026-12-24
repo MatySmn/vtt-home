@@ -1,0 +1,31 @@
+{
+  "name": "vtt-home",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt generate",
+    "test": "vitest run",
+    "typecheck": "nuxt typecheck"
+  },
+  "dependencies": {
+    "@fontsource-variable/signika": "5.3.0",
+    "@nuxtjs/i18n": "10.6.0",
+    "@pinia/nuxt": "1.0.3",
+    "nuxt": "4.6.4",
+    "pinia": "4.1.0",
+    "pixi.js": "8.22.0",
+    "vue": "3.5.44"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "5.9.3",
+    "vitest": "5.1.0",
+    "vue-tsc": "3.3.14"
+  },
+  "overrides": {
+    "@intlify/bundle-utils": {
+      "esbuild": "^0.27.0"
+    }
+  }
+}

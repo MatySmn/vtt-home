@@ -1,0 +1,38 @@
+# Development with hot reload, started by `just dev`. The backend restarts on
+# changes, and the Nuxt dev server on port 8080 forwards /api and /files to it.
+services:
+  app:
+    build:
+      target: backend
+    command: ["go", "run", "./cmd/vtt-home"]
+    environment:
+      VTT_DATA_DIR: /data
+    ports: !reset []
+    develop:
+      watch:
+        - path: ./backend
+          target: /src/backend
+          action: sync+restart
+
+  web:
+    build:
+      context: .
+      target: frontend
+    command: ["npx", "nuxt", "dev", "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      VTT_BACKEND: http://app:8080
+    depends_on:
+      - app
+    ports:
+      - "8080:8080"
+    develop:
+      watch:
+        - path: ./frontend
+          target: /src/frontend
+          action: sync
+          ignore:
+            - node_modules/
+            - .nuxt/
+            - .output/
+        - path: ./frontend/package-lock.json
+          action: rebuild

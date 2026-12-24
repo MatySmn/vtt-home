@@ -1,0 +1,56 @@
+name: vtt-home
+
+services:
+  app:
+    build:
+      context: .
+      target: app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      VTT_DATABASE_URL: postgres://vtt:vtt@db:5432/vtt?sslmode=disable
+      VTT_PASSWORD: ${VTT_PASSWORD:-}
+    volumes:
+      - data:/data
+    ports:
+      - "8080:8080"
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vtt
+      POSTGRES_PASSWORD: vtt
+      POSTGRES_DB: vtt
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vtt -d vtt"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend-test:
+    profiles: [test]
+    build:
+      context: .
+      target: backend
+    command: ["sh", "-c", "go vet ./... && go test ./..."]
+    environment:
+      VTT_TEST_DATABASE_URL: postgres://vtt:vtt@db:5432/vtt?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend-test:
+    profiles: [test]
+    build:
+      context: .
+      target: frontend
+    command: ["sh", "-c", "npx nuxt prepare && npx vitest run && npx nuxt typecheck"]
+
+volumes:
+  data:
+  db:

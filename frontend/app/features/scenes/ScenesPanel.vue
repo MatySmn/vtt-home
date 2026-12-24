@@ -1,0 +1,350 @@
+<script setup lang="ts">
+import { thumbUrl } from '~/lib/api'
+import { folderTree } from '~/lib/folders'
+import { scenesInOrder } from '~/lib/live-state'
+import type { Scene } from '~/lib/types'
+import FolderTree from '../folders/FolderTree.vue'
+import { createFolder, fileInto, renamingId, setCollapsed } from '../folders/folders'
+import { fileDrop, startItemDrag } from '../folders/item-drag'
+import { ACCEPTED_MAP_TYPES, createScene, deleteScene, renameScene, rotateScene, setLiveScene } from './scenes'
+
+const { t } = useI18n()
+const route = useRoute()
+const live = useLiveStore()
+const dialogs = useDialogs()
+
+const fileInput = ref<HTMLInputElement>()
+const uploading = ref(0)
+
+const campaign = computed(() => live.state!.campaign)
+const scenes = computed(() => (live.state ? scenesInOrder(live.state) : []))
+const tree = computed(() => folderTree(Object.values(live.state?.folders ?? {}), 'scene', scenes.value))
+const isEmpty = computed(() => !tree.value.folders.length && !tree.value.items.length && !uploading.value)
+
+async function upload(files: File[], folderId: string | null = null) {
+  if (folderId) {
+    setCollapsed(folderId, false)
+  }
+  for (const file of files) {
+    uploading.value++
+    await createScene(campaign.value.id, file, folderId)
+    uploading.value--
+  }
+}
+
+function chooseFiles(input: HTMLInputElement) {
+  upload([...(input.files ?? [])])
+  input.value = ''
+}
+
+const drop = fileDrop('scene', upload)
+
+async function remove(scene: Scene) {
+  const confirmed = await dialogs.confirm({
+    title: t('scenes.deleteTitle'),
+    message: t('scenes.deleteMessage', { name: scene.name }),
+    confirmLabel: t('common.delete'),
+    danger: true,
+  })
+  if (confirmed) {
+    deleteScene(scene)
+  }
+}
+
+function toggleLive(scene: Scene) {
+  setLiveScene(campaign.value, campaign.value.liveSceneId === scene.id ? null : scene.id)
+}
+
+function drag(event: PointerEvent, scene: Scene) {
+  startItemDrag(event, {
+    kind: 'scene',
+    label: scene.name,
+    imageUrl: thumbUrl(scene.campaignId, scene.id),
+    drop: target => target.type === 'folder' && fileInto(scene.campaignId, 'scene', scene, target.folderId),
+  })
+}
+
+function saveName(scene: Scene, name: string) {
+  renamingId.value = null
+  renameScene(scene, name)
+}
+</script>
+
+<template>
+  <div class="scenes-panel">
+    <div class="panel-head">
+      <input
+        ref="fileInput"
+        type="file"
+        class="visually-hidden"
+        :accept="ACCEPTED_MAP_TYPES"
+        multiple
+        tabindex="-1"
+        @change="chooseFiles($event.target as HTMLInputElement)"
+      >
+      <UiButton size="sm" variant="primary" icon="plus" @click="fileInput?.click()">
+        {{ t('scenes.new') }}
+      </UiButton>
+      <UiButton size="sm" icon="folderPlus" @click="createFolder(campaign.id, 'scene', null, t('folders.newName'))">
+        {{ t('folders.short') }}
+      </UiButton>
+    </div>
+
+    <div
+      class="list"
+      data-drop-kind="scene"
+      data-drop-folder=""
+      @dragover="drop.dragover"
+      @dragleave="drop.dragleave"
+      @drop="drop.drop"
+    >
+      <div v-if="isEmpty" class="empty">
+        <p>{{ t('scenes.emptyListTitle') }}</p>
+        <p class="hint">
+          {{ t('scenes.emptyListText') }}
+        </p>
+      </div>
+
+      <FolderTree :branch="tree" kind="scene" :campaign-id="campaign.id">
+        <template #item="{ item: scene }">
+          <div
+            class="scene"
+            :class="{ current: route.params.sceneId === scene.id, live: campaign.liveSceneId === scene.id }"
+            @pointerdown="drag($event, scene)"
+          >
+            <img :src="thumbUrl(scene.campaignId, scene.id)" alt="" class="thumb" loading="lazy" draggable="false">
+            <span class="shade" />
+            <UiInlineRename
+              v-if="renamingId === scene.id"
+              :value="scene.name"
+              :label="t('common.name')"
+              class="rename"
+              @save="name => saveName(scene, name)"
+              @cancel="renamingId = null"
+            />
+            <NuxtLink
+              v-else
+              :to="`/campaigns/${scene.campaignId}/${scene.id}`"
+              class="scene-link"
+              draggable="false"
+              :aria-current="route.params.sceneId === scene.id ? 'page' : undefined"
+              @dblclick.prevent="renamingId = scene.id"
+            >
+              <UiIcon v-if="campaign.liveSceneId === scene.id" icon="bullseye" :size="14" class="live-icon" />
+              <span class="scene-name">{{ scene.name }}</span>
+            </NuxtLink>
+            <span class="actions">
+              <button
+                type="button"
+                class="action"
+                :class="{ on: campaign.liveSceneId === scene.id }"
+                :aria-label="campaign.liveSceneId === scene.id ? t('scenes.stopShowing') : t('scenes.showToPlayers')"
+                :title="campaign.liveSceneId === scene.id ? t('scenes.stopShowing') : t('scenes.showToPlayers')"
+                @click="toggleLive(scene)"
+              >
+                <UiIcon icon="bullseye" :size="14" />
+              </button>
+              <button type="button" class="action" :aria-label="t('common.rename')" :title="t('common.rename')" @click="renamingId = scene.id">
+                <UiIcon icon="edit" :size="14" />
+              </button>
+              <button type="button" class="action" :aria-label="t('map.rotate')" :title="t('map.rotate')" @click="rotateScene(scene)">
+                <UiIcon icon="rotate" :size="14" />
+              </button>
+              <button type="button" class="action danger" :aria-label="t('common.delete')" :title="t('common.delete')" @click="remove(scene)">
+                <UiIcon icon="trash" :size="14" />
+              </button>
+            </span>
+          </div>
+        </template>
+      </FolderTree>
+
+      <div v-for="index in uploading" :key="`upload-${index}`" class="scene uploading">
+        <span class="spinner" aria-hidden="true" />
+        <span>{{ t('scenes.uploading') }}</span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.scenes-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 0 10px 10px;
+  border-bottom: 1px solid var(--glass-edge);
+}
+
+.list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 80px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 6px;
+}
+
+.empty {
+  padding: var(--space-4) var(--space-2);
+  text-align: center;
+}
+
+/* A scene is a banner of its map, named in the lower left corner. */
+.scene {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 54px;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid #000;
+  border-radius: 3px;
+  background: linear-gradient(135deg, var(--espresso-800), var(--espresso-950));
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.75;
+  transition: opacity 0.15s;
+}
+
+.scene:hover .thumb {
+  opacity: 0.95;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.1) 70%);
+  pointer-events: none;
+}
+
+/* Saffron: the scene the game master is working on. */
+.current {
+  border-color: var(--saffron-500);
+  box-shadow: var(--glow-primary);
+}
+
+.scene-link {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 8px 6px;
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+  text-shadow: 0 0 4px #000, 0 1px 2px #000;
+}
+
+/* Inside the edge, where it is not cut off. */
+.scene-link:focus-visible {
+  outline-offset: -2px;
+}
+
+.scene-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Honey: the scene the players see. */
+.live-icon {
+  margin-bottom: 2px;
+  color: var(--color-accent);
+  filter: drop-shadow(0 0 3px rgb(249 210 112 / 0.85));
+}
+
+.rename {
+  position: relative;
+  margin: 0 8px 5px;
+}
+
+.actions {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+}
+
+.scene:hover .actions,
+.scene:focus-within .actions {
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .actions {
+    opacity: 1;
+  }
+}
+
+.action {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #000;
+  border-radius: 3px;
+  background: rgb(0 0 0 / 0.7);
+  color: var(--color-text);
+}
+
+.action:hover {
+  border-color: var(--saffron-500);
+  color: #fff;
+}
+
+.action.on {
+  color: var(--color-accent);
+}
+
+.action.danger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.uploading {
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+</style>

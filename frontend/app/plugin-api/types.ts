@@ -1,0 +1,129 @@
+import type { Component } from 'vue'
+import type { Container } from 'pixi.js'
+import type { Camera } from '~/map/camera'
+import type { LiveState } from '~/lib/live-state'
+import type { Point, Scene, Size } from '~/lib/types'
+
+/**
+ * The extension points of vtt-home (see ADR-003). The core registers its own
+ * tools, layers, panels and settings through them, exactly like a plugin.
+ *
+ * Labels are translation keys. Icons are SVG path data in the style of the core
+ * icons: a 24 × 24 box, drawn with a 1.8 px round stroke.
+ */
+export interface Plugin {
+  id: string
+  /** Translation key of the name shown on the settings page. */
+  name: string
+  /** Translation key of a one-sentence description. */
+  description?: string
+  settings?: SettingDefinition[]
+  /** Translations, available under `plugins.<id>.` in each language. */
+  messages?: Partial<Record<Locale, Messages>>
+  setup: (context: PluginContext) => void
+}
+
+export type Locale = 'en' | 'de'
+
+export interface Messages {
+  [key: string]: string | Messages
+}
+
+/** A setting a campaign can change on its settings page. */
+export interface SettingDefinition {
+  key: string
+  type: 'boolean'
+  label: string
+  description?: string
+  default: boolean
+}
+
+export interface PluginContext {
+  addTool: (tool: MapTool) => void
+  addLayer: (layer: MapLayer) => void
+  addPanel: (panel: SidePanel) => void
+}
+
+export type MapViewKind = 'gm' | 'display'
+
+/** A tool in the game master's tool rail. */
+export interface MapTool {
+  id: string
+  order: number
+  icon: string
+  label: string
+  /** A single letter that activates the tool. */
+  shortcut?: string
+  /** Shown next to the tool rail while the tool is active. */
+  panel?: Component
+  onActivate?: (map: MapApi) => void
+  onDeactivate?: (map: MapApi) => void
+  /** Returns a drag to take over the pointer, or nothing to let the map pan. */
+  onPointerDown?: (pointer: MapPointer, map: MapApi) => PointerDrag | void
+  /** Called when the pointer is held still. The core tools ping here. */
+  onLongPress?: (pointer: MapPointer, map: MapApi) => void
+  /** Called when a mouse moves over the map without a button pressed, and with null when it leaves. */
+  onHover?: (pointer: MapPointer | null, map: MapApi) => void
+  /** Called for keys pressed while the map has focus. Returns true if handled. */
+  onKeyDown?: (event: KeyboardEvent, map: MapApi) => boolean
+}
+
+export interface PointerDrag {
+  move: (pointer: MapPointer) => void
+  end: (pointer: MapPointer) => void
+  cancel: () => void
+}
+
+export interface MapPointer {
+  /** Position on the map, in map pixels. */
+  world: Point
+  /** Position on the screen, relative to the map's top-left corner. */
+  screen: Point
+  altKey: boolean
+  shiftKey: boolean
+}
+
+/** Something drawn on the map, in map pixels ('world') or screen pixels ('screen'). */
+export interface MapLayer {
+  id: string
+  order: number
+  views: MapViewKind[]
+  space: 'world' | 'screen'
+  create: (map: MapApi) => LayerInstance
+}
+
+export interface LayerInstance {
+  container: Container
+  destroy?: () => void
+}
+
+/** A tab in the game master's side panel. */
+export interface SidePanel {
+  id: string
+  order: number
+  icon: string
+  label: string
+  component: Component
+}
+
+/** What tools, layers and panels can see and do on the map. */
+export interface MapApi {
+  readonly view: MapViewKind
+  readonly campaignId: string
+  readonly scene: Scene | null
+  readonly state: LiveState | null
+  readonly camera: Camera
+  readonly viewport: Size
+  /** The value of a plugin's setting in this campaign. */
+  setting: (pluginId: string, key: string) => unknown
+  screenToWorld: (point: Point) => Point
+  worldToScreen: (point: Point) => Point
+  /** Converts a point in page coordinates, or returns null outside the map. */
+  clientToWorld: (clientX: number, clientY: number) => Point | null
+  requestRender: () => void
+  /** Calls frame with t from 0 to 1 over the duration, rendering each frame. */
+  animate: (durationMs: number, frame: (t: number) => void) => void
+  onCameraChange: (listener: () => void) => () => void
+  zoomBy: (factor: number) => void
+  fitMap: () => void
+}

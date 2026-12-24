@@ -48,7 +48,7 @@
 <text x="726.0" y="172" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#94826f">950</text>
 <text x="24" y="225" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#dccdb9">Accent</text>
 <text x="24" y="242" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#dccdb9">&amp; status</text>
-<rect x="120.0" y="200" width="116.8" height="40" rx="6" fill="#efe0c2"/>
+<rect x="120.0" y="200" width="116.8" height="40" rx="6" fill="#f9d270"/>
 <text x="178.4" y="256" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#94826f">accent</text>
 <rect x="248.8" y="200" width="116.8" height="40" rx="6" fill="#7fae6a"/>
 <text x="307.2" y="256" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#94826f">success</text>

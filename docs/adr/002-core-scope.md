@@ -1,0 +1,50 @@
+# ADR-002: Core scope
+
+- **Status:** Accepted
+- **Date:** 2026-11-19
+
+## Context
+
+vtt-home consists of a core and plugins (see [ADR-003](003-plugin-system.md)).
+Without a clear boundary, features move into the core one by one until it is as
+large and tangled as the prototype. The core should contain only what a game
+master and the players need at minimum to play on a map together.
+
+## Decision
+
+The core provides:
+
+- **Campaigns** that group everything a game master prepares for one group.
+  Each has a cover image and a settings page for its core settings and
+  plugins.
+- **Scenes** made from one uploaded map image. One scene per campaign is live
+  and shown to the players. The game master can prepare other scenes while
+  one is live.
+- **Nested folders** for scenes and token images.
+- **A grid** that is aligned by drawing a box over a few cells of the map. It
+  can be shown or hidden, also only on the shared display.
+- **Tokens** from an image library per campaign. They can be placed, moved
+  with snapping to the grid, renamed, resized and removed.
+- **A player view** per scene: the part of the map that the shared display
+  shows.
+- **Map rotation** in quarter turns per scene, so a map can face the players
+  at the table or fill a display of another shape. Token images stay upright.
+- **A ping** that briefly marks a point on the map for everyone.
+- **Two views:** the game master view and a read-only shared display that is
+  opened through a secret link.
+- **An optional instance password** that protects the game master view.
+- **Interface languages** (see [ADR-004](004-interface-languages.md)).
+- **The plugin host** with its extension points.
+
+Everything else is not part of the core, for example additional control
+devices, hidden tokens, fog of war, hex grids, measuring, conditions,
+initiative, token templates, importers, area effects, undo and user
+accounts.
+
+## Consequences
+
+- The core stays small enough to be finished, understood and kept stable.
+- Common features are missing until their plugin exists.
+- New kinds of devices, such as a controller for players, need new extension
+  points. They are added together with the first plugin that uses them.
+- Moving a feature into the core or out of it requires changing this ADR.
