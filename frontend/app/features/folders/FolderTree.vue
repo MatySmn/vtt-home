@@ -151,8 +151,10 @@ function drag(event: PointerEvent, folder: Folder) {
 </template>
 
 <style scoped>
+/* The column is never wider than the list, so long names end in dots. */
 .tree {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 3px;
   margin: 0;
   padding: 0;

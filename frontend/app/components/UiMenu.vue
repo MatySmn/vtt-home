@@ -82,6 +82,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
       :icon="props.icon"
       :label="label"
       size="sm"
+      tooltip="left"
       aria-haspopup="menu"
       :aria-expanded="open"
       @click.stop="open ? hide() : show()"
