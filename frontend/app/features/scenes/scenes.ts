@@ -2,6 +2,7 @@ import { api, campaignPath, uploadForm } from '~/lib/api'
 import type { ImageSource } from '~/lib/api'
 import { saveChange } from '~/lib/pending-changes'
 import type { Campaign, Scene } from '~/lib/types'
+import { markArrived } from '../folders/folders'
 import { displayAspect, turnedFrame } from '../player-view/frame'
 import { attempt, optimistic } from '../optimistic'
 
@@ -19,6 +20,7 @@ export async function openNewScene(scene: Scene): Promise<void> {
   }
   await navigateTo(`/campaigns/${scene.campaignId}/${scene.id}`)
   useEditorStore().toolId = 'grid'
+  markArrived(scene.id, true)
 }
 
 /** Creates a scene from each file, one after the other. Failed files are reported and skipped. */

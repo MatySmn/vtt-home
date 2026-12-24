@@ -57,20 +57,22 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
 <template>
   <nav class="scene-nav" :aria-label="t('scenes.panel')">
     <div ref="menu" class="campaign" @keydown.esc="menuOpen = false">
-      <button type="button" class="campaign-button" :aria-expanded="menuOpen" aria-haspopup="menu" @click="menuOpen = !menuOpen">
+      <button type="button" class="campaign-button press" :aria-expanded="menuOpen" aria-haspopup="menu" @click="menuOpen = !menuOpen">
         <BrandMark :size="18" />
         <span class="campaign-name">{{ campaign.name }}</span>
         <span class="status" :class="live.status" :title="t(`connection.${live.status === 'open' ? 'online' : 'reconnecting'}`)" />
         <UiIcon icon="chevronDown" :size="14" class="dim" />
       </button>
-      <div v-if="menuOpen" class="menu" role="menu">
-        <NuxtLink to="/" class="menu-item" role="menuitem">
-          <UiIcon icon="arrowLeft" :size="16" />{{ t('campaigns.all') }}
-        </NuxtLink>
-        <NuxtLink :to="`/campaigns/${campaign.id}/settings`" class="menu-item" role="menuitem">
-          <UiIcon icon="settings" :size="16" />{{ t('settings.title') }}
-        </NuxtLink>
-      </div>
+      <Transition name="pop">
+        <div v-if="menuOpen" class="menu" role="menu">
+          <NuxtLink to="/" class="menu-item" role="menuitem">
+            <UiIcon icon="arrowLeft" :size="16" />{{ t('campaigns.all') }}
+          </NuxtLink>
+          <NuxtLink :to="`/campaigns/${campaign.id}/settings`" class="menu-item" role="menuitem">
+            <UiIcon icon="settings" :size="16" />{{ t('settings.title') }}
+          </NuxtLink>
+        </div>
+      </Transition>
     </div>
 
     <ol class="tabs">

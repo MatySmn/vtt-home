@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyEvent } from './live-state'
+import { applyEvent, scenesByName } from './live-state'
 import type { LiveState } from './live-state'
 import type { Scene, Token } from './types'
 
@@ -60,5 +60,13 @@ describe('applyEvent', () => {
 
   it('ignores changes before the first snapshot', () => {
     expect(applyEvent(null, { type: 'token.saved', data: token })).toBeNull()
+  })
+
+  it('sorts scenes like the list in the side panel', () => {
+    const state = initialState()
+    for (const name of ['Level 10', 'level 2']) {
+      applyEvent(state, { type: 'scene.saved', data: { ...scene, id: name, name } })
+    }
+    expect(scenesByName(state).map(({ name }) => name)).toEqual(['Crypt', 'level 2', 'Level 10'])
   })
 })

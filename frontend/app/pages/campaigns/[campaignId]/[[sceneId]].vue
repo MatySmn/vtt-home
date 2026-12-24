@@ -3,7 +3,7 @@ import { createScene, createScenes, openNewScene, rotateScene } from '~/features
 import { openTab, sceneTabs } from '~/features/scenes/scene-tabs'
 import { placingImageId, stopPlacing } from '~/features/tokens/placement'
 import { draggingFiles } from '~/lib/campaigns'
-import { scenesInOrder } from '~/lib/live-state'
+import { scenesByName } from '~/lib/live-state'
 import { isTyping } from '~/lib/typing'
 import MapView from '~/map/MapView.vue'
 
@@ -37,7 +37,7 @@ watch(() => live.status, (status) => {
   }
 })
 
-const hasScenes = computed(() => Boolean(live.state && scenesInOrder(live.state).length))
+const hasScenes = computed(() => Boolean(live.state && scenesByName(live.state).length))
 
 // Without a valid scene in the URL, open the first open tab. On the first visit
 // in this browser, open the live scene or else the first one.
@@ -53,7 +53,7 @@ watch([() => live.state?.campaign.id, scene], () => {
   const state = live.state
   const fallback = tabs
     ? tabs.find(id => state.scenes[id])
-    : state.campaign.liveSceneId ?? scenesInOrder(state)[0]?.id
+    : state.campaign.liveSceneId ?? scenesByName(state)[0]?.id
   if (fallback !== sceneId.value) {
     navigateTo(`/campaigns/${campaignId.value}${fallback ? `/${fallback}` : ''}`, { replace: true })
   }
@@ -190,14 +190,16 @@ useHead({ title: () => [scene.value?.name, live.state?.campaign.name, 'vtt-home'
       <GmSidePanel />
       <GmConnectionBanner />
 
-      <div v-if="placingImageId" class="banner" role="status">
-        <UiIcon icon="token" :size="16" class="placing-icon" />
-        <span>{{ t('tokens.placing', { name: placingName }) }}</span>
-        <span class="hint">{{ t('tokens.placingKeys') }}</span>
-        <button type="button" class="banner-close" :aria-label="t('common.cancel')" @click="stopPlacing">
-          <UiIcon icon="close" :size="14" />
-        </button>
-      </div>
+      <Transition name="pop">
+        <div v-if="placingImageId" class="banner" role="status">
+          <UiIcon icon="token" :size="16" class="placing-icon" />
+          <span>{{ t('tokens.placing', { name: placingName }) }}</span>
+          <span class="hint">{{ t('tokens.placingKeys') }}</span>
+          <button type="button" class="banner-close" :aria-label="t('common.cancel')" @click="stopPlacing">
+            <UiIcon icon="close" :size="14" />
+          </button>
+        </div>
+      </Transition>
     </template>
   </div>
 </template>

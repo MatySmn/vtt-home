@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { thumbUrl } from '~/lib/api'
 import { folderTree } from '~/lib/folders'
-import { scenesInOrder } from '~/lib/live-state'
 import type { Scene } from '~/lib/types'
 import FolderTree from '../folders/FolderTree.vue'
-import { createFolder, fileInto, renamingId, setCollapsed, useTreeSearch } from '../folders/folders'
+import { createFolder, dragged, fileInto, markArrived, renamingId, setCollapsed, useTreeSearch } from '../folders/folders'
 import { fileDrop, startItemDrag } from '../folders/item-drag'
 import { createScene, createScenes, deleteScene, openNewScene, renameScene, rotateScene, setLiveScene } from './scenes'
 
@@ -17,8 +16,7 @@ const adding = ref(false)
 const uploading = ref(0)
 
 const campaign = computed(() => live.state!.campaign)
-const scenes = computed(() => (live.state ? scenesInOrder(live.state) : []))
-const tree = computed(() => folderTree(Object.values(live.state?.folders ?? {}), 'scene', scenes.value))
+const tree = computed(() => folderTree(Object.values(live.state?.folders ?? {}), 'scene', Object.values(live.state?.scenes ?? {}), dragged.value))
 const isEmpty = computed(() => !tree.value.folders.length && !tree.value.items.length && !uploading.value)
 const { query, searching, shown, nothingFound } = useTreeSearch(tree)
 
@@ -69,15 +67,16 @@ function toggleLive(scene: Scene) {
 function drag(event: PointerEvent, scene: Scene) {
   startItemDrag(event, {
     kind: 'scene',
-    label: scene.name,
-    imageUrl: thumbUrl(scene.campaignId, scene.id),
-    drop: target => target.type === 'folder' && fileInto(scene.campaignId, 'scene', scene, target.folderId),
+    id: scene.id,
+    folderId: scene.folderId,
+    drop: target => target.type === 'folder' && fileInto(scene.campaignId, 'scene', scene.id, target.folderId),
   })
 }
 
 function saveName(scene: Scene, name: string) {
   renamingId.value = null
   renameScene(scene, name)
+  markArrived(scene.id, true)
 }
 </script>
 
@@ -148,7 +147,7 @@ function saveName(scene: Scene, name: string) {
             <span class="actions">
               <button
                 type="button"
-                class="action"
+                class="action press"
                 :class="{ on: campaign.liveSceneId === scene.id }"
                 :aria-label="campaign.liveSceneId === scene.id ? t('scenes.stopShowing') : t('scenes.showToPlayers')"
                 :title="campaign.liveSceneId === scene.id ? t('scenes.stopShowing') : t('scenes.showToPlayers')"
@@ -156,13 +155,13 @@ function saveName(scene: Scene, name: string) {
               >
                 <UiIcon icon="bullseye" :size="14" />
               </button>
-              <button type="button" class="action" :aria-label="t('common.rename')" :title="t('common.rename')" @click="renamingId = scene.id">
+              <button type="button" class="action press" :aria-label="t('common.rename')" :title="t('common.rename')" @click="renamingId = scene.id">
                 <UiIcon icon="edit" :size="14" />
               </button>
-              <button type="button" class="action" :aria-label="t('map.rotate')" :title="t('map.rotate')" @click="rotateScene(scene)">
+              <button type="button" class="action press" :aria-label="t('map.rotate')" :title="t('map.rotate')" @click="rotateScene(scene)">
                 <UiIcon icon="rotate" :size="14" />
               </button>
-              <button type="button" class="action danger" :aria-label="t('common.delete')" :title="t('common.delete')" @click="remove(scene)">
+              <button type="button" class="action danger press" :aria-label="t('common.delete')" :title="t('common.delete')" @click="remove(scene)">
                 <UiIcon icon="trash" :size="14" />
               </button>
             </span>
@@ -302,6 +301,7 @@ function saveName(scene: Scene, name: string) {
   display: flex;
   gap: 2px;
   opacity: 0;
+  transition: opacity 0.12s;
 }
 
 .scene:hover .actions,

@@ -4,12 +4,12 @@ const toasts = useToastsStore()
 </script>
 
 <template>
-  <div class="toasts" role="status" aria-live="polite">
+  <TransitionGroup name="toast" tag="div" class="toasts" role="status" aria-live="polite">
     <div v-for="toast in toasts.toasts" :key="toast.id" class="toast" :class="toast.tone">
       <span>{{ toast.text }}</span>
       <UiIconButton icon="close" :label="t('common.close')" size="sm" tooltip="top" @click="toasts.dismiss(toast.id)" />
     </div>
-  </div>
+  </TransitionGroup>
 </template>
 
 <style scoped>
@@ -37,6 +37,23 @@ const toasts = useToastsStore()
   background: var(--glass-strong);
   box-shadow: var(--shadow-float), inset 0 0 0 1px var(--glass-edge);
   pointer-events: auto;
+}
+
+/* The margin takes back the height of a message, so the others move softly. */
+.toast-enter-active {
+  animation: toast-in var(--motion) var(--ease-out);
+}
+
+.toast-leave-active {
+  animation: toast-in var(--motion-out) reverse forwards;
+  pointer-events: none;
+}
+
+@keyframes toast-in {
+  from {
+    margin-bottom: -52px;
+    opacity: 0;
+  }
 }
 
 .error {

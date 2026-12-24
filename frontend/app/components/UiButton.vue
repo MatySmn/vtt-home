@@ -42,12 +42,17 @@ const NuxtLink = resolveComponent('NuxtLink')
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 0.12s, border-color 0.12s, box-shadow 0.12s, color 0.12s;
+  transition: background-color 0.12s, border-color 0.12s, box-shadow 0.12s, color 0.12s, scale 0.12s;
 }
 
 .button:hover:not(:disabled) {
   border-color: var(--saffron-500);
   box-shadow: var(--glow-hover);
+}
+
+.button:active:not(:disabled) {
+  scale: 0.97;
+  transition-duration: 0s;
 }
 
 .button:disabled {

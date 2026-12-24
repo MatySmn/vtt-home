@@ -70,41 +70,43 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
       <span v-if="live.displays.length" class="count" aria-hidden="true">{{ live.displays.length }}</span>
     </UiIconButton>
 
-    <section v-if="open" class="popover float" role="dialog" :aria-label="t('display.title')">
-      <h2 class="section-title">
-        {{ t('display.title') }}
-      </h2>
-      <p class="hint">
-        {{ t('display.text') }}
-      </p>
-      <input ref="linkField" class="input link" :value="link" readonly :aria-label="t('display.title')" @focus="linkField?.select()">
-      <div class="row">
-        <UiButton size="sm" variant="primary" icon="copy" @click="copyLink">
-          {{ t('display.copy') }}
-        </UiButton>
-        <a :href="link" target="_blank" rel="noopener" class="open-link">
-          <UiIcon icon="external" :size="16" />{{ t('display.open') }}
-        </a>
-      </div>
-      <p class="status">
-        <span class="dot" :class="{ on: live.displays.length }" aria-hidden="true" />
-        {{ t('display.connected', live.displays.length) }}
-        <span v-for="(display, index) in live.displays" :key="index" class="resolution">{{ display.width }} × {{ display.height }}</span>
-      </p>
-      <div class="showing">
-        <template v-if="liveScene">
-          <UiIcon icon="broadcast" :size="15" class="live-icon" />
-          <span class="showing-text">{{ t('display.showing', { name: liveScene.name }) }}</span>
-          <UiButton size="sm" variant="ghost" @click="setLiveScene(campaign, null)">
-            {{ t('scenes.stopShowing') }}
+    <Transition name="pop">
+      <section v-if="open" class="popover float" role="dialog" :aria-label="t('display.title')">
+        <h2 class="section-title">
+          {{ t('display.title') }}
+        </h2>
+        <p class="hint">
+          {{ t('display.text') }}
+        </p>
+        <input ref="linkField" class="input link" :value="link" readonly :aria-label="t('display.title')" @focus="linkField?.select()">
+        <div class="row">
+          <UiButton size="sm" variant="primary" icon="copy" @click="copyLink">
+            {{ t('display.copy') }}
           </UiButton>
-        </template>
-        <span v-else class="showing-text muted">{{ t('display.nothingShown') }}</span>
-      </div>
-      <button type="button" class="reset" @click="resetLink">
-        {{ t('display.reset') }}
-      </button>
-    </section>
+          <a :href="link" target="_blank" rel="noopener" class="open-link">
+            <UiIcon icon="external" :size="16" />{{ t('display.open') }}
+          </a>
+        </div>
+        <p class="status">
+          <span class="dot" :class="{ on: live.displays.length }" aria-hidden="true" />
+          {{ t('display.connected', live.displays.length) }}
+          <span v-for="(display, index) in live.displays" :key="index" class="resolution">{{ display.width }} × {{ display.height }}</span>
+        </p>
+        <div class="showing">
+          <template v-if="liveScene">
+            <UiIcon icon="broadcast" :size="15" class="live-icon" />
+            <span class="showing-text">{{ t('display.showing', { name: liveScene.name }) }}</span>
+            <UiButton size="sm" variant="ghost" @click="setLiveScene(campaign, null)">
+              {{ t('scenes.stopShowing') }}
+            </UiButton>
+          </template>
+          <span v-else class="showing-text muted">{{ t('display.nothingShown') }}</span>
+        </div>
+        <button type="button" class="reset" @click="resetLink">
+          {{ t('display.reset') }}
+        </button>
+      </section>
+    </Transition>
   </div>
 </template>
 

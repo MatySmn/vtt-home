@@ -71,31 +71,33 @@ function remove() {
 </script>
 
 <template>
-  <section
-    v-if="token && placement"
-    class="token-hud float"
-    :class="{ below: placement.below }"
-    :style="placement.style"
-    :aria-label="token.name"
-    @keydown.esc="editor.selectedTokenId = null"
-  >
-    <UiInlineRename
-      v-if="renaming"
-      :value="token.name"
-      :label="t('common.name')"
-      class="rename"
-      @save="saveName"
-      @cancel="renaming = false"
-    />
-    <button v-else type="button" class="name" :title="t('common.rename')" @click="renaming = true">
-      <span>{{ token.name }}</span>
-      <UiIcon icon="edit" :size="13" class="edit" />
-    </button>
-    <span class="divider" aria-hidden="true" />
-    <UiSegmented v-model="size" :options="sizeOptions" :label="t('tokens.size')" class="sizes" />
-    <span class="divider" aria-hidden="true" />
-    <UiIconButton icon="trash" :label="t('tokens.removeToken')" size="sm" tooltip="top" class="remove" @click="remove" />
-  </section>
+  <Transition name="pop">
+    <section
+      v-if="token && placement"
+      class="token-hud float"
+      :class="{ below: placement.below }"
+      :style="placement.style"
+      :aria-label="token.name"
+      @keydown.esc="editor.selectedTokenId = null"
+    >
+      <UiInlineRename
+        v-if="renaming"
+        :value="token.name"
+        :label="t('common.name')"
+        class="rename"
+        @save="saveName"
+        @cancel="renaming = false"
+      />
+      <button v-else type="button" class="name" :title="t('common.rename')" @click="renaming = true">
+        <span>{{ token.name }}</span>
+        <UiIcon icon="edit" :size="13" class="edit" />
+      </button>
+      <span class="divider" aria-hidden="true" />
+      <UiSegmented v-model="size" :options="sizeOptions" :label="t('tokens.size')" class="sizes" />
+      <span class="divider" aria-hidden="true" />
+      <UiIconButton icon="trash" :label="t('tokens.removeToken')" size="sm" tooltip="top" class="remove" @click="remove" />
+    </section>
+  </Transition>
 </template>
 
 <style scoped>
@@ -109,10 +111,12 @@ function remove() {
   height: 38px;
   padding: 0 var(--space-1);
   translate: -50% -100%;
+  --pop-from: 4px;
 }
 
 .below {
   translate: -50% 0;
+  --pop-from: -4px;
 }
 
 .name {

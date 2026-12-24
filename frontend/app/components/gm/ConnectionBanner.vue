@@ -20,10 +20,12 @@ onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
-  <div v-if="visible" class="banner float" role="status">
-    <UiIcon icon="wifiOff" :size="16" class="icon" />
-    {{ t('connection.reconnecting') }}
-  </div>
+  <Transition name="pop">
+    <div v-if="visible" class="banner float" role="status">
+      <UiIcon icon="wifiOff" :size="16" class="icon" />
+      {{ t('connection.reconnecting') }}
+    </div>
+  </Transition>
 </template>
 
 <style scoped>

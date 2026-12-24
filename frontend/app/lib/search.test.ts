@@ -57,7 +57,7 @@ describe('searchTree', () => {
   })
 
   it('finds what is in a matching folder, alone or with a name', () => {
-    expect(search('untot')).toEqual([['Monster', ['Untote', 'Zombie', 'Wächter']]])
+    expect(search('untot')).toEqual([['Monster', ['Untote', 'Wächter', 'Zombie']]])
     expect(search('untot zomb')).toEqual([['Monster', ['Untote', 'Zombie']]])
     expect(search('leer')).toEqual([['Leer']])
   })

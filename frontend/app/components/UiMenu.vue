@@ -88,28 +88,30 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
     />
   </span>
   <Teleport to="body">
-    <div
-      v-if="open"
-      ref="menu"
-      class="menu"
-      role="menu"
-      :aria-label="label"
-      :style="{ top: `${position.top}px`, right: `${position.right}px` }"
-      @keydown="onKeyDown"
-    >
-      <button
-        v-for="item in items"
-        :key="item.label"
-        type="button"
-        role="menuitem"
-        class="item"
-        :class="{ danger: item.danger }"
-        @click="choose(item)"
+    <Transition name="pop">
+      <div
+        v-if="open"
+        ref="menu"
+        class="menu"
+        role="menu"
+        :aria-label="label"
+        :style="{ top: `${position.top}px`, right: `${position.right}px` }"
+        @keydown="onKeyDown"
       >
-        <UiIcon v-if="item.icon" :icon="item.icon" :size="16" />
-        {{ item.label }}
-      </button>
-    </div>
+        <button
+          v-for="item in items"
+          :key="item.label"
+          type="button"
+          role="menuitem"
+          class="item"
+          :class="{ danger: item.danger }"
+          @click="choose(item)"
+        >
+          <UiIcon v-if="item.icon" :icon="item.icon" :size="16" />
+          {{ item.label }}
+        </button>
+      </div>
+    </Transition>
   </Teleport>
 </template>
 

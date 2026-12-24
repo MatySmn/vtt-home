@@ -60,11 +60,42 @@ function onClick(event: MouseEvent) {
   background: var(--glass-strong);
   color: var(--color-text);
   box-shadow: var(--shadow-float), inset 0 0 0 1px var(--glass-edge);
+  /* Closing is immediate. Only the box stays in the page for the backdrop to fade out. */
+  transition: display var(--motion-out) allow-discrete, overlay var(--motion-out) allow-discrete;
+}
+
+.dialog[open] {
+  animation: dialog-in var(--motion) var(--ease-out);
+}
+
+.dialog:not([open]) {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .dialog::backdrop {
   background: rgb(0 0 0 / 0.6);
   backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity var(--motion-out);
+}
+
+.dialog[open]::backdrop {
+  opacity: 1;
+  animation: backdrop-in var(--motion);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .content {

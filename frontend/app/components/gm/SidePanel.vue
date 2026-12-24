@@ -1,11 +1,12 @@
 <script setup lang="ts">
 // The right side bar with icon tabs. Collapsed, only one button is left, which
-// reopens it on the last tab, so nothing on the right can be clicked by accident.
+// reopens it as it was, so nothing on the right can be clicked by accident.
 const { t } = useI18n()
 const { panels } = usePlugins()
 const editor = useEditorStore()
 
 const activeId = ref(panels.value[0]?.id)
+const toggleLabel = computed(() => t(editor.sidePanelOpen ? 'sidebar.collapse' : 'sidebar.open'))
 const active = computed(() => panels.value.find(panel => panel.id === activeId.value) ?? panels.value[0])
 
 function selectTab(id: string) {
@@ -26,18 +27,19 @@ function onTabKey(event: KeyboardEvent, index: number) {
 </script>
 
 <template>
+  <!-- One button for both ways. It stays under the pointer while the bar comes and goes. -->
   <button
-    v-if="!editor.sidePanelOpen"
     type="button"
-    class="opener"
-    :aria-label="t('sidebar.open')"
-    :title="t('sidebar.open')"
-    @click="editor.sidePanelOpen = true"
+    class="toggle press"
+    :class="{ alone: !editor.sidePanelOpen }"
+    :aria-label="toggleLabel"
+    :title="toggleLabel"
+    @click="editor.sidePanelOpen = !editor.sidePanelOpen"
   >
-    <UiIcon icon="menu" :size="18" />
+    <UiIcon icon="chevron" :size="16" class="arrow" />
   </button>
 
-  <aside v-else class="side-panel">
+  <aside class="side-panel" :class="{ closed: !editor.sidePanelOpen }">
     <div class="tab-bar" role="tablist">
       <button
         v-for="(panel, index) in panels"
@@ -45,7 +47,7 @@ function onTabKey(event: KeyboardEvent, index: number) {
         :key="panel.id"
         type="button"
         role="tab"
-        class="tab"
+        class="tab press"
         :aria-selected="panel.id === active?.id"
         :aria-controls="`side-panel-${panel.id}`"
         :aria-label="t(panel.label)"
@@ -55,9 +57,6 @@ function onTabKey(event: KeyboardEvent, index: number) {
         @keydown="onTabKey($event, index)"
       >
         <UiIcon :icon="panel.icon" :size="18" />
-      </button>
-      <button type="button" class="tab collapse" :aria-label="t('sidebar.collapse')" :title="t('sidebar.collapse')" @click="editor.sidePanelOpen = false">
-        <UiIcon icon="chevron" :size="16" />
       </button>
     </div>
     <div
@@ -81,7 +80,7 @@ function onTabKey(event: KeyboardEvent, index: number) {
 
 <style scoped>
 .side-panel,
-.opener {
+.toggle {
   position: absolute;
   z-index: 15;
   top: 52px;
@@ -99,25 +98,75 @@ function onTabKey(event: KeyboardEvent, index: number) {
   display: flex;
   flex-direction: column;
   width: 300px;
+  transition:
+    opacity var(--motion) var(--ease-out),
+    transform var(--motion) var(--ease-out),
+    content-visibility var(--motion) allow-discrete;
 }
 
-.opener {
+/*
+ * Stays in the page, so it keeps its scroll position and search. Properties that
+ * every row inherits, like visibility, would delay the first frame of long lists.
+ */
+.closed {
+  content-visibility: hidden;
+  opacity: 0;
+  transform: translateX(24px);
+  /* Once it is invisible, clicks reach the map. */
+  clip-path: inset(50%);
+  transition:
+    opacity var(--motion-out) ease-out,
+    transform var(--motion-out) ease-out,
+    content-visibility var(--motion-out) allow-discrete,
+    clip-path var(--motion-out) step-end allow-discrete;
+}
+
+.closed::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.toggle {
+  z-index: 16;
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
   color: var(--color-text-secondary);
+  transition: background-color 0.12s, border-color 0.12s, box-shadow 0.12s, color 0.12s, scale 0.12s;
 }
 
-.opener:hover {
-  box-shadow: var(--shadow-float), var(--glow-hover), inset 0 0 0 1px var(--line-primary);
+/* On the open bar it looks like a part of it. */
+.toggle:not(.alone) {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.toggle:hover {
   color: var(--color-text);
+}
+
+.toggle.alone:hover {
+  box-shadow: var(--shadow-float), var(--glow-hover), inset 0 0 0 1px var(--line-primary);
+}
+
+.arrow {
+  transition: rotate var(--motion) var(--ease-out);
+}
+
+.alone .arrow {
+  rotate: -180deg;
 }
 
 .tab-bar {
   display: flex;
   gap: 2px;
-  padding: 4px;
+  /* The button that closes the bar lies over the right end. */
+  padding: 3px 36px 3px 3px;
   border-bottom: 1px solid var(--glass-edge);
 }
 
@@ -126,7 +175,7 @@ function onTabKey(event: KeyboardEvent, index: number) {
   flex: 1;
   place-items: center;
   min-width: 36px;
-  height: 34px;
+  height: 32px;
   border: 1px solid transparent;
   border-radius: 3px;
   background: none;
@@ -142,11 +191,6 @@ function onTabKey(event: KeyboardEvent, index: number) {
   background: var(--tint-primary);
   box-shadow: var(--glow-primary);
   color: var(--color-text);
-}
-
-.collapse {
-  flex: 0 0 30px;
-  min-width: 30px;
 }
 
 .content {

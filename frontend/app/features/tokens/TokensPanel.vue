@@ -3,7 +3,7 @@ import { fileUrl } from '~/lib/api'
 import { folderTree } from '~/lib/folders'
 import type { TokenImage } from '~/lib/types'
 import FolderTree from '../folders/FolderTree.vue'
-import { createFolder, fileInto, renamingId, setCollapsed, useTreeSearch } from '../folders/folders'
+import { createFolder, dragged, fileInto, markArrived, renamingId, setCollapsed, useTreeSearch } from '../folders/folders'
 import { fileDrop, startItemDrag } from '../folders/item-drag'
 import { landingPoint, placeImage, placingImageId, startPlacing, stopPlacing } from './placement'
 import { attempt } from '../optimistic'
@@ -14,13 +14,10 @@ const live = useLiveStore()
 const editor = useEditorStore()
 const dialogs = useDialogs()
 
-const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
-
 const adding = ref(false)
 const uploading = ref(0)
 const campaignId = computed(() => live.state!.campaign.id)
-const images = computed(() => Object.values(live.state?.tokenImages ?? {}).sort((a, b) => byName.compare(a.name, b.name)))
-const tree = computed(() => folderTree(Object.values(live.state?.folders ?? {}), 'token', images.value))
+const tree = computed(() => folderTree(Object.values(live.state?.folders ?? {}), 'token', Object.values(live.state?.tokenImages ?? {}), dragged.value))
 const isEmpty = computed(() => !tree.value.folders.length && !tree.value.items.length && !uploading.value)
 const { query, searching, shown, nothingFound } = useTreeSearch(tree)
 
@@ -31,14 +28,19 @@ async function upload(files: File[], folderId: string | null = null) {
   }
   uploading.value += files.length
   for (const file of files) {
-    await attempt(() => addTokenImage(campaignId.value, file, folderId))
+    const image = await attempt(() => addTokenImage(campaignId.value, file, folderId))
     uploading.value--
+    if (image) {
+      // Many new tokens must not pull the list back and forth.
+      markArrived(image.id, files.length === 1)
+    }
   }
 }
 
 async function addUrl(url: string, signal: AbortSignal) {
-  await addTokenImage(campaignId.value, url, null, signal)
+  const image = await addTokenImage(campaignId.value, url, null, signal)
   query.value = ''
+  markArrived(image.id, true)
 }
 
 function newFolder() {
@@ -61,8 +63,8 @@ function togglePlacing(image: TokenImage) {
 function drag(event: PointerEvent, image: TokenImage) {
   startItemDrag(event, {
     kind: 'token',
-    label: image.name,
-    imageUrl: fileUrl(campaignId.value, image.id),
+    id: image.id,
+    folderId: image.folderId,
     overMap: (world, altKey) => {
       const map = editor.map
       tokenPreview.value = map && world
@@ -71,7 +73,7 @@ function drag(event: PointerEvent, image: TokenImage) {
     },
     drop: (target) => {
       if (target.type === 'folder') {
-        fileInto(campaignId.value, 'token', image, target.folderId)
+        fileInto(campaignId.value, 'token', image.id, target.folderId)
       }
       else if (editor.map) {
         editor.toolId = 'select'
@@ -84,6 +86,7 @@ function drag(event: PointerEvent, image: TokenImage) {
 function saveName(image: TokenImage, name: string) {
   renamingId.value = null
   renameTokenImage(campaignId.value, image, name)
+  markArrived(image.id, true)
 }
 
 async function remove(image: TokenImage) {

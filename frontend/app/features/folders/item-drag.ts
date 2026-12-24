@@ -1,5 +1,7 @@
 import { draggingFiles } from '~/lib/campaigns'
 import type { FolderKind, Point } from '~/lib/types'
+import { dragged, rowOf } from './folders'
+import { slideRows } from './slide-rows'
 
 export type DropTarget =
   | { type: 'folder', folderId: string | null }
@@ -8,10 +10,9 @@ export type DropTarget =
 /** Something dragged out of the side panel: into a folder, or onto the map. */
 export interface ItemDrag {
   kind: FolderKind
-  label: string
-  /** Shown on the chip that follows the pointer: an image URL or icon path data. */
-  imageUrl?: string
-  icon?: string
+  id: string
+  /** Where it is now; null is the top level. */
+  folderId: string | null
   /** Whether the item may go into this folder (null is the top level). */
   accepts?: (folderId: string | null) => boolean
   /** Called while the pointer is over the map, and with null when it leaves. Leave out for items that stay in the panel. */
@@ -22,6 +23,7 @@ export interface ItemDrag {
 // A press must move this far before it becomes a drag, so clicks stay clicks.
 const DRAG_THRESHOLD_PX = 5
 const ACTIVE = 'data-drop-active'
+const INTO_CLOSED = 'data-into-closed'
 
 let highlighted: Element | null = null
 
@@ -35,13 +37,23 @@ function highlight(zone: Element | null) {
 }
 
 function zoneAt(element: Element | null, kind: FolderKind): HTMLElement | null {
-  const zone = element?.closest<HTMLElement>('[data-drop-kind]')
+  // The free place of the dragged row belongs to the folder around it.
+  const surroundings = element?.closest('[data-dragged]')?.parentElement ?? element
+  const zone = surroundings?.closest<HTMLElement>('[data-drop-kind]')
   return zone?.dataset.dropKind === kind ? zone : null
+}
+
+/** Whether a folder shows its contents. The top level always does. */
+function isOpen(zone: HTMLElement) {
+  return !zone.dataset.dropFolder || zone.querySelector('[aria-expanded]')?.getAttribute('aria-expanded') === 'true'
 }
 
 /**
  * Starts a pointer drag from a panel row. Works with mouse, pen and touch,
  * unlike HTML drag and drop. Controls inside the row keep their own clicks.
+ *
+ * The row hangs on the pointer as a card. Meanwhile the list makes room in the
+ * folder under the pointer, at the place the row will take there.
  */
 export function startItemDrag(event: PointerEvent, drag: ItemDrag) {
   const control = (event.target as Element).closest('button, input')
@@ -49,11 +61,17 @@ export function startItemDrag(event: PointerEvent, drag: ItemDrag) {
     return
   }
   const start = { x: event.clientX, y: event.clientY }
-  let chip: HTMLElement | null = null
+  const row = (event.currentTarget as Element).closest('li')!
+  const list = row.closest('[data-drop-folder=""]')!
+  let card: DragCard | null = null
   let target: DropTarget | null = null
 
   const find = (move: PointerEvent): DropTarget | null => {
     const element = document.elementFromPoint(move.clientX, move.clientY)
+    // Between two rows nothing changes, or the list would jump on the way to the next folder.
+    if (element instanceof HTMLUListElement && element.childElementCount && target?.type === 'folder') {
+      return target
+    }
     const zone = zoneAt(element, drag.kind)
     const folderId = zone?.dataset.dropFolder || null
     highlight(zone && drag.accepts?.(folderId) !== false ? zone : null)
@@ -64,78 +82,119 @@ export function startItemDrag(event: PointerEvent, drag: ItemDrag) {
     return world ? { type: 'map', world, altKey: move.altKey } : null
   }
 
+  /** Shows the row in this folder of the list. */
+  const showIn = (folderId: string | null) => {
+    const last = dragged.value?.id === drag.id ? dragged.value : null
+    if (last?.folderId !== folderId) {
+      const leftHome = Boolean(last?.leftHome) || folderId !== drag.folderId
+      slideRows(list, () => (dragged.value = { id: drag.id, folderId, leftHome }))
+    }
+  }
+
   const onMove = (move: PointerEvent) => {
-    if (!chip) {
+    // A second finger has nothing to do with the drag.
+    if (move.pointerId !== event.pointerId) {
+      return
+    }
+    if (!card) {
       if (Math.hypot(move.clientX - start.x, move.clientY - start.y) < DRAG_THRESHOLD_PX) {
         return
       }
-      chip = createChip(drag)
+      card = createCard(row, start)
+      showIn(drag.folderId)
     }
     target = find(move)
+    const intoClosed = target?.type === 'folder' && !isOpen(highlighted as HTMLElement)
+    // A closed folder has no room to make. The free place stays, but empty: closing
+    // it now could move the folder away from under the pointer.
+    list.toggleAttribute(INTO_CLOSED, intoClosed)
+    if (!intoClosed) {
+      showIn(target?.type === 'folder' ? target.folderId : drag.folderId)
+    }
     drag.overMap?.(target?.type === 'map' ? target.world : null, move.altKey)
     // Over the map, the map shows the item where it will land.
-    chip.hidden = target?.type === 'map'
-    chip.style.translate = `${move.clientX + 14}px ${move.clientY + 10}px`
+    card.element.hidden = target?.type === 'map'
+    card.element.toggleAttribute(INTO_CLOSED, intoClosed)
+    card.moveTo(move.clientX, move.clientY)
   }
 
-  const finish = (end: PointerEvent) => {
+  const onEnd = (end: PointerEvent) => {
+    if (end.pointerId === event.pointerId) {
+      finish(end.type === 'pointerup' ? target : null)
+    }
+  }
+
+  const finish = async (dropped: DropTarget | null) => {
     window.removeEventListener('pointermove', onMove)
-    window.removeEventListener('pointerup', finish)
-    window.removeEventListener('pointercancel', finish)
+    window.removeEventListener('pointerup', onEnd)
+    window.removeEventListener('pointercancel', onEnd)
     window.removeEventListener('keydown', onKey, true)
-    if (!chip) {
+    if (!card) {
       return
     }
-    chip.remove()
     highlight(null)
+    list.removeAttribute(INTO_CLOSED)
     drag.overMap?.(null, false)
     suppressNextClick()
-    if (target && end.type === 'pointerup') {
-      drag.drop(target)
-    }
+    await slideRows(list, () => {
+      if (dropped) {
+        drag.drop(dropped)
+      }
+      dragged.value = null
+    })
+    card.release(dropped?.type === 'folder' ? rowOf(drag.id) : null)
   }
 
   const onKey = (key: KeyboardEvent) => {
-    if (key.key === 'Escape' && chip) {
+    if (key.key === 'Escape' && card) {
       key.stopPropagation()
-      target = null
-      finish(new PointerEvent('pointercancel'))
+      finish(null)
     }
   }
 
   window.addEventListener('pointermove', onMove)
-  window.addEventListener('pointerup', finish)
-  window.addEventListener('pointercancel', finish)
+  window.addEventListener('pointerup', onEnd)
+  window.addEventListener('pointercancel', onEnd)
   window.addEventListener('keydown', onKey, true)
 }
 
-function createChip(drag: ItemDrag): HTMLElement {
-  const chip = document.createElement('div')
-  chip.className = 'drag-chip'
-  if (drag.imageUrl) {
-    const image = new Image()
-    image.src = drag.imageUrl
-    image.alt = ''
-    chip.append(image)
-  }
-  else if (drag.icon) {
-    chip.append(iconElement(drag.icon))
-  }
-  const label = document.createElement('span')
-  label.textContent = drag.label
-  chip.append(label)
-  document.body.append(chip)
-  return chip
+interface DragCard {
+  element: HTMLElement
+  moveTo: (x: number, y: number) => void
+  /** Puts the card down on the row if it is right below. Otherwise it fades where it is. */
+  release: (row: HTMLElement | null) => void
 }
 
-function iconElement(path: string): SVGElement {
-  const svgNs = 'http://www.w3.org/2000/svg'
-  const svg = document.createElementNS(svgNs, 'svg')
-  const shape = document.createElementNS(svgNs, 'path')
-  svg.setAttribute('viewBox', '0 0 24 24')
-  shape.setAttribute('d', path)
-  svg.append(shape)
-  return svg
+/** A copy of the row that hangs on the pointer where it was grabbed. */
+function createCard(row: HTMLElement, grabbed: Point): DragCard {
+  // A folder is only its first line, without its contents.
+  const face = row.firstElementChild as HTMLElement
+  const { left, top, width } = face.getBoundingClientRect()
+  const element = document.createElement('div')
+  element.className = 'drag-card'
+  element.inert = true
+  element.style.width = `${width}px`
+  element.style.transformOrigin = `${grabbed.x - left}px ${grabbed.y - top}px`
+  const copy = face.cloneNode(true) as HTMLElement
+  copy.removeAttribute('data-row')
+  element.append(copy)
+  document.body.append(element)
+  return {
+    element,
+    moveTo: (x, y) => (element.style.translate = `${x - grabbed.x + left}px ${y - grabbed.y + top}px`),
+    release(target) {
+      const place = target?.getBoundingClientRect()
+      if (place && Math.abs(place.top - element.getBoundingClientRect().top) < place.height) {
+        element.dataset.settled = ''
+        element.style.width = `${place.width}px`
+        element.style.translate = `${place.left}px ${place.top}px`
+      }
+      else {
+        element.dataset.released = ''
+      }
+      Promise.allSettled(element.getAnimations().map(animation => animation.finished)).then(() => element.remove())
+    },
+  }
 }
 
 /** The release after a drag also counts as a click on the row; this swallows it. */

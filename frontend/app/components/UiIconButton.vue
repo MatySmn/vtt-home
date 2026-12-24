@@ -48,12 +48,17 @@ const NuxtLink = resolveComponent('NuxtLink')
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-text-secondary);
-  transition: background-color 0.12s, border-color 0.12s, box-shadow 0.12s, color 0.12s;
+  transition: background-color 0.12s, border-color 0.12s, box-shadow 0.12s, color 0.12s, scale 0.12s;
 }
 
 .icon-button:hover {
   background: var(--raise-hover);
   color: var(--color-text);
+}
+
+.icon-button:active {
+  scale: 0.94;
+  transition-duration: 0s;
 }
 
 .icon-button[aria-pressed='true'] {

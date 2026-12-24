@@ -6,9 +6,11 @@ const panel = computed(() => tools.value.find(tool => tool.id === editor.toolId)
 </script>
 
 <template>
-  <div v-if="panel" class="tool-panel">
-    <component :is="panel" />
-  </div>
+  <Transition name="pop">
+    <div v-if="panel" class="tool-panel">
+      <component :is="panel" />
+    </div>
+  </Transition>
 </template>
 
 <style scoped>

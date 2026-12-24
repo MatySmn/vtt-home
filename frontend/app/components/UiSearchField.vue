@@ -70,8 +70,20 @@ watch(model, (value) => {
   align-items: center;
 }
 
+/* Grows out of the magnifier on the right. The negative edge leaves room for the focus glow. */
 .open {
   flex: 1;
+  animation: grow var(--motion) var(--ease-out);
+}
+
+@keyframes grow {
+  from {
+    clip-path: inset(0 0 0 calc(100% - 26px));
+  }
+
+  to {
+    clip-path: inset(-12px);
+  }
 }
 
 .icon {

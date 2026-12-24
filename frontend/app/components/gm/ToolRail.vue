@@ -64,12 +64,17 @@ function showPlayersWholeMap() {
   background: var(--glass);
   box-shadow: var(--shadow-float), inset 0 0 0 1px var(--glass-edge);
   color: var(--color-text-secondary);
-  transition: box-shadow 0.12s, color 0.12s, border-color 0.12s;
+  transition: box-shadow 0.12s, color 0.12s, border-color 0.12s, scale 0.12s;
 }
 
 .control:hover {
   box-shadow: var(--shadow-float), var(--glow-hover), inset 0 0 0 1px var(--line-primary);
   color: var(--color-text);
+}
+
+.control:active {
+  scale: 0.94;
+  transition-duration: 0s;
 }
 
 .control[aria-pressed='true'] {
@@ -90,7 +95,7 @@ function showPlayersWholeMap() {
   background: var(--color-border-strong);
 }
 
-.control[data-tip]:hover::after {
+.control[data-tip]::after {
   content: attr(data-tip);
   position: absolute;
   z-index: 5;
@@ -106,10 +111,18 @@ function showPlayersWholeMap() {
   font-size: 13px;
   white-space: nowrap;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.control[data-tip]:hover::after,
+.control[data-tip]:focus-visible::after {
+  opacity: 1;
+  transition-delay: 0.35s;
 }
 
 @media (pointer: coarse) {
-  .control[data-tip]:hover::after {
+  .control[data-tip]::after {
     display: none;
   }
 }

@@ -1,3 +1,4 @@
+import { byName } from './folders'
 import type { Campaign, Folder, Scene, Token, TokenImage } from './types'
 
 /** Everything a client knows about its campaign. */
@@ -85,8 +86,8 @@ export function applyEvent(state: LiveState | null, event: LiveEvent): LiveState
   return state
 }
 
-export function scenesInOrder(state: LiveState): Scene[] {
-  return Object.values(state.scenes)
+export function scenesByName(state: LiveState): Scene[] {
+  return Object.values(state.scenes).sort((a, b) => byName.compare(a.name, b.name))
 }
 
 export function tokensOfScene(state: LiveState, sceneId: string): Token[] {

@@ -16,7 +16,7 @@ const model = defineModel<T>({ required: true })
       v-for="option in options"
       :key="option.value"
       type="button"
-      class="segment"
+      class="segment press"
       :aria-pressed="model === option.value"
       :aria-label="option.title ?? (option.icon && option.label)"
       :title="option.icon && option.label"

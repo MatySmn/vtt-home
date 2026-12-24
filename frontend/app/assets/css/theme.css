@@ -67,6 +67,11 @@
 
   --control-height: 32px;
 
+  /* Most of a movement happens in its first frames, so it never feels like waiting. */
+  --motion: 140ms;
+  --motion-out: 90ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
   /* Floating panels are dark, warm glass over the map. */
   --glass: color-mix(in srgb, var(--espresso-900) 88%, transparent);
   --glass-strong: color-mix(in srgb, var(--espresso-900) 97%, transparent);

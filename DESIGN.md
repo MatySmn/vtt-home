@@ -96,3 +96,23 @@ Visual foundations of vtt-home.
   such as "New scene". The ways to get there, a file or a URL, appear together
   in the dialog it opens.
 - **No permanent hint texts.** Help appears briefly where the action happens.
+
+## Motion
+
+Speed comes first. Motion shows where something went, and nothing ever waits
+for it.
+
+- **Act first.** A click takes effect at once, and the movement only follows.
+  What is leaving takes no more clicks.
+- **Nothing slips away under the pointer.** A button that opens and closes
+  something stays where it is.
+- **Short:** 140 ms to appear, 90 ms to leave, most of it in the first frames
+  (`--motion`, `--motion-out` and `--ease-out` in `theme.css`).
+- **Only as an answer to the game master's own action.** Lists do not move
+  while searching, loading or when someone else changes something.
+- **A row at a new place lights up** in saffron, for example after renaming a
+  folder. Rows never fly across a list.
+- **What is dragged hangs on the pointer as a whole.** The list makes room where
+  it will land, and nothing flies after it when it is dropped.
+- **No motion for frequent actions:** switching tabs or scenes, typing in the
+  search, hovering in lists, dragging on the map.

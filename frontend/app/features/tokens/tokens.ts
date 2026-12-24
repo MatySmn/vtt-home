@@ -24,12 +24,25 @@ export const tokenHudOpen = ref(false)
 
 export const TOKEN_SIZES = [0.5, 1, 2, 3, 4]
 
-export function addTokenImage(campaignId: string, source: ImageSource, folderId: string | null = null, signal?: AbortSignal): Promise<TokenImage> {
-  return api.post(`${campaignPath(campaignId)}/token-images`, uploadForm(source, folderId), signal)
+export async function addTokenImage(campaignId: string, source: ImageSource, folderId: string | null = null, signal?: AbortSignal): Promise<TokenImage> {
+  const image = await api.post<TokenImage>(`${campaignPath(campaignId)}/token-images`, uploadForm(source, folderId), signal)
+  // The event with the new image may arrive later.
+  const { state } = useLiveStore()
+  if (state?.campaign.id === campaignId) {
+    state.tokenImages[image.id] ??= image
+  }
+  return image
 }
 
 export function renameTokenImage(campaignId: string, image: TokenImage, name: string) {
-  return attempt(() => api.put(`${campaignPath(campaignId)}/token-images/${image.id}/name`, { name }))
+  return optimistic(
+    () => {
+      const previous = image.name
+      image.name = name
+      return () => (image.name = previous)
+    },
+    () => api.put(`${campaignPath(campaignId)}/token-images/${image.id}/name`, { name }),
+  )
 }
 
 export function deleteTokenImage(campaignId: string, image: TokenImage) {
