@@ -4,7 +4,7 @@ import { folderTree } from '~/lib/folders'
 import { scenesInOrder } from '~/lib/live-state'
 import type { Scene } from '~/lib/types'
 import FolderTree from '../folders/FolderTree.vue'
-import { createFolder, fileInto, renamingId, setCollapsed } from '../folders/folders'
+import { createFolder, fileInto, renamingId, setCollapsed, useTreeSearch } from '../folders/folders'
 import { fileDrop, startItemDrag } from '../folders/item-drag'
 import { createScene, createScenes, deleteScene, openNewScene, renameScene, rotateScene, setLiveScene } from './scenes'
 
@@ -20,8 +20,10 @@ const campaign = computed(() => live.state!.campaign)
 const scenes = computed(() => (live.state ? scenesInOrder(live.state) : []))
 const tree = computed(() => folderTree(Object.values(live.state?.folders ?? {}), 'scene', scenes.value))
 const isEmpty = computed(() => !tree.value.folders.length && !tree.value.items.length && !uploading.value)
+const { query, searching, shown, nothingFound } = useTreeSearch(tree)
 
 async function upload(files: File[], folderId: string | null = null) {
+  query.value = '' // New items must not hide behind a search.
   if (folderId) {
     setCollapsed(folderId, false)
   }
@@ -36,8 +38,14 @@ async function addUrl(url: string, signal: AbortSignal) {
   const scene = await createScene(campaign.value.id, url, null, signal)
   // The grid tool can only give the map the focus once the dialog is closed.
   adding.value = false
+  query.value = ''
   await nextTick()
   await openNewScene(scene)
+}
+
+function newFolder() {
+  query.value = ''
+  createFolder(campaign.value.id, 'scene', null, t('folders.newName'))
 }
 
 const drop = fileDrop('scene', upload)
@@ -79,10 +87,14 @@ function saveName(scene: Scene, name: string) {
       <UiButton size="sm" variant="primary" icon="plus" @click="adding = true">
         {{ t('scenes.new') }}
       </UiButton>
-      <UiButton size="sm" icon="folderPlus" @click="createFolder(campaign.id, 'scene', null, t('folders.newName'))">
+      <UiButton size="sm" icon="folderPlus" @click="newFolder">
         {{ t('folders.short') }}
       </UiButton>
     </div>
+
+    <Teleport defer to="#side-panel-tools">
+      <UiSearchField v-if="!isEmpty" v-model="query" :label="t('scenes.search')" />
+    </Teleport>
 
     <ImageDialog v-model:open="adding" :title="t('scenes.new')" multiple :add-url="addUrl" @files="files => upload(files)" />
 
@@ -101,7 +113,11 @@ function saveName(scene: Scene, name: string) {
         </p>
       </div>
 
-      <FolderTree :branch="tree" kind="scene" :campaign-id="campaign.id">
+      <p v-if="nothingFound" class="hint nothing" role="status">
+        {{ t('search.nothing', { query: query.trim() }) }}
+      </p>
+
+      <FolderTree :branch="shown" :all-open="searching" kind="scene" :campaign-id="campaign.id">
         <template #item="{ item: scene }">
           <div
             class="scene"
@@ -176,6 +192,12 @@ function saveName(scene: Scene, name: string) {
   gap: 6px;
   padding: 0 10px 10px;
   border-bottom: 1px solid var(--glass-edge);
+}
+
+.nothing {
+  padding: var(--space-4) var(--space-2);
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .list {

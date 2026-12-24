@@ -67,9 +67,13 @@ function onTabKey(event: KeyboardEvent, index: number) {
       role="tabpanel"
       :aria-labelledby="`side-tab-${active.id}`"
     >
-      <h2 class="title">
-        {{ t(active.label) }}
-      </h2>
+      <div class="heading">
+        <h2 class="title">
+          {{ t(active.label) }}
+        </h2>
+        <!-- Panels put their search here with a Teleport. -->
+        <div id="side-panel-tools" class="tools" />
+      </div>
       <component :is="active.component" />
     </div>
   </aside>
@@ -152,8 +156,31 @@ function onTabKey(event: KeyboardEvent, index: number) {
   min-height: 0;
 }
 
+.heading {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 10px 0 12px;
+}
+
+.tools {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* An open search takes the place of the title, so nothing below it moves. */
+.heading:has(input) .title {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.heading:has(input) .tools {
+  flex: 1;
+  margin-left: -2px;
+}
+
 .title {
-  margin: 10px 12px 8px;
+  flex: 1;
   font-size: 15px;
   font-weight: 600;
 }

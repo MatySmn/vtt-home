@@ -34,6 +34,10 @@
     "load": "Load",
     "loading": "Loading…"
   },
+  "search": {
+    "close": "Close search",
+    "nothing": "Nothing found for “{query}”"
+  },
   "app": {
     "tagline": "A virtual tabletop for in-person play"
   },
@@ -89,6 +93,7 @@
   "scenes": {
     "panel": "Scenes",
     "new": "New scene",
+    "search": "Search scenes",
     "uploading": "Adding…",
     "liveHint": "The players see this scene",
     "showToPlayers": "Show to players",
@@ -113,6 +118,7 @@
   "tokens": {
     "panel": "Tokens",
     "new": "New token",
+    "search": "Search tokens",
     "emptyTitle": "No token images yet",
     "emptyText": "Add images, then drag them onto the map or click them.",
     "deleteImageTitle": "Delete this image?",
