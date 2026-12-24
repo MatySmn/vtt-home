@@ -1,7 +1,7 @@
-import { boxFromCorners } from '~/lib/grid'
+import { boxOutline, rectFromCorners } from '~/lib/grid'
 import type { GridBox } from '~/lib/grid'
 import type { Point } from '~/lib/types'
-import { contains, corners, grabbedCorner, oppositeCorner } from '~/map/handles'
+import { containsPoint, corners, grabbedCorner, oppositeCorner } from '~/map/handles'
 import type { MapApi, MapPointer } from '~/plugin-api/types'
 
 export interface Grab {
@@ -16,9 +16,9 @@ export function grabBox(map: MapApi, box: GridBox, pointer: MapPointer): Grab | 
   const corner = grabbedCorner(map, box, pointer.screen)
   if (corner >= 0) {
     const fixed = oppositeCorner(box, corner)
-    return { point: corners(box)[corner]!, place: point => boxFromCorners(fixed, point) }
+    return { point: corners(box)[corner]!, place: point => ({ type: box.type, ...rectFromCorners(fixed, point) }) }
   }
-  if (contains(box, pointer.world)) {
+  if (containsPoint(boxOutline(box), pointer.world)) {
     return { point: { x: box.x, y: box.y }, place: point => ({ ...box, ...point }) }
   }
   return null

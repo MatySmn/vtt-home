@@ -33,6 +33,26 @@ export function contains(rect: Rect, point: Point): boolean {
   return point.x >= rect.x && point.x <= rect.x + rect.width && point.y >= rect.y && point.y <= rect.y + rect.height
 }
 
+export function containsPoint(polygon: Point[], point: Point): boolean {
+  let inside = false
+  polygon.forEach((from, index) => {
+    const to = polygon[(index + 1) % polygon.length]!
+    if ((from.y > point.y) !== (to.y > point.y) && point.x < from.x + ((point.y - from.y) / (to.y - from.y)) * (to.x - from.x)) {
+      inside = !inside
+    }
+  })
+  return inside
+}
+
+/** The smallest rectangle around some points. */
+export function boundsOf(points: Point[]): Rect {
+  const xs = points.map(point => point.x)
+  const ys = points.map(point => point.y)
+  const x = Math.min(...xs)
+  const y = Math.min(...ys)
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y }
+}
+
 /** A map rectangle in screen pixels. Scenes turn in quarter turns, so it stays axis-aligned. */
 export function screenRect(map: MapApi, rect: Rect): Rect {
   const a = map.worldToScreen(rect)

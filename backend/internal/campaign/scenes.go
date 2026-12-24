@@ -10,13 +10,13 @@ import (
 )
 
 const sceneColumns = `id, campaign_id, name, folder_id::text, map_width, map_height,
-	grid_cell_width, grid_cell_height, grid_offset_x, grid_offset_y, grid_visible,
+	grid_type, grid_cell_width, grid_cell_height, grid_offset_x, grid_offset_y, grid_visible,
 	frame_x, frame_y, frame_width, rotation`
 
 func scanScene(row pgx.Row) (Scene, error) {
 	var s Scene
 	err := row.Scan(&s.ID, &s.CampaignID, &s.Name, &s.FolderID, &s.MapWidth, &s.MapHeight,
-		&s.Grid.CellWidth, &s.Grid.CellHeight, &s.Grid.OffsetX, &s.Grid.OffsetY, &s.Grid.Visible,
+		&s.Grid.Type, &s.Grid.CellWidth, &s.Grid.CellHeight, &s.Grid.OffsetX, &s.Grid.OffsetY, &s.Grid.Visible,
 		&s.Frame.X, &s.Frame.Y, &s.Frame.Width, &s.Rotation)
 	return s, err
 }
@@ -100,8 +100,8 @@ func (a *API) setGrid(w http.ResponseWriter, r *http.Request) error {
 	if !grid.valid() {
 		return httpx.ErrInvalidValue
 	}
-	return a.updateScene(w, r, `UPDATE scenes SET grid_cell_width = $3, grid_cell_height = $4, grid_offset_x = $5, grid_offset_y = $6, grid_visible = $7`,
-		grid.CellWidth, grid.CellHeight, grid.OffsetX, grid.OffsetY, grid.Visible)
+	return a.updateScene(w, r, `UPDATE scenes SET grid_type = $3, grid_cell_width = $4, grid_cell_height = $5, grid_offset_x = $6, grid_offset_y = $7, grid_visible = $8`,
+		grid.Type, grid.CellWidth, grid.CellHeight, grid.OffsetX, grid.OffsetY, grid.Visible)
 }
 
 func (a *API) setFrame(w http.ResponseWriter, r *http.Request) error {

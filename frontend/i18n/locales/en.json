@@ -107,7 +107,7 @@
     "deleteImageTitle": "Delete this image?",
     "deleteImageMessage": "“{name}” will be deleted. Tokens using it are removed from all scenes ({count}).",
     "size": "Size",
-    "sizeOption": "{size} squares",
+    "sizeOption": "{size} cells",
     "removeToken": "Remove token",
     "place": "Place {name}",
     "placing": "Click the map to place {name}",
@@ -126,6 +126,10 @@
     "frame": "Player view"
   },
   "grid": {
+    "type": "Cell shape",
+    "square": "Squares",
+    "hexPointy": "Hexagons with a corner at the top",
+    "hexFlat": "Hexagons with a flat top",
     "show": "Show grid",
     "align": "Align grid",
     "cellWidth": "Width (px)",

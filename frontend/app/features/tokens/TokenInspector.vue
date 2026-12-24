@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { tokenFootprint } from '~/lib/grid'
-import { screenRect } from '~/map/handles'
+import { tokenOutline } from '~/lib/grid'
+import { boundsOf, screenRect } from '~/map/handles'
 import { TOKEN_SIZES, deleteToken, renameToken, resizeToken, tokenHudOpen } from './tokens'
 
 // The HUD sits above the token, or below it when the top bar is in the way.
@@ -32,7 +32,7 @@ const placement = computed(() => {
   if (!token.value || !map?.scene) {
     return null
   }
-  const box = screenRect(map, tokenFootprint(token.value, token.value.size, map.scene.grid))
+  const box = screenRect(map, boundsOf(tokenOutline(token.value, token.value.size, map.scene.grid)))
   const below = box.y - GAP_PX < MIN_TOP_PX
   const center = Math.min(Math.max(box.x + box.width / 2, HALF_WIDTH_PX), map.viewport.width - HALF_WIDTH_PX)
   return {

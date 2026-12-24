@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ALIGN_BOX_CELLS } from '~/lib/grid'
-import { align, alignmentBox, followGrid, saveAlignment, setGridVisible } from './grid-state'
+import { boxCellSize, turnedGridType, withCellSize } from '~/lib/grid'
+import type { GridType } from '~/lib/types'
+import { align, alignmentBox, followGrid, saveAlignment, setGridType, setGridVisible } from './grid-state'
 
 const { t } = useI18n()
 const editor = useEditorStore()
@@ -18,14 +19,33 @@ const gridVisible = computed({
   },
 })
 
-/** The size of one cell, edited through the size of the box over 3 × 3 cells. */
-function cellSize(axis: 'width' | 'height') {
+const typeOptions = computed(() => [
+  { value: 'square' as const, label: t('grid.square'), icon: 'square' as const },
+  { value: 'hex-pointy' as const, label: t('grid.hexPointy'), icon: 'hexPointy' as const },
+  { value: 'hex-flat' as const, label: t('grid.hexFlat'), icon: 'hexFlat' as const },
+])
+// Type and size are those on the screen, also on a turned map.
+const gridType = computed({
+  get: () => turnedGridType(alignmentBox.value?.type ?? 'square', scene.value?.rotation ?? 0),
+  set: (type: GridType) => {
+    if (scene.value) {
+      setGridType(scene.value, turnedGridType(type, scene.value.rotation))
+    }
+  },
+})
+
+/** The size of one cell, edited through the size of the box. */
+function cellSize(screenAxis: 'width' | 'height') {
+  const mapAxis = computed(() => {
+    const turned = (scene.value?.rotation ?? 0) % 180 !== 0
+    return turned === (screenAxis === 'width') ? 'height' : 'width'
+  })
   return computed({
-    get: () => Math.round(((alignmentBox.value?.[axis] ?? 0) / ALIGN_BOX_CELLS) * 10) / 10,
+    get: () => Math.round((alignmentBox.value ? boxCellSize(alignmentBox.value)[mapAxis.value] : 0) * 10) / 10,
     set: (size: number | string) => {
       const value = Number(size)
       if (scene.value && alignmentBox.value && value >= 1) {
-        align(scene.value, { ...alignmentBox.value, [axis]: value * ALIGN_BOX_CELLS })
+        align(scene.value, withCellSize(alignmentBox.value, { [mapAxis.value]: value }))
       }
     },
   })
@@ -37,6 +57,7 @@ const cellHeight = cellSize('height')
 <template>
   <GmToolCard :title="t('grid.align')" @keydown.esc="editor.toolId = 'select'">
     <UiSwitch v-model="gridVisible" :label="t('grid.show')" />
+    <UiSegmented v-model="gridType" :options="typeOptions" :label="t('grid.type')" class="types" />
     <!-- Saved on change, not on input: a half-typed size would reach the players. -->
     <div class="size" @change="saveAlignment" @keydown.enter="editor.toolId = 'select'">
       <UiTextField v-model="cellWidth" type="number" :step="0.1" :min="1" :label="t('grid.cellWidth')" />
@@ -47,6 +68,12 @@ const cellHeight = cellSize('height')
 </template>
 
 <style scoped>
+.types {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+}
+
 .size {
   display: grid;
   grid-template-columns: 1fr auto 1fr;

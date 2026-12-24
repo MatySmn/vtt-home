@@ -6,10 +6,10 @@
 ## Context
 
 The prototype implements every feature directly in the main code. Many of
-these features are only relevant to some groups, for example fog of war, hex
-grids, monster numbering, rule-specific conditions or importing from external
-sources. Built into the core, they make the code harder to maintain and the
-interface more crowded for groups that don't need them.
+these features are only relevant to some groups, for example fog of war,
+monster numbering, rule-specific conditions or importing from external sources.
+Built into the core, they make the code harder to maintain and the interface
+more crowded for groups that don't need them.
 
 vtt-home is meant to be used by different groups with different needs. Each
 group should be able to choose which features it uses.

@@ -1,6 +1,6 @@
 import { Container, Graphics, Sprite } from 'pixi.js'
 import { fileUrl } from '~/lib/api'
-import { tokenFootprint } from '~/lib/grid'
+import { tokenFootprint, tokenOutline } from '~/lib/grid'
 import { tokensOfScene } from '~/lib/live-state'
 import type { Grid, Point } from '~/lib/types'
 import { themeColor } from '~/map/colors'
@@ -29,6 +29,7 @@ export const tokenLayer: MapLayer = {
     const isGM = map.view === 'gm'
     const tokensContainer = new Container()
     const helpers = new Graphics()
+    const selection = new Graphics()
     const target = new Sprite()
     const lifted = new Container()
     const liftedShadow = new Graphics()
@@ -37,7 +38,7 @@ export const tokenLayer: MapLayer = {
     target.alpha = WAITING_ALPHA
     liftedSprite.anchor.set(0.5)
     lifted.addChild(liftedShadow, liftedSprite)
-    const container = new Container({ children: [helpers, tokensContainer, target, lifted] })
+    const container = new Container({ children: [helpers, tokensContainer, selection, target, lifted] })
     const sprites = new Map<string, Sprite>()
     const spriteImages = new Map<Sprite, string>()
 
@@ -116,28 +117,27 @@ export const tokenLayer: MapLayer = {
       lifted.position.set(preview.pointer.x, preview.pointer.y)
     }
 
-    /** Start cell, path and target cell of a drag, and the selection outline. */
+    /** Start cell, path and target cell of a drag, and the selection outline above the tokens. */
     const drawHelpers = (grid: Grid, preview: TokenPreview | null) => {
       helpers.clear()
+      selection.clear()
       const px = 1 / map.camera.scale
       if (preview) {
         const saffron = themeColor('saffron-500')
-        const landing = tokenFootprint(preview.target, preview.size, grid)
-        helpers.rect(landing.x, landing.y, landing.width, landing.height).fill({ color: saffron, alpha: 0.2 })
+        helpers.poly(tokenOutline(preview.target, preview.size, grid)).fill({ color: saffron, alpha: 0.2 })
         if (preview.origin) {
-          const start = tokenFootprint(preview.origin, preview.size, grid)
+          const start = tokenOutline(preview.origin, preview.size, grid)
           helpers
-            .rect(start.x, start.y, start.width, start.height).stroke({ width: 3.5 * px, color: INK, alpha: 0.45 })
-            .rect(start.x, start.y, start.width, start.height).stroke({ width: 1.5 * px, color: PAPER, alpha: 0.85 })
+            .poly(start).stroke({ width: 3.5 * px, color: INK, alpha: 0.45 })
+            .poly(start).stroke({ width: 1.5 * px, color: PAPER, alpha: 0.85 })
             .moveTo(preview.origin.x, preview.origin.y).lineTo(preview.target.x, preview.target.y)
             .stroke({ width: 2 * px, color: saffron, alpha: 0.6 })
         }
       }
       const selected = editor.selectedTokenId ? map.state?.tokens[editor.selectedTokenId] : null
       if (selected && selected.sceneId === map.scene?.id && preview?.tokenId !== selected.id) {
-        const outline = tokenFootprint(selected, selected.size, grid)
-        helpers
-          .rect(outline.x, outline.y, outline.width, outline.height)
+        selection
+          .poly(tokenOutline(selected, selected.size, grid))
           .stroke({ width: SELECTION_WIDTH_PX * px, color: themeColor('saffron-500'), alignment: 1 })
       }
     }

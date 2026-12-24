@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Grid, Scene } from '~/lib/types'
 import type { MapApi, MapPointer, PointerDrag } from '~/plugin-api/types'
-import { align, alignmentBox, followGrid, saveAlignment, setGridVisible } from './grid-state'
+import { align, alignmentBox, followGrid, saveAlignment, setGridType, setGridVisible } from './grid-state'
 import { gridTool } from './grid-tool'
 
 const { put, live, toasts } = await vi.hoisted(async () => {
@@ -30,7 +30,7 @@ function receiveScene(grid: Partial<Grid> = {}): Scene {
     mapWidth: 1000,
     mapHeight: 1000,
     rotation: 0,
-    grid: { cellWidth: cell, cellHeight: cell, offsetX: 0, offsetY: 0, visible: true, ...grid },
+    grid: { type: 'square', cellWidth: cell, cellHeight: cell, offsetX: 0, offsetY: 0, visible: true, ...grid },
   } as Scene
   live.state.scenes.a = scene
   return scene
@@ -83,7 +83,7 @@ describe('dragging', () => {
     drag.move(pointer(x + 170, y + 150))
     expect(await sent()).toEqual([])
     drag.end(pointer(x + 180, y + 160))
-    expect(await sent()).toEqual([{ cellWidth: cell, cellHeight: cell, offsetX: 30, offsetY: 10, visible: true }])
+    expect(await sent()).toEqual([{ type: 'square', cellWidth: cell, cellHeight: cell, offsetX: 30, offsetY: 10, visible: true }])
   })
 
   it('ignores a click that moves a little', async () => {
@@ -127,7 +127,7 @@ describe('showing the grid', () => {
     const scene = receiveScene()
     setGridVisible(scene, false)
     await vi.advanceTimersByTimeAsync(300)
-    expect(await sent()).toEqual([{ cellWidth: cell, cellHeight: cell, offsetX: 1, offsetY: 0, visible: false }])
+    expect(await sent()).toEqual([{ type: 'square', cellWidth: cell, cellHeight: cell, offsetX: 1, offsetY: 0, visible: false }])
   })
 
   it('is not reverted by a later alignment', async () => {
@@ -138,11 +138,38 @@ describe('showing the grid', () => {
   })
 })
 
+describe('switching to hexagons', () => {
+  it('saves right away and keeps an unsaved alignment and the visibility', async () => {
+    const scene = receiveScene({ visible: false })
+    nudge()
+    setGridType(scene, 'hex-pointy')
+    const [grid, ...others] = await sent()
+    expect(others).toEqual([])
+    expect(grid).toMatchObject({ type: 'hex-pointy', cellWidth: expect.closeTo(cell), visible: false })
+    expect(alignmentBox.value!.type).toBe('hex-pointy')
+    setGridType(map.scene!, 'square')
+    expect((await sent()).at(-1)).toMatchObject({ type: 'square', offsetX: expect.closeTo(1), cellHeight: expect.closeTo(cell) })
+  })
+
+  it('in another window switches the box here', () => {
+    followGrid(receiveScene({ type: 'hex-flat' }))
+    expect(alignmentBox.value!.type).toBe('hex-flat')
+  })
+
+  it('goes back to squares when it is rejected', async () => {
+    put.mockRejectedValueOnce(new Error('rejected'))
+    setGridType(map.scene!, 'hex-flat')
+    await sent()
+    followGrid(map.scene!)
+    expect(alignmentBox.value).toMatchObject({ type: 'square', width: 300 })
+  })
+})
+
 describe('a grid changed in another window', () => {
   it('is kept when only the visibility changes here', async () => {
     const scene = receiveScene({ cellWidth: 50 })
     setGridVisible(scene, false)
-    expect(await sent()).toEqual([{ cellWidth: 50, cellHeight: cell, offsetX: 0, offsetY: 0, visible: false }])
+    expect(await sent()).toEqual([{ type: 'square', cellWidth: 50, cellHeight: cell, offsetX: 0, offsetY: 0, visible: false }])
   })
 
   it('moves the box along, unless there is an unsaved alignment', async () => {
