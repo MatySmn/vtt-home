@@ -47,12 +47,12 @@ async function remove(folder: Folder) {
     danger: true,
   })
   if (confirmed) {
-    deleteFolder(props.campaignId, folder)
+    void deleteFolder(props.campaignId, folder)
   }
 }
 
 function newSubfolder(folder: Folder) {
-  createFolder(props.campaignId, props.kind, folder.id, t('folders.newName'))
+  void createFolder(props.campaignId, props.kind, folder.id, t('folders.newName'))
 }
 
 /**

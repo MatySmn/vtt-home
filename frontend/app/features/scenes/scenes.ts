@@ -20,7 +20,7 @@ export async function openNewScene(scene: Scene): Promise<void> {
   }
   await navigateTo(`/campaigns/${scene.campaignId}/${scene.id}`)
   useEditorStore().toolId = 'grid'
-  markArrived(scene.id, true)
+  void markArrived(scene.id, true)
 }
 
 /** Creates a scene from each file, one after the other. Failed files are reported and skipped. */

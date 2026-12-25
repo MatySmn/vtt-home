@@ -77,7 +77,7 @@ function onCoverDragOver(event: DragEvent) {
 
 function onCoverDrop(event: DragEvent) {
   coverDrop.value = false
-  setCover(event.dataTransfer?.files[0])
+  void setCover(event.dataTransfer?.files[0])
 }
 
 async function remove() {

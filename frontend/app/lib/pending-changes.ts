@@ -39,7 +39,7 @@ export function saveChange<T extends Scene | Token>(collection: Pending['collect
   show(entity.id, entry)
   if (!existing) {
     pending.set(entity.id, entry)
-    sendAll(entity.id, entry)
+    void sendAll(entity.id, entry)
   }
 }
 
