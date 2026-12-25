@@ -6,6 +6,9 @@ import ScenesPanel from './ScenesPanel.vue'
 export const scenesFeature: Plugin = {
   id: 'core.scenes',
   name: 'features.scenes',
+  settings: [
+    { key: 'tabs', type: 'boolean', label: 'settings.sceneTabs', description: 'settings.sceneTabsHint', default: true },
+  ],
   setup({ addPanel }) {
     addPanel({ id: 'scenes', order: 10, icon: icons.map, label: 'scenes.panel', component: ScenesPanel })
   },

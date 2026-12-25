@@ -66,6 +66,8 @@
     "noPluginsText": "Plugins erweitern vtt-home. Installierte Plugins schaltest du hier ein, für jede Spielrunde einzeln.",
     "deleteCampaign": "Spielrunde löschen",
     "deleteCampaignHint": "Löscht alle Szenen, Tokens und Bilder dieser Spielrunde.",
+    "sceneTabs": "Geöffnete Szenen oben anzeigen",
+    "sceneTabsHint": "Ausgeschaltet wechselst du die Szene nur in der Liste rechts.",
     "gridDetect": "Raster automatisch erkennen",
     "gridDetectHint": "Neue Szenen übernehmen das Raster, das auf der Karte aufgedruckt ist. Ist keins zu erkennen, bewegen sich Tokens frei.",
     "gridOnDisplay": "Raster auf dem gemeinsamen Bildschirm zeigen",
