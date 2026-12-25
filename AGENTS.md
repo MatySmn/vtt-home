@@ -8,6 +8,13 @@ Guidelines for coding agents working on vtt-home.
   functions, types, files and database objects.
 - All code comments are written in English.
 
+## Wiki
+
+The wiki in `frontend/app/wiki/` explains features to users. A change to how a
+feature is used includes its wiki page in English and German, see
+[ADR-005](docs/adr/005-wiki.md). Bold text is only for names of buttons and
+settings, written as in the app.
+
 ## Pull requests
 
 Titles and descriptions are written in English. A pull request covers one

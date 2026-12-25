@@ -120,6 +120,9 @@ onMounted(load)
           </div>
         </div>
         <div class="header-actions">
+          <UiButton to="/wiki" variant="ghost" icon="book">
+            {{ t('wiki.title') }}
+          </UiButton>
           <LanguageSwitch />
           <UiIconButton v-if="auth.status.value?.required" icon="logOut" :label="t('auth.signOut')" @click="auth.logout()" />
           <UiButton v-if="campaigns?.length" variant="primary" icon="plus" @click="createCampaign">

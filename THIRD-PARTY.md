@@ -7,7 +7,7 @@ vtt-home uses the work of other projects. Each of them keeps its own license.
 | Typeface | [Signika](https://github.com/googlefonts/Signika), Copyright 2018 The Signika Project Authors | [OFL 1.1](https://openfontlicense.org/) |
 | Settings icon | [Feather](https://github.com/feathericons/feather) | MIT |
 | Icon for a lost connection | [Lucide](https://github.com/lucide-icons/lucide) | ISC |
-| Frontend | [Nuxt](https://github.com/nuxt/nuxt), [Vue](https://github.com/vuejs/core), [Pinia](https://github.com/vuejs/pinia), [Nuxt I18n](https://github.com/nuxt-modules/i18n), [PixiJS](https://github.com/pixijs/pixijs) | MIT |
+| Frontend | [Nuxt](https://github.com/nuxt/nuxt), [Vue](https://github.com/vuejs/core), [Pinia](https://github.com/vuejs/pinia), [Nuxt I18n](https://github.com/nuxt-modules/i18n), [PixiJS](https://github.com/pixijs/pixijs), [unplugin-vue-markdown](https://github.com/unplugin/unplugin-vue-markdown) | MIT |
 | Backend | [pgx](https://github.com/jackc/pgx) | MIT |
 | Backend | [websocket](https://github.com/coder/websocket) | ISC |
 | Backend | [Go Image](https://github.com/golang/image) | BSD-3-Clause |
