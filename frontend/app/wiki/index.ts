@@ -4,10 +4,15 @@ import { parsePage } from '~/lib/wiki'
 import type { WikiPage } from '~/lib/wiki'
 
 /** The pages in the order of the table of contents. Each is a Markdown file per language. */
-export const WIKI_PAGES = ['grid', 'player-view', 'ping', 'move', 'rotate']
+export const WIKI_PAGES = ['scenes', 'tokens', 'grid', 'player-view', 'ping', 'move', 'rotate']
 
 /** Only for features with their own button in the tool rail or the side panel. */
-export const WIKI_ICONS: Record<string, IconName> = { 'grid': 'grid', 'player-view': 'monitor' }
+export const WIKI_ICONS: Record<string, IconName> = {
+  'scenes': 'map',
+  'tokens': 'token',
+  'grid': 'grid',
+  'player-view': 'monitor',
+}
 
 const articles = import.meta.glob<Component>('./*/*.md', { import: 'default' })
 const texts = import.meta.glob<string>('./*/*.md', { import: 'default', query: '?raw' })
