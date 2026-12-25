@@ -32,7 +32,7 @@ async function upload(files: File[], folderId: string | null = null) {
     uploading.value--
     if (image) {
       // Many new tokens must not pull the list back and forth.
-      markArrived(image.id, files.length === 1)
+      void markArrived(image.id, files.length === 1)
     }
   }
 }
@@ -40,12 +40,12 @@ async function upload(files: File[], folderId: string | null = null) {
 async function addUrl(url: string, signal: AbortSignal) {
   const image = await addTokenImage(campaignId.value, url, null, signal)
   query.value = ''
-  markArrived(image.id, true)
+  void markArrived(image.id, true)
 }
 
 function newFolder() {
   query.value = ''
-  createFolder(campaignId.value, 'token', null, t('folders.newName'))
+  void createFolder(campaignId.value, 'token', null, t('folders.newName'))
 }
 
 const drop = fileDrop('token', upload)
@@ -73,11 +73,11 @@ function drag(event: PointerEvent, image: TokenImage) {
     },
     drop: (target) => {
       if (target.type === 'folder') {
-        fileInto(campaignId.value, 'token', image.id, target.folderId)
+        void fileInto(campaignId.value, 'token', image.id, target.folderId)
       }
       else if (editor.map) {
         editor.toolId = 'select'
-        placeImage(editor.map, image.id, target.world, target.altKey)
+        void placeImage(editor.map, image.id, target.world, target.altKey)
       }
     },
   })
@@ -85,8 +85,8 @@ function drag(event: PointerEvent, image: TokenImage) {
 
 function saveName(image: TokenImage, name: string) {
   renamingId.value = null
-  renameTokenImage(campaignId.value, image, name)
-  markArrived(image.id, true)
+  void renameTokenImage(campaignId.value, image, name)
+  void markArrived(image.id, true)
 }
 
 async function remove(image: TokenImage) {
@@ -101,7 +101,7 @@ async function remove(image: TokenImage) {
     if (placingImageId.value === image.id) {
       stopPlacing()
     }
-    deleteTokenImage(campaignId.value, image)
+    void deleteTokenImage(campaignId.value, image)
   }
 }
 

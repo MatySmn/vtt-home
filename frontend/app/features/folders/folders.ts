@@ -113,7 +113,7 @@ export function renameFolder(campaignId: string, folder: Folder, name: string) {
     () => {
       const previous = folder.name
       folder.name = name
-      markArrived(folder.id, true)
+      void markArrived(folder.id, true)
       return () => (folder.name = previous)
     },
     () => api.put(`${campaignPath(campaignId)}/folders/${folder.id}/name`, { name }),
@@ -130,7 +130,7 @@ export function moveFolder(campaignId: string, folderId: string, parentId: strin
     () => {
       const previous = folder.parentId
       folder.parentId = parentId
-      markFiled(folder.id, parentId)
+      void markFiled(folder.id, parentId)
       return () => (folder.parentId = previous)
     },
     () => api.put(`${campaignPath(campaignId)}/folders/${folder.id}/parent`, { parentId }),
@@ -155,7 +155,7 @@ export function fileInto(campaignId: string, kind: FolderKind, itemId: string, f
     () => {
       const previous = item.folderId
       item.folderId = folderId
-      markFiled(item.id, folderId)
+      void markFiled(item.id, folderId)
       return () => (item.folderId = previous)
     },
     () => api.put(`${campaignPath(campaignId)}/${collection}/${item.id}/folder`, { folderId }),

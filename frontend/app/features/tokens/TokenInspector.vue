@@ -64,7 +64,7 @@ function saveName(name: string) {
 
 function remove() {
   if (token.value && editor.map) {
-    deleteToken(editor.map.campaignId, token.value)
+    void deleteToken(editor.map.campaignId, token.value)
     editor.selectedTokenId = null
   }
 }

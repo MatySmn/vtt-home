@@ -99,7 +99,7 @@ function onDrop(event: DragEvent) {
   event.preventDefault()
   const files = [...(event.dataTransfer?.files ?? [])]
   if (files.length && !uploading.value) {
-    upload(files)
+    void upload(files)
   }
 }
 

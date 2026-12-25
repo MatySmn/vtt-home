@@ -29,7 +29,7 @@ function placeOnRelease(imageId: string, map: MapApi): PointerDrag {
     exact: true,
     move: pointer => onHover(pointer, map),
     end(pointer) {
-      placeImage(map, imageId, pointer.world, pointer.altKey)
+      void placeImage(map, imageId, pointer.world, pointer.altKey)
       if (!pointer.shiftKey) {
         stopPlacing()
       }
@@ -123,7 +123,7 @@ function onKeyDown(event: KeyboardEvent, map: MapApi): boolean {
   }
   if (event.key === 'Delete' || event.key === 'Backspace') {
     editor.selectedTokenId = null
-    deleteToken(map.campaignId, selected)
+    void deleteToken(map.campaignId, selected)
     return true
   }
   if (event.key === 'Escape') {

@@ -87,7 +87,7 @@ export function startItemDrag(event: PointerEvent, drag: ItemDrag) {
     const last = dragged.value?.id === drag.id ? dragged.value : null
     if (last?.folderId !== folderId) {
       const leftHome = Boolean(last?.leftHome) || folderId !== drag.folderId
-      slideRows(list, () => (dragged.value = { id: drag.id, folderId, leftHome }))
+      void slideRows(list, () => (dragged.value = { id: drag.id, folderId, leftHome }))
     }
   }
 
@@ -120,7 +120,7 @@ export function startItemDrag(event: PointerEvent, drag: ItemDrag) {
 
   const onEnd = (end: PointerEvent) => {
     if (end.pointerId === event.pointerId) {
-      finish(end.type === 'pointerup' ? target : null)
+      void finish(end.type === 'pointerup' ? target : null)
     }
   }
 
@@ -148,7 +148,7 @@ export function startItemDrag(event: PointerEvent, drag: ItemDrag) {
   const onKey = (key: KeyboardEvent) => {
     if (key.key === 'Escape' && card) {
       key.stopPropagation()
-      finish(null)
+      void finish(null)
     }
   }
 
@@ -192,7 +192,7 @@ function createCard(row: HTMLElement, grabbed: Point): DragCard {
       else {
         element.dataset.released = ''
       }
-      Promise.allSettled(element.getAnimations().map(animation => animation.finished)).then(() => element.remove())
+      void Promise.allSettled(element.getAnimations().map(animation => animation.finished)).then(() => element.remove())
     },
   }
 }

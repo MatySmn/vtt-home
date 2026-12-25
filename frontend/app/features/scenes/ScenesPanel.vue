@@ -43,7 +43,7 @@ async function addUrl(url: string, signal: AbortSignal) {
 
 function newFolder() {
   query.value = ''
-  createFolder(campaign.value.id, 'scene', null, t('folders.newName'))
+  void createFolder(campaign.value.id, 'scene', null, t('folders.newName'))
 }
 
 const drop = fileDrop('scene', upload)
@@ -56,12 +56,12 @@ async function remove(scene: Scene) {
     danger: true,
   })
   if (confirmed) {
-    deleteScene(scene)
+    void deleteScene(scene)
   }
 }
 
 function toggleLive(scene: Scene) {
-  setLiveScene(campaign.value, campaign.value.liveSceneId === scene.id ? null : scene.id)
+  void setLiveScene(campaign.value, campaign.value.liveSceneId === scene.id ? null : scene.id)
 }
 
 function drag(event: PointerEvent, scene: Scene) {
@@ -76,7 +76,7 @@ function drag(event: PointerEvent, scene: Scene) {
 function saveName(scene: Scene, name: string) {
   renamingId.value = null
   renameScene(scene, name)
-  markArrived(scene.id, true)
+  void markArrived(scene.id, true)
 }
 </script>
 

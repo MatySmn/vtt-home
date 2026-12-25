@@ -47,7 +47,7 @@ async function keepAwake() {
 
 function toggleFullscreen() {
   if (document.fullscreenElement) {
-    document.exitFullscreen()
+    document.exitFullscreen().catch(() => {})
   }
   else {
     document.documentElement.requestFullscreen().catch(() => {})
@@ -73,7 +73,7 @@ onMounted(() => {
   window.addEventListener('pointermove', onPointerMove)
   document.addEventListener('visibilitychange', keepAwake)
   onPointerMove()
-  keepAwake()
+  void keepAwake()
 })
 
 onBeforeUnmount(() => {
@@ -84,7 +84,7 @@ onBeforeUnmount(() => {
   clearTimeout(idleTimer)
   clearTimeout(viewportTimer)
   clearTimeout(offlineTimer)
-  wakeLock?.release()
+  void wakeLock?.release()
 })
 
 useHead({ title: () => [campaign.value?.name, 'vtt-home'].filter(Boolean).join(' · ') })
