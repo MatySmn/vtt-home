@@ -18,8 +18,8 @@ async function searchMap(url: string): Promise<DetectedGrid | null> {
   const response = await fetch(url)
   const map = await createImageBitmap(await response.blob())
   const scale = Math.min(1, MAX_EDGE / Math.max(map.width, map.height))
-  const width = Math.round(map.width * scale)
-  const height = Math.round(map.height * scale)
+  const width = Math.max(1, Math.round(map.width * scale))
+  const height = Math.max(1, Math.round(map.height * scale))
   const context = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true })!
   context.imageSmoothingQuality = 'high'
   context.drawImage(map, 0, 0, width, height)

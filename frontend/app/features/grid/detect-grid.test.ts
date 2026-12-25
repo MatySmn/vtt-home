@@ -141,8 +141,12 @@ describe('detectGrid', () => {
     expect(detectGrid(map)).toBeNull()
   })
 
-  it('finds nothing on an image too small for a grid', () => {
-    expect(detectGrid({ width: 20, height: 20, pixels: new Uint8Array(400) })).toBeNull()
+  it.each([
+    { width: 20, height: 20 },
+    { width: 1, height: 3072 },
+    { width: 3072, height: 1 },
+  ])('finds nothing on an image too small for a grid: $width × $height', (size) => {
+    expect(detectGrid({ ...size, pixels: new Uint8Array(size.width * size.height) })).toBeNull()
   })
 
   it('finds nothing on an empty image', () => {
