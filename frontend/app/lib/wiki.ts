@@ -42,6 +42,8 @@ export function splitHeading(heading: string): { title: string, anchor: string }
 function plainText(markdown: string): string {
   return markdown
     .replace(/<[^>]+>/g, '')
+    // Brackets that held only icons.
+    .replace(/ \(\s*\)/g, '')
     // A row of a table reads "name: text", without the header.
     .replace(/^\|.*\n\|[ |:-]+$/gm, '')
     .replace(/^\| | \|$/gm, '')

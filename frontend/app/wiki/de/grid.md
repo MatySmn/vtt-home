@@ -13,7 +13,7 @@ Passt das Raster nicht, öffne es mit <UiIcon icon="grid" /> oder <kbd>G</kbd>.
 
 <AlignDrawing />
 
-1. Wähle Quadrate, Sechsecke oder **Kein Raster**. Ohne Raster bewegen sich Tokens frei.
+1. Wähle Quadrate (<UiIcon icon="square" />), Sechsecke (<UiIcon icon="hexPointy" /> <UiIcon icon="hexFlat" />) oder **Kein Raster** (<UiIcon icon="none" />). Ohne Raster bewegen sich Tokens frei.
 2. Zieh den Rahmen auf ein paar Felder der Karte.
 3. Zieh an den Ecken, bis die Linien übereinanderliegen.
 

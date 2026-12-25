@@ -13,7 +13,7 @@ If the grid doesn't fit, open it with <UiIcon icon="grid" /> or <kbd>G</kbd>.
 
 <AlignDrawing />
 
-1. Choose squares, hexagons or **No grid**. Without a grid, tokens move freely.
+1. Choose squares (<UiIcon icon="square" />), hexagons (<UiIcon icon="hexPointy" /> <UiIcon icon="hexFlat" />) or **No grid** (<UiIcon icon="none" />). Without a grid, tokens move freely.
 2. Drag the box onto a few cells of the map.
 3. Drag the corners until the lines match.
 

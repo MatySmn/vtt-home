@@ -14,7 +14,7 @@ Sagt, wo die **Felder** liegen. Öffne es mit <UiIcon icon="grid" /> oder <kbd>G
 
 <AlignDrawing />
 
-1. Zieh an den [Ecken](/wiki/basics).
+1. Zieh an den [Ecken](/wiki/basics) (<UiIcon icon="square" /> <UiIcon icon="none" />).
 2. Für die letzten Pixel nimmst du die Pfeiltasten.
 
 ### Größe
