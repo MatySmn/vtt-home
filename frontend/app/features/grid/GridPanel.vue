@@ -62,7 +62,8 @@ async function detect() {
   // The search must not take keys pressed just before for a change made during it.
   saveAlignment()
   const current = scene.value
-  if (current && await attempt(() => detectSceneGrid(current)) === false) {
+  // After a switch to another scene, the message would be about the wrong map.
+  if (current && await attempt(() => detectSceneGrid(current)) === false && scene.value?.id === current.id) {
     toasts.show(t('grid.notDetected'))
   }
 }
