@@ -8,7 +8,7 @@ COPY assets/ /src/assets/
 COPY frontend/ ./
 
 FROM frontend AS frontend-build
-RUN npx nuxt generate
+RUN npm run build
 
 # Backend: dependencies and sources. Also used for the backend tests and the
 # dev server. The translations are copied for the test of the error codes.

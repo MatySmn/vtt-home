@@ -47,7 +47,7 @@ async function keepAwake() {
 
 function toggleFullscreen() {
   if (document.fullscreenElement) {
-    document.exitFullscreen()
+    document.exitFullscreen().catch(() => {})
   }
   else {
     document.documentElement.requestFullscreen().catch(() => {})
