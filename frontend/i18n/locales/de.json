@@ -66,6 +66,8 @@
     "noPluginsText": "Plugins erweitern vtt-home. Installierte Plugins schaltest du hier ein, für jede Spielrunde einzeln.",
     "deleteCampaign": "Spielrunde löschen",
     "deleteCampaignHint": "Löscht alle Szenen, Tokens und Bilder dieser Spielrunde.",
+    "gridDetect": "Raster automatisch erkennen",
+    "gridDetectHint": "Neue Szenen übernehmen das Raster, das auf der Karte aufgedruckt ist.",
     "gridOnDisplay": "Raster auf dem gemeinsamen Bildschirm zeigen",
     "gridOnDisplayHint": "Ausgeschaltet sieht nur die Spielleitung das Raster.",
     "snap": "Tokens am Raster einrasten",
@@ -149,6 +151,9 @@
     "hexFlat": "Sechsecke mit flacher Seite oben",
     "show": "Raster anzeigen",
     "align": "Raster ausrichten",
+    "detect": "Raster erkennen",
+    "detecting": "Suche Raster…",
+    "notDetected": "Auf der Karte ist kein klares Raster zu erkennen.",
     "cellWidth": "Breite (px)",
     "cellHeight": "Höhe (px)"
   },
