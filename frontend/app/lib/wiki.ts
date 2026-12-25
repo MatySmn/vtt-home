@@ -35,20 +35,20 @@ const WORDS = /([\p{L}\p{N}\p{M}]+)/u
 
 /** Splits the heading `Align by hand {#align}` into its title and its anchor. */
 export function splitHeading(heading: string): { title: string, anchor: string } {
-  const [title = '', anchor = ''] = heading.replace(/\}\s*$/, '').split(/\s*\{#/)
-  return { title, anchor }
+  const [title = '', anchor = ''] = heading.split(' {#')
+  return { title, anchor: anchor.replace('}', '').trim() }
 }
 
 function plainText(markdown: string): string {
   return markdown
-    .replace(/<[^>]+>/g, '')
+    .replace(/<[^<>]+>/g, '')
     // Brackets that held only icons.
     .replace(/ \(\s*\)/g, '')
     // A row of a table reads "name: text", without the header.
     .replace(/^\|.*\n\|[ |:-]+$/gm, '')
     .replace(/^\| | \|$/gm, '')
     .replace(/ \| /g, ': ')
-    .replace(/^\s*(?:#+|-|\d+\.) /gm, '')
+    .replace(/^ *(?:#+|-|\d+\.) /gm, '')
     .replace(/\]\([^)]*\)|[[*`]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
