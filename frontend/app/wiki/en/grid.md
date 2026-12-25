@@ -5,59 +5,34 @@ import AlignDrawing from '../AlignDrawing.vue'
 
 # Grid
 
-The grid tells vtt-home where the cells of your map are. When it lies exactly on the map, tokens snap to the cells and have the right size.
-
-Open it with <UiIcon icon="grid" /> in the toolbar on the left or by pressing <kbd>G</kbd>.
-
-## New maps {#new-maps}
-
-If a new map has a printed grid, vtt-home takes it over by itself. Most of the time there is nothing left to do. If the map has none, tokens move freely.
-
-For maps you already have, use the **Detect grid** button in the grid window.
-
-If you'd rather set up new maps yourself, switch off **Detect the grid automatically** in the campaign's **Settings**.
-
-## Cell shape {#shape}
-
-- <UiIcon icon="square" /> **Squares**
-- <UiIcon icon="hexPointy" /> **Hexagons with a corner at the top**
-- <UiIcon icon="hexFlat" /> **Hexagons with a flat top**
-- <UiIcon icon="none" /> **No grid**, for example for world maps: tokens stay exactly where you drop them.
+The grid sets where tokens snap on the map. On new maps it is detected automatically.
 
 ## Align by hand {#align}
 
+If the grid doesn't fit, open it with <UiIcon icon="grid" /> or <kbd>G</kbd>.
+
 <AlignDrawing />
 
-1. Drag the box to a spot where the cells of the map are easy to see.
-2. Drag the corners until the lines in the box lie on the lines of the map.
-3. Check the edges of the map to see whether it fits there too. **Show grid** has to be on for this.
+1. Choose squares, hexagons or **No grid**. Without a grid, tokens move freely.
+2. Drag the box onto a few cells of the map.
+3. Drag the corners until the lines match.
 
-For the last few pixels, zoom in or use the arrow keys. <kbd>Shift</kbd> makes the steps bigger. If you already know the size of a cell, enter it under **Width** and **Height**.
+If it is still off at the edge of the map, change **Width** and **Height** in small steps.
 
-<kbd>Esc</kbd> closes the grid window. Everything is saved automatically.
+## Settings {#settings}
 
-## Tokens and the grid {#tokens}
+In the campaign under **Settings** → **Board**. All of them are on at first.
 
-When you drop a token, it snaps to the nearest cell, even if the grid is hidden. Hold <kbd>Alt</kbd> to place a token freely. To always do that, switch off **Snap tokens to the grid** in the campaign's **Settings**.
+| Setting | When off |
+| --- | --- |
+| **Detect the grid automatically** | You align new maps yourself. |
+| **Snap tokens to the grid** | Tokens stay where you drop them. |
+| **Show the grid on the shared display** | Only you see the lines. |
 
-For maps without a grid, set the **Token size** in the grid window.
+## Keys {#keys}
 
-## Show and hide the lines {#lines}
-
-**Show grid** draws the lines over the map. If the map already has printed ones, you usually don't need them.
-
-To hide the lines from the players only, switch off **Show the grid on the shared display** in the campaign's **Settings**.
-
-## When something doesn't fit {#problems}
-
-### The grid isn't detected
-
-This happens when the lines are very faint or hidden by a pattern on the map. Align the grid by hand instead.
-
-### The lines are next to the cells
-
-Move the whole box until they fit. The size of the cells stays the same.
-
-### It fits in one place but not further away
-
-Then the size of the cells is slightly off. Change **Width** and **Height** in small steps until it fits everywhere. If that doesn't help, the map was probably scanned at an angle. Straighten it in an image editor and add it again.
+| Key | Effect |
+| --- | --- |
+| <kbd>G</kbd> | Opens the grid. |
+| <kbd>Arrow keys</kbd> | Move the grid a little, with <kbd>Shift</kbd> a bit more. |
+| <kbd>Alt</kbd> while dragging | Places a token freely, without snapping. |

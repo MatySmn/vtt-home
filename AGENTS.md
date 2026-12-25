@@ -12,8 +12,10 @@ Guidelines for coding agents working on vtt-home.
 
 The wiki in `frontend/app/wiki/` explains features to users. A change to how a
 feature is used includes its wiki page in English and German, see
-[ADR-005](docs/adr/005-wiki.md). Bold text is only for names of buttons and
-settings, written as in the app.
+[ADR-005](docs/adr/005-wiki.md). A feature that needs explaining has its own
+short page: what it is for, the steps, settings and keys, nothing the app
+already makes clear. Bold text is only for names of buttons and settings,
+written as in the app.
 
 ## Pull requests
 

@@ -24,6 +24,10 @@ Sagt, wo die **Felder** liegen. Öffne es mit <UiIcon icon="grid" /> oder <kbd>G
 ## Tokens {#tokens}
 
 Tokens rasten im nächsten Feld ein.
+
+| Einstellung | Ausgeschaltet |
+| --- | --- |
+| **Einrasten** | Tokens bleiben liegen. |
 `)
 const basics = parsePage('basics', '# Kurz erklärt\n\nKleines.\n\n## Karte drehen {#rotate}\n\nDreht die Karte, auch für die Spieler.\n')
 const pages = [grid, basics]
@@ -52,6 +56,7 @@ describe('parsePage', () => {
   it('leaves out Markdown, HTML and scripts', () => {
     expect(grid.sections[0]!.text).toBe('Sagt, wo die Felder liegen. Öffne es mit oder G.')
     expect(grid.sections[1]!.text).toMatch(/^Zieh an den Ecken\. Für die letzten Pixel nimmst du die Pfeiltasten\. Größe Breite und Höhe/)
+    expect(grid.sections[2]!.text).toBe('Tokens rasten im nächsten Feld ein. Einrasten: Tokens bleiben liegen.')
   })
 })
 

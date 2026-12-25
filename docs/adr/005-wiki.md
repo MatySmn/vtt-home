@@ -16,13 +16,15 @@ vtt-home explains its features in a wiki that is part of the app.
 
 - Every instance serves the wiki under `/wiki`, in the same version as the app
   and without an internet connection. It has a table of contents and a search.
-- The start page and the campaign settings link to the wiki. A tool can link to
-  its own page with a small info button in its window. There is no permanent
-  link on the map.
-- The wiki covers only features where an explanation helps. Important ones get
-  their own page, small ones a sentence or two.
+- The start page, the campaign menu and the campaign settings link to the wiki.
+  A tool can link to its own page with a small info button in its window. There
+  is no permanent link on the map.
+- The wiki covers only features where an explanation helps. Each has its own
+  page under its name, even if that is only a sentence or two.
 - Pages explain what a feature does and how to use it, not how it works
   internally.
+- Pages are short: what the feature is for, the steps, then its settings and
+  keys. What the interface already makes clear is left out.
 - Pages are Markdown files in English and German, stored in
   `frontend/app/wiki/`. Both versions have the same sections. Plugins bring
   their own pages.

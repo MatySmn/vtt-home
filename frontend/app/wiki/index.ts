@@ -1,9 +1,13 @@
 import type { Component } from 'vue'
+import type { IconName } from '~/lib/icons'
 import { parsePage } from '~/lib/wiki'
 import type { WikiPage } from '~/lib/wiki'
 
 /** The pages in the order of the table of contents. Each is a Markdown file per language. */
-export const WIKI_PAGES = ['grid', 'basics']
+export const WIKI_PAGES = ['grid', 'player-view', 'ping', 'move', 'rotate']
+
+/** Only for features with their own button in the tool rail or the side panel. */
+export const WIKI_ICONS: Record<string, IconName> = { 'grid': 'grid', 'player-view': 'monitor' }
 
 const articles = import.meta.glob<Component>('./*/*.md', { import: 'default' })
 const texts = import.meta.glob<string>('./*/*.md', { import: 'default', query: '?raw' })

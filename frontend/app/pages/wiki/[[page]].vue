@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { WikiHit } from '~/lib/wiki'
-import { loadArticle, loadPages, WIKI_PAGES } from '~/wiki'
+import { loadArticle, loadPages, WIKI_ICONS, WIKI_PAGES } from '~/wiki'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -123,14 +123,15 @@ useHead({ title: () => [title.value, t('wiki.title'), 'vtt-home'].filter(Boolean
           <li v-for="page in content.pages" :key="page.id">
             <NuxtLink
               :to="`/wiki/${page.id}`"
-              class="contents-link"
+              class="contents-link page-link"
               :class="{ current: page.id === pageId }"
               :aria-current="page.id === pageId ? 'page' : undefined"
               @click="openPage(page.id)"
             >
               {{ page.title }}
+              <span v-if="WIKI_ICONS[page.id]" class="symbol" aria-hidden="true">(<UiIcon :icon="WIKI_ICONS[page.id]!" :size="15" />)</span>
             </NuxtLink>
-            <ul v-if="page.id === pageId" class="sections">
+            <ul v-if="page.id === pageId && page.sections.length > 1" class="sections">
               <li v-for="section in page.sections.slice(1)" :key="section.anchor">
                 <NuxtLink
                   :to="`/wiki/${page.id}#${section.anchor}`"
@@ -253,6 +254,24 @@ useHead({ title: () => [title.value, t('wiki.title'), 'vtt-home'].filter(Boolean
   text-decoration: none;
 }
 
+.page-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.symbol {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.symbol .ui-icon {
+  color: var(--color-text-secondary);
+}
+
 .contents-link:hover {
   background: var(--raise-hover);
   color: var(--color-text);
@@ -335,6 +354,27 @@ useHead({ title: () => [title.value, t('wiki.title'), 'vtt-home'].filter(Boolean
 
 .article :deep(li::marker) {
   color: var(--color-text-muted);
+}
+
+.article :deep(table) {
+  width: 100%;
+  margin: 0 0 var(--space-4);
+  border-collapse: collapse;
+  color: var(--color-text-secondary);
+}
+
+.article :deep(th),
+.article :deep(td) {
+  padding: 10px var(--space-4) 10px 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.article :deep(th) {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .article :deep(strong) {
