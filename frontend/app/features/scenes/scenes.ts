@@ -3,6 +3,7 @@ import type { ImageSource } from '~/lib/api'
 import { saveChange } from '~/lib/pending-changes'
 import type { Campaign, Scene } from '~/lib/types'
 import { markArrived } from '../folders/folders'
+import { detectNewSceneGrid } from '../grid/detection'
 import { displayAspect, turnedFrame } from '../player-view/frame'
 import { attempt, optimistic } from '../optimistic'
 
@@ -20,6 +21,7 @@ export async function openNewScene(scene: Scene): Promise<void> {
   }
   await navigateTo(`/campaigns/${scene.campaignId}/${scene.id}`)
   useEditorStore().toolId = 'grid'
+  detectNewSceneGrid(scene)
   void markArrived(scene.id, true)
 }
 

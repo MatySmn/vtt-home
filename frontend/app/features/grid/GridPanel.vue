@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { boxCellSize, turnedGridType, withCellSize } from '~/lib/grid'
 import type { GridType } from '~/lib/types'
+import { attempt } from '../optimistic'
+import { detectSceneGrid, searching } from './detection'
 import { align, alignmentBox, followGrid, saveAlignment, setGridType, setGridVisible } from './grid-state'
 
 const { t } = useI18n()
 const editor = useEditorStore()
+const toasts = useToastsStore()
 
 const scene = computed(() => editor.map?.scene ?? null)
 
@@ -52,6 +55,17 @@ function cellSize(screenAxis: 'width' | 'height') {
 }
 const cellWidth = cellSize('width')
 const cellHeight = cellSize('height')
+
+const isSearching = computed(() => searching.value.has(scene.value?.id ?? ''))
+
+async function detect() {
+  // The search must not take keys pressed just before for a change made during it.
+  saveAlignment()
+  const current = scene.value
+  if (current && await attempt(() => detectSceneGrid(current)) === false) {
+    toasts.show(t('grid.notDetected'))
+  }
+}
 </script>
 
 <template>
@@ -64,6 +78,9 @@ const cellHeight = cellSize('height')
       <span class="times" aria-hidden="true">×</span>
       <UiTextField v-model="cellHeight" type="number" :step="0.1" :min="1" :label="t('grid.cellHeight')" />
     </div>
+    <UiButton icon="search" :disabled="isSearching" @click="detect">
+      {{ isSearching ? t('grid.detecting') : t('grid.detect') }}
+    </UiButton>
   </GmToolCard>
 </template>
 

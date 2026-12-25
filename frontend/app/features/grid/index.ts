@@ -7,6 +7,7 @@ export const gridFeature: Plugin = {
   id: 'core.grid',
   name: 'features.grid',
   settings: [
+    { key: 'detect', type: 'boolean', label: 'settings.gridDetect', description: 'settings.gridDetectHint', default: true },
     { key: 'showOnDisplay', type: 'boolean', label: 'settings.gridOnDisplay', description: 'settings.gridOnDisplayHint', default: true },
   ],
   setup({ addTool, addLayer }) {

@@ -3,6 +3,7 @@ import { boxAround, gridFromBox, withGridType } from '~/lib/grid'
 import type { GridBox } from '~/lib/grid'
 import { saveChange } from '~/lib/pending-changes'
 import type { Grid, GridType, Scene } from '~/lib/types'
+import type { DetectedGrid } from './detect-grid'
 
 const SAVE_DELAY_MS = 300
 
@@ -58,6 +59,18 @@ export function setGridVisible(scene: Scene, visible: boolean) {
   const box = unsavedScene && alignmentBox.value
   unsavedScene = null
   saveGrid(scene, box ? gridFromBox(box, visible) : { ...current(scene).grid, visible })
+}
+
+/** Returns a function that aligns the grid later, unless it was aligned in another way by then. */
+export function alignUnlessChanged(scene: Scene): (grid: DetectedGrid) => void {
+  const before = { ...current(scene).grid }
+  return (grid) => {
+    const now = useLiveStore().state?.scenes[scene.id]
+    const changed = now && (['type', 'cellWidth', 'cellHeight', 'offsetX', 'offsetY'] as const).some(key => now.grid[key] !== before[key])
+    if (now && !changed && unsavedScene?.id !== scene.id) {
+      saveGrid(now, { ...grid, visible: now.grid.visible })
+    }
+  }
 }
 
 /** Puts the box back on the grid after a rejected save or a change from another window. An unsaved alignment stays. */
