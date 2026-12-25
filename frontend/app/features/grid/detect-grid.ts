@@ -252,7 +252,7 @@ function bestCandidate(type: GridType, tone: Tone, spacings: number[], fits: Map
     const strengths = directions.map(({ strengths, near }) => strengths[near[i]!]!)
     return 0.7 * Math.min(...strengths) + 0.3 * average(strengths)
   })
-  const strength = totals.reduce((a, b) => Math.max(a, b))
+  const strength = totals.reduce((a, b) => Math.max(a, b), 0)
   const best = totals.indexOf(strength)
   const lines = directions.map(({ degrees, positions, near }) => ({ degrees, spacing: spacings[near[best]!]!, position: positions[near[best]!]! }))
   const spacing = average(lines.map(line => line.spacing))
