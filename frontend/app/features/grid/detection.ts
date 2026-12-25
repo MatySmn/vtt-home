@@ -1,5 +1,5 @@
 import { ApiError, fileUrl } from '~/lib/api'
-import type { Scene } from '~/lib/types'
+import type { Grid, Scene } from '~/lib/types'
 import type { DetectedGrid } from './detect-grid'
 import { alignUnlessChanged } from './grid-state'
 
@@ -10,10 +10,10 @@ let queue: Promise<unknown> = Promise.resolve()
 
 /**
  * Aligns the grid of a scene with the one printed on its map. Returns whether
- * one was found. If the game master changes the grid during the search, that
- * change stays.
+ * one was found; otherwise the fallback applies, if any. If the game master
+ * changes the grid during the search, that change stays.
  */
-export async function detectSceneGrid(scene: Scene): Promise<boolean> {
+export async function detectSceneGrid(scene: Scene, fallback?: Partial<Grid>): Promise<boolean> {
   const align = alignUnlessChanged(scene)
   searching.value.add(scene.id)
   // One map at a time, because large ones take a lot of memory.
@@ -21,8 +21,9 @@ export async function detectSceneGrid(scene: Scene): Promise<boolean> {
   queue = search.catch(() => {})
   try {
     const grid = await search
-    if (grid) {
-      align(grid)
+    const change = grid ?? fallback
+    if (change) {
+      align(change)
     }
     return grid !== null
   }
@@ -31,12 +32,12 @@ export async function detectSceneGrid(scene: Scene): Promise<boolean> {
   }
 }
 
-/** Aligns the grid of a new scene, unless the campaign switched that off. Without a clear result, the scene stays as it is. */
+/** Aligns the grid of a new scene, unless the campaign switched that off. A map without a clear grid gets none. */
 export function detectNewSceneGrid(scene: Scene): void {
   // Until the campaign is loaded, its settings are unknown.
   const loaded = useLiveStore().state?.campaign.id === scene.campaignId
   if (loaded && usePlugins().setting('core.grid', 'detect')) {
-    detectSceneGrid(scene).catch(() => {})
+    detectSceneGrid(scene, { type: 'none' }).catch(() => {})
   }
 }
 

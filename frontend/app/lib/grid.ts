@@ -26,15 +26,22 @@ const HEX_ROW_DISTANCE = 0.75
 // tip of the first to the tip of the last one.
 const HEX_ROWS: [number, number][] = [[0, 3], [0, 2], [-1, 2]]
 
+const SQUARE_BOX: BoxShape = { span: { width: 3, height: 3 }, firstCell: { x: 0.5, y: 0.5 }, rows: [[0, 2], [0, 2], [0, 2]] }
+
 const BOX_SHAPES: Record<GridType, BoxShape> = {
-  'square': { span: { width: 3, height: 3 }, firstCell: { x: 0.5, y: 0.5 }, rows: [[0, 2], [0, 2], [0, 2]] },
+  'none': SQUARE_BOX,
+  'square': SQUARE_BOX,
   'hex-pointy': { span: { width: 3, height: 2.5 }, firstCell: { x: 0, y: 0.5 }, rows: HEX_ROWS },
   'hex-flat': { span: { width: 2.5, height: 3 }, firstCell: { x: 0.5, y: 0 }, rows: HEX_ROWS },
 }
 
+function isHexagonal(type: GridType): boolean {
+  return type === 'hex-pointy' || type === 'hex-flat'
+}
+
 /** The other hexagon type once the map is turned by a quarter, otherwise the same type. */
 export function turnedGridType(type: GridType, rotationDegrees: number): GridType {
-  if (type === 'square' || rotationDegrees % 180 === 0) {
+  if (!isHexagonal(type) || rotationDegrees % 180 === 0) {
     return type
   }
   return type === 'hex-pointy' ? 'hex-flat' : 'hex-pointy'
@@ -47,10 +54,14 @@ function standsOnCorner(size: number): boolean {
 
 /**
  * Snaps a token's center so the token covers whole cells. Tokens smaller than
- * a square snap to steps of their own size.
+ * a square snap to steps of their own size. Without a grid, they stay where
+ * they are.
  */
 export function snapTokenCenter(center: Point, size: number, grid: Grid): Point {
-  if (grid.type !== 'square') {
+  if (grid.type === 'none') {
+    return center
+  }
+  if (isHexagonal(grid.type)) {
     return standsOnCorner(size) ? nearestCorner(grid, center) : cellCenter(grid, cellAt(grid, center))
   }
   const snap = (value: number, offset: number, cell: number) => {
@@ -71,7 +82,7 @@ export function tokenFootprint(center: Point, size: number, grid: Grid): Rect {
 
 /** The outline of the cells a token covers. A token that is not snapped takes the outline along. */
 export function tokenOutline(center: Point, size: number, grid: Grid): Point[] {
-  if (grid.type === 'square') {
+  if (!isHexagonal(grid.type)) {
     const { x, y, width, height } = tokenFootprint(center, size, grid)
     return [{ x, y }, { x: x + width, y }, { x: x + width, y: y + height }, { x, y: y + height }]
   }

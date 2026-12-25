@@ -45,7 +45,6 @@ export const tokenLayer: MapLayer = {
     const liftedShadow = new Graphics()
     const liftedSprite = new Sprite()
     target.anchor.set(0.5)
-    target.alpha = WAITING_ALPHA
     liftedSprite.anchor.set(0.5)
     lifted.addChild(liftedShadow, liftedSprite)
     const container = new Container({ children: [helpers, tokensContainer, target, lifted, outlines] })
@@ -114,7 +113,7 @@ export const tokenLayer: MapLayer = {
         tokensContainer.addChildAt(sprite, index)
         const place = glides ? glides.placeOf(token.id, token) : token
         show(sprite, token.imageId, moving ? preview.target : place, token.size, grid)
-        sprite.alpha = moving ? WAITING_ALPHA : 1
+        sprite.alpha = moving && !isFree(preview) ? WAITING_ALPHA : 1
       })
     }
 
@@ -123,14 +122,14 @@ export const tokenLayer: MapLayer = {
       target.visible = false
       if (preview && !preview.tokenId) {
         show(target, preview.imageId, preview.target, preview.size, grid)
+        target.alpha = isFree(preview) ? 1 : WAITING_ALPHA
       }
     }
 
     /** The copy that hangs on the pointer while snapping moves the token cell by cell. */
     const syncLifted = (grid: Grid, preview: TokenPreview | null) => {
-      const free = !preview || (preview.pointer.x === preview.target.x && preview.pointer.y === preview.target.y)
-      lifted.visible = !free
-      if (!preview || free) {
+      lifted.visible = preview !== null && !isFree(preview)
+      if (!preview || !lifted.visible) {
         return
       }
       show(liftedSprite, preview.imageId, { x: 0, y: 0 }, preview.size, grid)
@@ -149,7 +148,9 @@ export const tokenLayer: MapLayer = {
       const saffron = themeColor('saffron-500')
       if (preview) {
         const cell = tokenOutline(preview.target, preview.size, grid)
-        helpers.poly(cell).fill({ color: saffron, alpha: 0.25 })
+        if (!isFree(preview)) {
+          helpers.poly(cell).fill({ color: saffron, alpha: 0.25 })
+        }
         if (preview.origin) {
           const { origin, target } = preview
           strokeWithShadow(helpers, () => helpers.moveTo(origin.x, origin.y).lineTo(target.x, target.y), saffron, px)
@@ -207,6 +208,11 @@ export const tokenLayer: MapLayer = {
     })
     return { container, destroy: stopCameraListener }
   },
+}
+
+/** Whether a token follows the pointer itself, because it does not snap. */
+function isFree({ pointer, target }: TokenPreview): boolean {
+  return pointer.x === target.x && pointer.y === target.y
 }
 
 /** Draws a thin line with a soft shadow, so it shows on bright and on dark maps. */

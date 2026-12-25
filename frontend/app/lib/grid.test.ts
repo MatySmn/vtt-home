@@ -38,6 +38,24 @@ describe('snapTokenCenter', () => {
   })
 })
 
+describe('without a grid', () => {
+  const none: Grid = { ...grid, type: 'none' }
+  const point = { x: 143, y: 291 }
+
+  it.each([0.5, 1, 2])('a token of size %d stays where it is', (size) => {
+    expect(snapTokenCenter(point, size, none)).toEqual(point)
+  })
+
+  it('a token still has a size and an outline', () => {
+    expect(tokenFootprint(point, 2, none)).toEqual({ x: 43, y: 191, width: 200, height: 200 })
+    expect(tokenOutline(point, 2, none)).toEqual([{ x: 43, y: 191 }, { x: 243, y: 191 }, { x: 243, y: 391 }, { x: 43, y: 391 }])
+  })
+
+  it('arrow keys move a token by its size at one cell', () => {
+    expect(stepTokenCenter(point, { x: 1, y: 0 }, none)).toEqual({ x: 243, y: 291 })
+  })
+})
+
 describe('grid alignment box', () => {
   it('turns a box over 3 × 3 cells into a grid', () => {
     expect(gridFromBox({ type: 'square', x: 230, y: -40, width: 150, height: 120 }, true))
@@ -146,11 +164,23 @@ describe('switching the type of the grid', () => {
     expect(back.height).toBeCloseTo(box.height)
   })
 
+  it('to none and back restores the grid', () => {
+    for (const before of [grid, ...hexGrids.map(([, hex]) => hex)]) {
+      const box = boxAround(before, { x: 500, y: 500 })
+      const after = gridFromBox(withGridType(withGridType(box, 'none'), before.type), true)
+      expect(after.type).toBe(before.type)
+      expect(after.cellWidth).toBeCloseTo(before.cellWidth)
+      expect(after.offsetX).toBeCloseTo(before.offsetX)
+      expect(after.offsetY).toBeCloseTo(before.offsetY)
+    }
+  })
+
   it('counts a quarter turn of the map', () => {
     expect(turnedGridType('hex-pointy', 90)).toBe('hex-flat')
     expect(turnedGridType('hex-flat', 270)).toBe('hex-pointy')
     expect(turnedGridType('hex-flat', 180)).toBe('hex-flat')
     expect(turnedGridType('square', 90)).toBe('square')
+    expect(turnedGridType('none', 90)).toBe('none')
   })
 })
 

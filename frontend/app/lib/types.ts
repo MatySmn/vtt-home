@@ -35,7 +35,10 @@ export interface CampaignSummary {
 }
 
 /** Squares, or hexagons with a corner (pointy) or a side (flat) at the top of the map. */
-export type GridType = 'square' | 'hex-pointy' | 'hex-flat'
+export type CellShape = 'square' | 'hex-pointy' | 'hex-flat'
+
+/** Without a grid, tokens move freely and the cell size is the size of a token. */
+export type GridType = CellShape | 'none'
 
 /**
  * A grid of cells in map pixels. Width and height of the box around a cell are

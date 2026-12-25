@@ -92,6 +92,10 @@ describe('grid lines', () => {
     expect(length(grid, lines)).toBeCloseTo(6 / Math.sqrt(3))
   })
 
+  it('are missing without a grid', () => {
+    expect(gridLines({ ...grids[0]![1], type: 'none' }, { x: 0, y: 0, width: 500, height: 500 })).toEqual([])
+  })
+
   it('keep the part of a side that reaches into the area', () => {
     const { x, y } = cellCorners(pointy, { a: 2, b: 2 })[1]!
     const lines = gridLines(pointy, { x: x - 5, y: y + 10, width: 10, height: 20 })

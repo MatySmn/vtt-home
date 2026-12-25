@@ -95,7 +95,7 @@ function drawAlignment(graphics: Graphics, map: MapApi, box: GridBox) {
   HANDLE_CORNERS.forEach(corner => drawHandle(graphics, map, corners(box)[corner]!, saffron))
 }
 
-/** The box over a few cells that the game master fits to the map. The rest of the map is dimmed. */
+/** The box over a few cells that the game master fits to the map. The rest of the map is dimmed. Without a grid there is nothing to fit. */
 export const alignmentBoxLayer: MapLayer = {
   id: 'grid-alignment-box',
   order: 900,
@@ -106,7 +106,7 @@ export const alignmentBoxLayer: MapLayer = {
 
     const draw = () => {
       graphics.clear()
-      if (alignmentBox.value) {
+      if (alignmentBox.value && alignmentBox.value.type !== 'none') {
         drawAlignment(graphics, map, alignmentBox.value)
       }
       map.requestRender()
