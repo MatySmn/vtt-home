@@ -27,7 +27,9 @@ The core provides:
   and be shown or hidden, also only on the shared display.
 - **Tokens** from an image library per campaign. They can be placed, moved
   with snapping to the grid, renamed, resized and removed. Several can be
-  selected and then moved, resized or removed together.
+  selected and then moved, resized or removed together. Monsters get a number
+  per scene, and the members of a group share one and have a letter each.
+  Player characters have no number.
 - **A player view** per scene: the part of the map that the shared display
   shows.
 - **Map rotation** in quarter turns per scene, so a map can face the players

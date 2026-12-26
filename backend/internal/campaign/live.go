@@ -139,7 +139,7 @@ func loadGMSnapshot(ctx context.Context, q querier, campaignID string) (snapshot
 	if snap.Scenes, err = collect(ctx, q, scanScene, `SELECT `+sceneColumns+` FROM scenes WHERE campaign_id = $1 ORDER BY created_at`, campaignID); err != nil {
 		return snapshot{}, err
 	}
-	if snap.Tokens, err = collect(ctx, q, scanToken, `SELECT `+tokenColumns+` FROM tokens WHERE campaign_id = $1 ORDER BY created_at`, campaignID); err != nil {
+	if snap.Tokens, err = collect(ctx, q, scanToken, `SELECT `+tokenColumns+` FROM tokens WHERE campaign_id = $1 ORDER BY created_at, member`, campaignID); err != nil {
 		return snapshot{}, err
 	}
 	snap.TokenImages, err = collect(ctx, q, scanTokenImage, `SELECT `+tokenImageColumns+` FROM token_images WHERE campaign_id = $1 ORDER BY created_at`, campaignID)
@@ -161,7 +161,7 @@ func loadDisplaySnapshot(ctx context.Context, q querier, campaignID string) (sna
 	if snap.Scenes, err = collect(ctx, q, scanScene, `SELECT `+sceneColumns+` FROM scenes WHERE id = $1`, sceneID); err != nil {
 		return snapshot{}, err
 	}
-	snap.Tokens, err = collect(ctx, q, scanToken, `SELECT `+tokenColumns+` FROM tokens WHERE scene_id = $1 ORDER BY created_at`, sceneID)
+	snap.Tokens, err = collect(ctx, q, scanToken, `SELECT `+tokenColumns+` FROM tokens WHERE scene_id = $1 ORDER BY created_at, member`, sceneID)
 	return snap, err
 }
 

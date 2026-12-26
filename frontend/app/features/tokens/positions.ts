@@ -1,7 +1,7 @@
 import { api, campaignPath } from '~/lib/api'
 import type { Point } from '~/lib/types'
 
-/** As many tokens as the server moves at once. */
+/** As many tokens as the server places or moves at once. */
 export const MAX_TOKENS_AT_ONCE = 100
 
 interface Batch {

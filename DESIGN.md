@@ -65,6 +65,8 @@ Visual foundations of vtt-home.
   bright maps. The grid tool is the exception: a dark edge would look like the
   black lines printed on the map, so the map under the box is slightly dimmed
   instead.
+- Numbers at tokens are neutral: cream on a dark badge, the same on both
+  screens. Saffron and honey keep their meaning.
 
 ## Typography
 

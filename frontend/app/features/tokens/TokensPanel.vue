@@ -5,9 +5,11 @@ import type { TokenImage } from '~/lib/types'
 import FolderTree from '../folders/FolderTree.vue'
 import { createFolder, dragged, fileInto, markArrived, renamingId, setCollapsed, useTreeSearch } from '../folders/folders'
 import { fileDrop, startItemDrag } from '../folders/item-drag'
-import { landingPoint, placeImage, placingImageId, startPlacing, stopPlacing } from './placement'
+import { placeImage, placingCount, placingImageId, previewOf, startPlacing, stopPlacing } from './placement'
+import { MAX_TOKENS_AT_ONCE } from './positions'
 import { attempt } from '../optimistic'
-import { addTokenImage, deleteTokenImage, renameTokenImage, tokenPreview } from './tokens'
+import TokenCount from './TokenCount.vue'
+import { addTokenImage, deleteTokenImage, renameTokenImage, setPlayer, tokenPreview } from './tokens'
 
 const { t } = useI18n()
 const live = useLiveStore()
@@ -67,9 +69,7 @@ function drag(event: PointerEvent, image: TokenImage) {
     folderId: image.folderId,
     overMap: (world, altKey) => {
       const map = editor.map
-      tokenPreview.value = map && world
-        ? { imageId: image.id, size: 1, pointer: world, target: landingPoint(map, world, 1, altKey) }
-        : null
+      tokenPreview.value = map && world ? previewOf(map, image.id, world, altKey) : null
     },
     drop: (target) => {
       if (target.type === 'folder') {
@@ -108,6 +108,9 @@ async function remove(image: TokenImage) {
 function menuItems(image: TokenImage) {
   return [
     { label: t('common.rename'), icon: 'edit' as const, select: () => (renamingId.value = image.id) },
+    image.isPlayer
+      ? { label: t('tokens.markMonster'), icon: 'token' as const, select: () => setPlayer(campaignId.value, image.id, false) }
+      : { label: t('tokens.markPlayer'), icon: 'player' as const, select: () => setPlayer(campaignId.value, image.id, true) },
     { label: t('common.delete'), icon: 'trash' as const, danger: true, select: () => remove(image) },
   ]
 }
@@ -163,8 +166,10 @@ function menuItems(image: TokenImage) {
             >
               <img :src="fileUrl(campaignId, image.id)" alt="" class="portrait" loading="lazy" draggable="false">
               <span class="name">{{ image.name }}</span>
+              <UiIcon v-if="image.isPlayer" icon="player" :size="14" class="player" role="img" :aria-label="t('tokens.player')" />
             </button>
-            <div class="actions">
+            <TokenCount v-if="placingImageId === image.id && !image.isPlayer" v-model="placingCount" :max="MAX_TOKENS_AT_ONCE" class="count" />
+            <div v-else class="actions">
               <UiMenu :items="menuItems(image)" :label="t('common.moreActions')" />
             </div>
           </div>
@@ -271,6 +276,21 @@ div.token-body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.player {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+/* The count of a group takes the place of the menu while its image is armed. */
+.token:has(.count) .token-body {
+  padding-right: 100px;
+}
+
+.count {
+  position: absolute;
+  right: 6px;
 }
 
 .actions {

@@ -14,6 +14,7 @@
     "not_found": "This no longer exists.",
     "invalid_name": "Enter a name with 1 to 100 characters.",
     "invalid_value": "This value isn't allowed.",
+    "number_taken": "This number is already taken.",
     "file_too_large": "This file is too large.",
     "unsupported_image": "Use a PNG, JPEG or WebP image.",
     "image_too_large": "This image has too many pixels.",
@@ -73,7 +74,9 @@
     "gridOnDisplay": "Show the grid on the shared display",
     "gridOnDisplayHint": "When off, only the game master sees the grid.",
     "snap": "Snap tokens to the grid",
-    "snapHint": "Holding Alt while dragging does the opposite."
+    "snapHint": "Holding Alt while dragging does the opposite.",
+    "numbers": "Number monsters automatically",
+    "numbersHint": "New tokens get the next number of the scene, player characters get none."
   },
   "campaigns": {
     "title": "Campaigns",
@@ -131,10 +134,24 @@
     "sizeOption": "{size} cells",
     "remove": "Remove",
     "removeKey": "Del",
-    "many": "{count} tokens",
     "place": "Place {name}",
     "placing": "Click the map to place {name}",
-    "placingKeys": "⇧ several · Esc cancels"
+    "placingKeys": "⇧ several · Esc cancels",
+    "placingGroup": "Click the map to place {count} × {name}",
+    "count": "Count",
+    "fewer": "Fewer",
+    "more": "More",
+    "number": "Number",
+    "numberTaken": "{label} is taken",
+    "numberInvalid": "e.g. 3 or 3b",
+    "player": "Player character",
+    "markPlayer": "Mark as player character",
+    "markMonster": "Mark as monster",
+    "many": "{count} tokens",
+    "group": "Group",
+    "groupKeys": "Ctrl+G",
+    "numberEach": "Number individually",
+    "numberEachKeys": "Ctrl+Shift+G"
   },
   "features": {
     "scenes": "Scenes",
