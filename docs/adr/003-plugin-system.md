@@ -7,7 +7,7 @@
 
 The prototype implements every feature directly in the main code. Many of
 these features are only relevant to some groups, for example fog of war,
-monster numbering, rule-specific conditions or importing from external sources.
+rule-specific conditions or importing from external sources.
 Built into the core, they make the code harder to maintain and the interface
 more crowded for groups that don't need them.
 

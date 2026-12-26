@@ -10,6 +10,7 @@ export const tokensFeature: Plugin = {
   name: 'features.tokens',
   settings: [
     { key: 'snap', type: 'boolean', label: 'settings.snap', description: 'settings.snapHint', default: true },
+    { key: 'numbers', type: 'boolean', label: 'settings.numbers', description: 'settings.numbersHint', default: true },
   ],
   setup({ addTool, addLayer, addPanel }) {
     addTool(selectTool)

@@ -77,6 +77,8 @@ type TokenImage struct {
 	ID       string  `json:"id"`
 	Name     string  `json:"name"`
 	FolderID *string `json:"folderId"`
+	// IsPlayer marks the image of a player character. All others are monsters.
+	IsPlayer bool `json:"isPlayer"`
 }
 
 // Folder kinds: scenes and token images each have their own tree.
@@ -101,6 +103,11 @@ type Token struct {
 	X       float64 `json:"x"`
 	Y       float64 `json:"y"`
 	Size    float64 `json:"size"`
+	// Number and Member tell monsters apart: 3, or 3a and 3b for a group.
+	Number *int `json:"number"`
+	Member *int `json:"member"`
+	// IsPlayer comes from the image. Player characters show no number.
+	IsPlayer bool `json:"isPlayer"`
 }
 
 const (

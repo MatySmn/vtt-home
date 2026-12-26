@@ -14,6 +14,7 @@
     "not_found": "Das gibt es nicht mehr.",
     "invalid_name": "Gib einen Namen mit 1 bis 100 Zeichen ein.",
     "invalid_value": "Dieser Wert ist nicht erlaubt.",
+    "number_taken": "Diese Nummer ist schon vergeben.",
     "file_too_large": "Die Datei ist zu groß.",
     "unsupported_image": "Verwende ein PNG-, JPEG- oder WebP-Bild.",
     "image_too_large": "Das Bild hat zu viele Pixel.",
@@ -73,7 +74,9 @@
     "gridOnDisplay": "Raster auf dem gemeinsamen Bildschirm zeigen",
     "gridOnDisplayHint": "Ausgeschaltet sieht nur die Spielleitung das Raster.",
     "snap": "Tokens am Raster einrasten",
-    "snapHint": "Alt beim Ziehen kehrt das um."
+    "snapHint": "Alt beim Ziehen kehrt das um.",
+    "numbers": "Monster automatisch nummerieren",
+    "numbersHint": "Neue Tokens bekommen die nächste Nummer der Szene, Spielerfiguren keine."
   },
   "campaigns": {
     "title": "Spielrunden",
@@ -131,10 +134,24 @@
     "sizeOption": "{size} Felder",
     "remove": "Entfernen",
     "removeKey": "Entf",
-    "many": "{count} Tokens",
     "place": "{name} platzieren",
     "placing": "Klicke auf die Karte, um {name} zu platzieren",
-    "placingKeys": "⇧ mehrmals · Esc bricht ab"
+    "placingKeys": "⇧ mehrmals · Esc bricht ab",
+    "placingGroup": "Klicke auf die Karte, um {count} × {name} zu platzieren",
+    "count": "Anzahl",
+    "fewer": "Weniger",
+    "more": "Mehr",
+    "number": "Nummer",
+    "numberTaken": "{label} ist vergeben",
+    "numberInvalid": "z. B. 3 oder 3b",
+    "player": "Spielerfigur",
+    "markPlayer": "Als Spielerfigur markieren",
+    "markMonster": "Als Monster markieren",
+    "many": "{count} Tokens",
+    "group": "Gruppe bilden",
+    "groupKeys": "Strg+G",
+    "numberEach": "Einzeln nummerieren",
+    "numberEachKeys": "Strg+Umschalt+G"
   },
   "features": {
     "scenes": "Szenen",
