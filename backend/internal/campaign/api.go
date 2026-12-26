@@ -70,7 +70,7 @@ func (a *API) Register(mux *http.ServeMux) {
 	gm("DELETE "+campaign+"/token-images/{imageId}", a.deleteTokenImage)
 
 	gm("POST "+campaign+"/scenes/{sceneId}/tokens", a.createToken)
-	gm("PUT "+campaign+"/tokens/{tokenId}/position", a.moveToken)
+	gm("PUT "+campaign+"/tokens/positions", a.moveTokens)
 	gm("PUT "+campaign+"/tokens/{tokenId}/name", a.renameToken)
 	gm("PUT "+campaign+"/tokens/{tokenId}/size", a.resizeToken)
 	gm("DELETE "+campaign+"/tokens/{tokenId}", a.deleteToken)

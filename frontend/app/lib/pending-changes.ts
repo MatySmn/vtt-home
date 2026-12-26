@@ -5,7 +5,7 @@ import type { Scene, Token } from './types'
 interface Change {
   path: string
   patch: object
-  body: object
+  send: () => Promise<unknown>
 }
 
 /** The unsaved changes of one scene or token. */
@@ -26,16 +26,16 @@ const pending = new Map<string, Pending>()
  * state plus the unsaved changes. So neither a late event nor a rejected
  * change can bring back an old value.
  *
- * The body defaults to the patch.
+ * Sends the patch to the path, unless told otherwise.
  */
-export function saveChange<T extends Scene | Token>(collection: Pending['collection'], entity: T, path: string, patch: Partial<T>, body: object = patch): void {
+export function saveChange<T extends Scene | Token>(collection: Pending['collection'], entity: T, path: string, patch: Partial<T>, send: () => Promise<unknown> = () => api.put(path, patch)): void {
   const existing = pending.get(entity.id)
   const entry = existing ?? { collection, confirmed: { ...useLiveStore().state?.[collection][entity.id] ?? entity }, sending: null, waiting: [] }
   // Only the last value counts, so held arrow keys don't pile up requests.
   if (entry.waiting.at(-1)?.path === path) {
     entry.waiting.pop()
   }
-  entry.waiting.push({ path, patch, body })
+  entry.waiting.push({ path, patch, send })
   show(entity.id, entry)
   if (!existing) {
     pending.set(entity.id, entry)
@@ -69,7 +69,7 @@ async function sendAll(id: string, entry: Pending): Promise<void> {
   for (let change = entry.waiting.shift(); change; change = entry.waiting.shift()) {
     entry.sending = change
     try {
-      await api.put(change.path, change.body)
+      await change.send()
       // Unless its event arrived first. Then the confirmed state may already be newer.
       if (entry.sending) {
         Object.assign(entry.confirmed, change.patch)

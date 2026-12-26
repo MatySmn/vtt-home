@@ -1,10 +1,11 @@
 import { api, campaignPath, uploadForm } from '~/lib/api'
 import type { ImageSource } from '~/lib/api'
 import { saveChange } from '~/lib/pending-changes'
-import type { Point, Token, TokenImage } from '~/lib/types'
+import type { Point, Rect, Token, TokenImage } from '~/lib/types'
 import { attempt, optimistic } from '../optimistic'
+import { positionsPath, savePosition } from './positions'
 
-/** A token being dragged: an existing one (tokenId) or a new one from the library. */
+/** Tokens on their way to a new place: existing ones (moves) or a new one from the library. */
 export interface TokenPreview {
   imageId: string
   size: number
@@ -12,15 +13,22 @@ export interface TokenPreview {
   target: Point
   /** The free pointer position, where a lifted copy follows the pointer. */
   pointer: Point
-  tokenId?: string
-  /** Where a moved token started. */
+  /** Where existing tokens will land, by ID: the dragged one and those that move along. */
+  moves?: Map<string, Point>
+  /** Where the dragged token started. */
   origin?: Point
 }
 
 export const tokenPreview = ref<TokenPreview | null>(null)
 
-/** Whether the selected token shows its HUD. A click opens it; moving a token does not. */
-export const tokenHudOpen = ref(false)
+/**
+ * The token that shows the options of the selection beside it. They only open
+ * on purpose, so selecting and moving tokens never brings up anything.
+ */
+export const inspected = shallowRef<{ tokenId: string, byKey: boolean } | null>(null)
+
+/** The rectangle that is being drawn around tokens to select them, in map pixels. */
+export const selectionArea = ref<Rect | null>(null)
 
 export const TOKEN_SIZES = [0.5, 1, 2, 3, 4]
 
@@ -53,8 +61,8 @@ export function placeToken(campaignId: string, sceneId: string, imageId: string,
   return attempt(() => api.post<Token>(`${campaignPath(campaignId)}/scenes/${sceneId}/tokens`, { imageId, x: center.x, y: center.y, size: 1 }))
 }
 
-export function moveToken(campaignId: string, token: Token, position: Point) {
-  return changeToken(campaignId, token, { x: position.x, y: position.y }, 'position')
+export function moveToken(campaignId: string, token: Token, { x, y }: Point) {
+  saveChange('tokens', token, positionsPath(campaignId), { x, y }, () => savePosition(campaignId, token.id, { x, y }))
 }
 
 export function renameToken(campaignId: string, token: Token, name: string) {

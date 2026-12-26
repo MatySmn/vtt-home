@@ -37,7 +37,7 @@ function receiveScene(grid: Partial<Grid> = {}): Scene {
 }
 
 function pointer(x: number, y: number): MapPointer {
-  return { world: { x, y }, screen: { x, y }, altKey: false, shiftKey: false }
+  return { world: { x, y }, screen: { x, y }, altKey: false, shiftKey: false, multiKey: false, touch: false }
 }
 
 function press(x: number, y: number): PointerDrag {

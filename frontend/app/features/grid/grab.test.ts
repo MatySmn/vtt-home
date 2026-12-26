@@ -19,7 +19,7 @@ function mapWith(rotation: number): MapApi {
 }
 
 function pointerAt(map: MapApi, x: number, y: number): MapPointer {
-  return { world: { x, y }, screen: map.worldToScreen({ x, y }), altKey: false, shiftKey: false }
+  return { world: { x, y }, screen: map.worldToScreen({ x, y }), altKey: false, shiftKey: false, multiKey: false, touch: false }
 }
 
 describe.each([['upright', 0], ['turned', Math.PI / 2]])('grabbing the alignment box on an %s map', (_, rotation) => {

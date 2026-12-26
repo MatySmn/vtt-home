@@ -129,7 +129,9 @@
     "deleteImageMessage": "„{name}“ wird gelöscht. Tokens mit diesem Bild verschwinden aus allen Szenen ({count}).",
     "size": "Größe",
     "sizeOption": "{size} Felder",
-    "removeToken": "Token entfernen",
+    "remove": "Entfernen",
+    "removeKey": "Entf",
+    "many": "{count} Tokens",
     "place": "{name} platzieren",
     "placing": "Klicke auf die Karte, um {name} zu platzieren",
     "placingKeys": "⇧ mehrmals · Esc bricht ab"
