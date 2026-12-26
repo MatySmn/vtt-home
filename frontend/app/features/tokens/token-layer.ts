@@ -3,14 +3,14 @@ import { fileUrl } from '~/lib/api'
 import { tokenFootprint, tokenOutline } from '~/lib/grid'
 import { tokensOfScene } from '~/lib/live-state'
 import { prefersReducedMotion } from '~/lib/motion'
-import type { Grid, Point } from '~/lib/types'
+import type { Grid, Point, Token } from '~/lib/types'
 import { themeColor } from '~/map/colors'
 import { pixelRatio } from '~/map/renderer'
 import { loadSharedImage } from '~/map/textures'
 import type { ScaledImage } from '~/map/textures'
 import type { MapApi, MapLayer } from '~/plugin-api/types'
 import { tokenGlides } from './glide'
-import { tokenPreview } from './tokens'
+import { selectionArea, tokenPreview } from './tokens'
 import type { TokenPreview } from './tokens'
 
 const WAITING_ALPHA = 0.45
@@ -109,18 +109,18 @@ export const tokenLayer: MapLayer = {
       }
       tokens.forEach((token, index) => {
         const sprite = spriteFor(token.id)
-        const moving = preview?.tokenId === token.id
+        const target = preview?.moves?.get(token.id)
         tokensContainer.addChildAt(sprite, index)
-        const place = glides ? glides.placeOf(token.id, token) : token
-        show(sprite, token.imageId, moving ? preview.target : place, token.size, grid)
-        sprite.alpha = moving && !isFree(preview) ? WAITING_ALPHA : 1
+        const place = target ?? (glides ? glides.placeOf(token.id, token) : token)
+        show(sprite, token.imageId, place, token.size, grid)
+        sprite.alpha = target && !isFree(preview!) ? WAITING_ALPHA : 1
       })
     }
 
     /** Placing a new token: it waits on the target cell like a moved one. */
     const syncTarget = (grid: Grid, preview: TokenPreview | null) => {
       target.visible = false
-      if (preview && !preview.tokenId) {
+      if (preview && !preview.moves) {
         show(target, preview.imageId, preview.target, preview.size, grid)
         target.alpha = isFree(preview) ? 1 : WAITING_ALPHA
       }
@@ -140,16 +140,24 @@ export const tokenLayer: MapLayer = {
       lifted.position.set(preview.pointer.x, preview.pointer.y)
     }
 
-    /** The way of a moving token, and the outline of its target cell or of the selected token. */
+    /** Moving tokens with their landing places. One may have been deleted during the drag. */
+    const movedTokens = (moves: Map<string, Point>): [Token, Point][] => [...moves].flatMap(([id, place]) => {
+      const token = map.state?.tokens[id]
+      return token ? [[token, place]] : []
+    })
+
+    /** The way of a moving token, and the outlines of target cells and selected tokens. */
     const drawHelpers = (grid: Grid, preview: TokenPreview | null) => {
       helpers.clear()
       outlines.clear()
       const px = 1 / map.camera.scale
       const saffron = themeColor('saffron-500')
       if (preview) {
-        const cell = tokenOutline(preview.target, preview.size, grid)
+        const cells = preview.moves
+          ? movedTokens(preview.moves).map(([token, place]) => tokenOutline(place, token.size, grid))
+          : [tokenOutline(preview.target, preview.size, grid)]
         if (!isFree(preview)) {
-          helpers.poly(cell).fill({ color: saffron, alpha: 0.25 })
+          cells.forEach(cell => helpers.poly(cell).fill({ color: saffron, alpha: 0.25 }))
         }
         if (preview.origin) {
           const { origin, target } = preview
@@ -157,13 +165,21 @@ export const tokenLayer: MapLayer = {
           strokeWithShadow(helpers, () => helpers.circle(origin.x, origin.y, START_RADIUS_PX * px), saffron, px)
           helpers.circle(origin.x, origin.y, (START_RADIUS_PX - WAY_WIDTH_PX / 2) * px).fill(PAPER)
         }
-        strokeWithShadow(outlines, () => outlines.poly(cell), saffron, px)
+        cells.forEach(cell => strokeWithShadow(outlines, () => outlines.poly(cell), saffron, px))
       }
-      const selected = editor.selectedTokenId ? map.state?.tokens[editor.selectedTokenId] : null
-      if (selected && selected.sceneId === map.scene?.id && preview?.tokenId !== selected.id) {
-        outlines
-          .poly(tokenOutline(selected, selected.size, grid))
-          .stroke({ width: SELECTION_WIDTH_PX * px, color: saffron, alignment: 1 })
+      for (const id of editor.selectedTokenIds) {
+        const selected = map.state?.tokens[id]
+        if (selected && selected.sceneId === map.scene?.id && !preview?.moves?.has(id)) {
+          outlines
+            .poly(tokenOutline(selected, selected.size, grid))
+            .stroke({ width: SELECTION_WIDTH_PX * px, color: saffron, alignment: 1 })
+        }
+      }
+      if (selectionArea.value) {
+        const { x, y, width, height } = selectionArea.value
+        outlines.rect(x, y, width, height)
+          .fill({ color: saffron, alpha: 0.12 })
+          .stroke({ width: SELECTION_WIDTH_PX * px, color: saffron })
       }
     }
 
@@ -194,7 +210,7 @@ export const tokenLayer: MapLayer = {
     }
 
     watch(
-      () => [map.scene?.id, map.scene?.grid, map.state?.tokens, tokenPreview.value, editor.selectedTokenId],
+      () => [map.scene?.id, map.scene?.grid, map.state?.tokens, tokenPreview.value, editor.selectedTokenIds, selectionArea.value],
       draw,
       { deep: true, immediate: true },
     )
@@ -212,7 +228,7 @@ export const tokenLayer: MapLayer = {
 
 /** Whether a token follows the pointer itself, because it does not snap. */
 function isFree({ pointer, target }: TokenPreview): boolean {
-  return pointer.x === target.x && pointer.y === target.y
+  return Math.hypot(pointer.x - target.x, pointer.y - target.y) < 0.01
 }
 
 /** Draws a thin line with a soft shadow, so it shows on bright and on dark maps. */

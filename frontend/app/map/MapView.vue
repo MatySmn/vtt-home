@@ -233,7 +233,14 @@ function resize(size: Size) {
 function pointerFrom(event: PointerEvent | MouseEvent): MapPointer {
   const rect = element.value!.getBoundingClientRect()
   const screen: Point = { x: event.clientX - rect.left, y: event.clientY - rect.top }
-  return { screen, world: api.screenToWorld(screen), altKey: event.altKey, shiftKey: event.shiftKey }
+  return {
+    screen,
+    world: api.screenToWorld(screen),
+    altKey: event.altKey,
+    shiftKey: event.shiftKey,
+    multiKey: event.ctrlKey || event.metaKey,
+    touch: 'pointerType' in event && event.pointerType === 'touch',
+  }
 }
 
 /** Gives the map keyboard focus. The focus ring only shows if it was already visible elsewhere. */
@@ -278,6 +285,7 @@ function listenToInput(host: HTMLElement) {
       }
     },
     pressing: point => (pressing.value = point),
+    contextMenu: pointer => activeTool.value?.onContextMenu?.(pointer, api),
     hover: pointer => activeTool.value?.onHover?.(pointer, api),
     pan: (dx, dy) => setCamera(panBy(inputCamera(), dx, dy)),
     zoomAt: (point, factor) => setCamera(zoomAt(inputCamera(), viewport.value, point, factor)),

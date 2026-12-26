@@ -9,24 +9,28 @@ export interface InputHandlers {
   longPress: (pointer: MapPointer) => void
   /** A press that may become a long press started (with its position) or ended (null). */
   pressing: (screen: Point | null) => void
+  /** A press with the right button that did not move the map. */
+  contextMenu: (pointer: MapPointer) => void
   hover: (pointer: MapPointer | null) => void
   pan: (dx: number, dy: number) => void
   zoomAt: (screenPoint: Point, factor: number) => void
 }
 
 export const LONG_PRESS_MS = 450
-const LONG_PRESS_TOLERANCE_PX = 4
+/** A press that moves less than this holds still. */
+const PRESS_TOLERANCE_PX = 4
 const MAX_ZOOM_DELTA = 25
 
 type Gesture =
   | { kind: 'drag', drag: PointerDrag }
   | { kind: 'pan', last: Point }
+  | { kind: 'menu', start: Point }
   | { kind: 'pinch' }
 
 /**
  * Turns pointer, touch and wheel input on the map into tool drags, panning
- * and zooming. The middle mouse button, the space key and two fingers always
- * pan or zoom, so tools can use the left button for drawing.
+ * and zooming. The middle and the right mouse button, the space key and two
+ * fingers always pan or zoom, so tools can use the left button for drawing.
  */
 export function attachInput(element: HTMLElement, handlers: InputHandlers): () => void {
   const touches = new Map<number, Point>()
@@ -82,7 +86,9 @@ export function attachInput(element: HTMLElement, handlers: InputHandlers): () =
     const pointer = handlers.pointer(event)
     const toolButton = event.button === 0 && !spaceHeld
     const drag = toolButton ? handlers.pointerDown(pointer) : undefined
-    gesture = drag ? { kind: 'drag', drag } : { kind: 'pan', last: pointer.screen }
+    gesture = drag
+      ? { kind: 'drag', drag }
+      : event.button === 2 ? { kind: 'menu', start: pointer.screen } : { kind: 'pan', last: pointer.screen }
     if (toolButton && !drag?.exact) {
       startLongPress(pointer)
     }
@@ -98,8 +104,11 @@ export function attachInput(element: HTMLElement, handlers: InputHandlers): () =
     const previous = touches.get(event.pointerId)!
     const current = position(event)
     touches.set(event.pointerId, current)
-    if (pressStart && Math.hypot(current.x - pressStart.x, current.y - pressStart.y) > LONG_PRESS_TOLERANCE_PX) {
+    if (pressStart && Math.hypot(current.x - pressStart.x, current.y - pressStart.y) > PRESS_TOLERANCE_PX) {
       cancelLongPress()
+    }
+    if (gesture?.kind === 'menu' && Math.hypot(current.x - gesture.start.x, current.y - gesture.start.y) > PRESS_TOLERANCE_PX) {
+      gesture = { kind: 'pan', last: gesture.start }
     }
     if (gesture?.kind === 'drag') {
       gesture.drag.move(handlers.pointer(event))
@@ -139,6 +148,9 @@ export function attachInput(element: HTMLElement, handlers: InputHandlers): () =
     cancelLongPress()
     if (gesture?.kind === 'drag') {
       gesture.drag.end(handlers.pointer(event))
+    }
+    else if (gesture?.kind === 'menu') {
+      handlers.contextMenu(handlers.pointer(event))
     }
     gesture = remainingGesture()
   }

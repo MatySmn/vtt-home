@@ -129,7 +129,9 @@
     "deleteImageMessage": "“{name}” will be deleted. Tokens using it are removed from all scenes ({count}).",
     "size": "Size",
     "sizeOption": "{size} cells",
-    "removeToken": "Remove token",
+    "remove": "Remove",
+    "removeKey": "Del",
+    "many": "{count} tokens",
     "place": "Place {name}",
     "placing": "Click the map to place {name}",
     "placingKeys": "⇧ several · Esc cancels"

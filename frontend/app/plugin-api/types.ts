@@ -62,6 +62,8 @@ export interface MapTool {
   onPointerDown?: (pointer: MapPointer, map: MapApi) => PointerDrag | void
   /** Called when the pointer is held still. Most core tools ping here. */
   onLongPress?: (pointer: MapPointer, map: MapApi) => void
+  /** Called for a right click. Dragging with the right button moves the map instead. */
+  onContextMenu?: (pointer: MapPointer, map: MapApi) => void
   /** Called when a mouse moves over the map without a button pressed, and with null when it leaves. */
   onHover?: (pointer: MapPointer | null, map: MapApi) => void
   /** Called for keys pressed while the map has focus. Returns true if handled. */
@@ -84,6 +86,10 @@ export interface MapPointer {
   screen: Point
   altKey: boolean
   shiftKey: boolean
+  /** Ctrl, or ⌘ on a Mac: adds to a selection. */
+  multiKey: boolean
+  /** A finger instead of a mouse, trackpad or pen. */
+  touch: boolean
 }
 
 /** Something drawn on the map, in map pixels ('world') or screen pixels ('screen'). */

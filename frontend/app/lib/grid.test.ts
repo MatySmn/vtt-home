@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { cellAt, cellCenter, cellCorners, cellsWithin } from './cells'
 import {
-  boxAround, boxCells, boxCellSize, boxOutline, gridFromBox, rectFromCorners, snapTokenCenter, stepTokenCenter, tokenFootprint,
+  boxAround, boxCells, boxCellSize, boxOutline, gridFromBox, rectFromCorners, snapTokenCenter, snapWay, stepTokenCenter, tokenFootprint,
   tokenOutline, turnedGridType, visibleCenter, withCellSize, withGridType,
 } from './grid'
 import type { Grid, Point } from './types'
@@ -35,6 +35,23 @@ describe('snapTokenCenter', () => {
     const wide = { ...grid, cellWidth: 120, cellHeight: 80 }
     expect(snapTokenCenter({ x: 150, y: 150 }, 1, wide)).toEqual({ x: 190, y: 140 })
     expect(tokenFootprint({ x: 190, y: 140 }, 1, wide)).toEqual({ x: 130, y: 100, width: 120, height: 80 })
+  })
+})
+
+describe('snapWay', () => {
+  it.each([['square', grid] as const, ...hexGrids])('keeps tokens of all sizes side by side on %s cells', (_, cells) => {
+    for (let step = 0; step < 40; step++) {
+      const way = snapWay({ x: step * 13.7, y: step * -8.3 }, cells)
+      for (const size of [1, 2, 3, 4]) {
+        const start = snapTokenCenter({ x: 500, y: 500 }, size, cells)
+        const end = { x: start.x + way.x, y: start.y + way.y }
+        expectPoint(snapTokenCenter(end, size, cells), end)
+      }
+    }
+  })
+
+  it('goes by whole cells', () => {
+    expectPoint(snapWay({ x: 160, y: -40 }, grid), { x: 200, y: 0 })
   })
 })
 
