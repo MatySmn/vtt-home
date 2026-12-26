@@ -4,7 +4,8 @@ import { tokenOutline } from '~/lib/grid'
 import type { Token } from '~/lib/types'
 import { usableInsets } from '~/map/camera'
 import { boundsOf, screenRect } from '~/map/handles'
-import { TOKEN_SIZES, deleteToken, inspected, renameToken, resizeToken } from './tokens'
+import TokenNumberField from './TokenNumberField.vue'
+import { TOKEN_SIZES, deleteToken, inspected, renameToken, renumberTokens, resizeToken, setPlayer } from './tokens'
 
 // The card stands beside the selection, or beside the token it was opened from if that leaves no room.
 const WIDTH_PX = 244
@@ -24,6 +25,11 @@ const tokens = computed<Token[]>(() => (anchor.value
 /** The selected token if it is the only one. */
 const token = computed(() => (tokens.value.length === 1 ? tokens.value[0]! : null))
 const portraits = computed(() => [...new Set(tokens.value.map(item => item.imageId))].slice(0, MAX_PORTRAITS))
+const monsters = computed(() => tokens.value.filter(item => !item.isPlayer))
+// Only offers what changes something.
+const canGroup = computed(() => monsters.value.length > 1
+  && monsters.value.some(item => item.member === null || item.number !== monsters.value[0]!.number))
+const canSplit = computed(() => monsters.value.some(item => item.member !== null || item.number === null))
 const renaming = ref(false)
 /** The sizes when the card opened: it stays where it is while they change, so the buttons don't slip away. */
 const openedSizes = shallowRef(new Map<string, number>())
@@ -32,7 +38,9 @@ watch(inspected, () => {
   openedSizes.value = new Map(tokens.value.map(item => [item.id, item.size]))
 })
 
-const removeKey = /Mac/.test(navigator.platform) ? '⌫' : t('tokens.removeKey')
+const keys = /Mac/.test(navigator.platform)
+  ? { group: '⌘G', split: '⇧⌘G', remove: '⌫' }
+  : { group: t('tokens.groupKeys'), split: t('tokens.numberEachKeys'), remove: t('tokens.removeKey') }
 
 // Opened with a key, the card takes the focus. Escape gives it back to the map.
 let opener: Element | null = null
@@ -96,6 +104,15 @@ const sizeOptions = computed(() => TOKEN_SIZES.map(value => ({
   title: t('tokens.sizeOption', { size: value }),
 })))
 
+const isPlayer = computed({
+  get: () => token.value?.isPlayer ?? false,
+  set: (value: boolean) => {
+    if (token.value) {
+      void setPlayer(campaignId(), token.value.imageId, value)
+    }
+  },
+})
+
 function campaignId(): string {
   return live.state!.campaign.id
 }
@@ -105,6 +122,10 @@ function saveName(name: string) {
   if (token.value) {
     renameToken(campaignId(), token.value, name)
   }
+}
+
+function renumber(grouped: boolean) {
+  void renumberTokens(campaignId(), anchor.value!.sceneId, monsters.value, grouped)
 }
 
 function remove() {
@@ -142,13 +163,32 @@ function remove() {
           <span>{{ t('tokens.size') }}</span>
           <UiSegmented v-model="size" :options="sizeOptions" :label="t('tokens.size')" class="sizes" />
         </div>
+        <template v-if="token">
+          <UiSwitch v-model="isPlayer" :label="t('tokens.player')" />
+          <div v-if="!token.isPlayer" class="field">
+            <span>{{ t('tokens.number') }}</span>
+            <TokenNumberField :token="token" :campaign-id="campaignId()" />
+          </div>
+        </template>
       </div>
 
       <div class="actions">
+        <template v-if="!token">
+          <button v-if="canGroup" type="button" class="action" @click="renumber(true)">
+            <UiIcon icon="group" :size="16" />
+            {{ t('tokens.group') }}
+            <span class="keys" aria-hidden="true">{{ keys.group }}</span>
+          </button>
+          <button v-if="canSplit" type="button" class="action" @click="renumber(false)">
+            <UiIcon icon="numbers" :size="16" />
+            {{ t('tokens.numberEach') }}
+            <span class="keys" aria-hidden="true">{{ keys.split }}</span>
+          </button>
+        </template>
         <button type="button" class="action danger" @click="remove">
           <UiIcon icon="trash" :size="16" />
           {{ t('tokens.remove') }}
-          <span class="keys" aria-hidden="true">{{ removeKey }}</span>
+          <span class="keys" aria-hidden="true">{{ keys.remove }}</span>
         </button>
       </div>
     </section>

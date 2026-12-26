@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { createScene, createScenes, openNewScene, rotateScene } from '~/features/scenes/scenes'
 import { openTab, sceneTabs } from '~/features/scenes/scene-tabs'
-import { placingImageId, stopPlacing } from '~/features/tokens/placement'
+import { placingCount, placingImageId, stopPlacing } from '~/features/tokens/placement'
 import { draggingFiles } from '~/lib/campaigns'
 import { scenesByName } from '~/lib/live-state'
 import { isTyping } from '~/lib/typing'
@@ -194,7 +194,7 @@ useHead({ title: () => [scene.value?.name, live.state?.campaign.name, 'vtt-home'
       <Transition name="pop">
         <div v-if="placingImageId" class="banner" role="status">
           <UiIcon icon="token" :size="16" class="placing-icon" />
-          <span>{{ t('tokens.placing', { name: placingName }) }}</span>
+          <span>{{ t(placingCount > 1 ? 'tokens.placingGroup' : 'tokens.placing', { name: placingName, count: placingCount }) }}</span>
           <span class="hint">{{ t('tokens.placingKeys') }}</span>
           <button type="button" class="banner-close" :aria-label="t('common.cancel')" @click="stopPlacing">
             <UiIcon icon="close" :size="14" />
