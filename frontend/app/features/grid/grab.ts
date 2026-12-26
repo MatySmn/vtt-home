@@ -11,8 +11,11 @@ export interface Grab {
   place: (point: Point) => GridBox
 }
 
-/** What a press on the map grabs: a corner, the whole box, or nothing, which pans the map. */
+/** What a press on the map grabs: a corner, the whole box, or nothing, which pans the map. Without a grid there is no box. */
 export function grabBox(map: MapApi, box: GridBox, pointer: MapPointer): Grab | null {
+  if (box.type === 'none') {
+    return null
+  }
   const corner = grabbedCorner(map, box, pointer.screen)
   if (corner >= 0) {
     const fixed = oppositeCorner(box, corner)

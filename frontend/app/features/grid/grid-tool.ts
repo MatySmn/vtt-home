@@ -68,7 +68,7 @@ function startPoint(map: MapApi, scene: Scene): Point {
 function onKeyDown(event: KeyboardEvent, map: MapApi): boolean {
   const box = alignmentBox.value
   const key = NUDGE_KEYS[event.key]
-  if (map.scene && box && key) {
+  if (map.scene && box && box.type !== 'none' && key) {
     const nudge = screenStepToWorld(key, map.scene.rotation)
     const step = event.shiftKey ? 1 : 0.1
     align(map.scene, { ...box, x: box.x + nudge.x * step, y: box.y + nudge.y * step })

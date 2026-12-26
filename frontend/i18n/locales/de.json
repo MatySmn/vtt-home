@@ -67,7 +67,7 @@
     "deleteCampaign": "Spielrunde löschen",
     "deleteCampaignHint": "Löscht alle Szenen, Tokens und Bilder dieser Spielrunde.",
     "gridDetect": "Raster automatisch erkennen",
-    "gridDetectHint": "Neue Szenen übernehmen das Raster, das auf der Karte aufgedruckt ist.",
+    "gridDetectHint": "Neue Szenen übernehmen das Raster, das auf der Karte aufgedruckt ist. Ist keins zu erkennen, bewegen sich Tokens frei.",
     "gridOnDisplay": "Raster auf dem gemeinsamen Bildschirm zeigen",
     "gridOnDisplayHint": "Ausgeschaltet sieht nur die Spielleitung das Raster.",
     "snap": "Tokens am Raster einrasten",
@@ -149,13 +149,15 @@
     "square": "Quadrate",
     "hexPointy": "Sechsecke mit Spitze oben",
     "hexFlat": "Sechsecke mit flacher Seite oben",
+    "none": "Kein Raster, Tokens bewegen sich frei",
     "show": "Raster anzeigen",
     "align": "Raster ausrichten",
     "detect": "Raster erkennen",
     "detecting": "Suche Raster…",
     "notDetected": "Auf der Karte ist kein klares Raster zu erkennen.",
     "cellWidth": "Breite (px)",
-    "cellHeight": "Höhe (px)"
+    "cellHeight": "Höhe (px)",
+    "tokenSize": "Tokengröße (px)"
   },
   "frame": {
     "showWholeMap": "Spielern die ganze Karte zeigen"

@@ -1,5 +1,5 @@
 import { gridLines, positiveModulo } from '~/lib/cells'
-import type { Grid, GridType, Point, Size } from '~/lib/types'
+import type { CellShape, Grid, Point, Size } from '~/lib/types'
 
 /** An image in shades of gray, one byte per pixel, row by row. */
 export interface GrayImage extends Size {
@@ -13,17 +13,17 @@ export type DetectedGrid = Omit<Grid, 'visible'>
  * The sides of hexagons lie on lines in three directions. The first one leads
  * across the rows or columns of hexagons.
  */
-const DIRECTIONS: Record<GridType, number[]> = {
+const DIRECTIONS: Record<CellShape, number[]> = {
   'square': [0, 90],
   'hex-pointy': [0, 60, 120],
   'hex-flat': [90, 30, 150],
 }
-const TYPES = Object.keys(DIRECTIONS) as GridType[]
+const TYPES = Object.keys(DIRECTIONS) as CellShape[]
 const TONES = ['dark', 'light'] as const
 type Tone = typeof TONES[number]
 
 /** How far the spacing in one direction may be off from the others. Cells of slightly distorted maps are not exactly square. */
-const TOLERANCE: Record<GridType, number> = { 'square': 0.03, 'hex-pointy': 0.012, 'hex-flat': 0.012 }
+const TOLERANCE: Record<CellShape, number> = { 'square': 0.03, 'hex-pointy': 0.012, 'hex-flat': 0.012 }
 
 /** Lines are measured in pieces of this many pixels, so short ones between walls count too. */
 const PIECE = 16
@@ -61,7 +61,7 @@ interface Lines {
 }
 
 interface Candidate {
-  type: GridType
+  type: CellShape
   tone: Tone
   strength: number
   /** The strength relative to the best candidate with another spacing. */
@@ -243,7 +243,7 @@ function fitLines({ values }: Profile, spacings: number[]): Fits {
 }
 
 /** The spacing at which the lines of a grid stand out the most in all of its directions together. */
-function bestCandidate(type: GridType, tone: Tone, spacings: number[], fits: Map<number, Fits>): Candidate {
+function bestCandidate(type: CellShape, tone: Tone, spacings: number[], fits: Map<number, Fits>): Candidate {
   const directions = DIRECTIONS[type].map((degrees) => {
     const { strengths, positions } = fits.get(degrees)!
     return { degrees, strengths, positions, near: strongestNearby(spacings, strengths, TOLERANCE[type]) }
@@ -336,7 +336,7 @@ function squareGrid([columns, rows]: Lines[]): DetectedGrid {
  * three crossings in a row, two are corners and one is a center. Returns a grid
  * for each of them.
  */
-function hexGrids(image: GrayImage, type: GridType, [main, ...slanted]: Lines[]): DetectedGrid[] {
+function hexGrids(image: GrayImage, type: CellShape, [main, ...slanted]: Lines[]): DetectedGrid[] {
   const flat = type === 'hex-flat'
   const [length, breadth] = flat ? [image.width, image.height] : [image.height, image.width]
   const nearest = (value: number, step: number, target: number) => value + Math.round((target - value) / step) * step

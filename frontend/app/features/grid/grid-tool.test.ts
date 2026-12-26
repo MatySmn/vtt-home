@@ -165,6 +165,24 @@ describe('switching to hexagons', () => {
   })
 })
 
+describe('without a grid', () => {
+  beforeEach(() => followGrid(receiveScene({ type: 'none', offsetX: 30 })))
+
+  it('dragging pans the map and arrow keys change nothing', async () => {
+    const { x, y } = alignmentBox.value!
+    expect(press(x, y)).toBeUndefined()
+    expect(press(x + 150, y + 150)).toBeUndefined()
+    nudge()
+    await vi.advanceTimersByTimeAsync(300)
+    expect(await sent()).toEqual([])
+  })
+
+  it('choosing squares brings back the previous ones', async () => {
+    setGridType(map.scene!, 'square')
+    expect(await sent()).toEqual([{ type: 'square', cellWidth: cell, cellHeight: cell, offsetX: 30, offsetY: 0, visible: true }])
+  })
+})
+
 describe('a grid changed in another window', () => {
   it('is kept when only the visibility changes here', async () => {
     const scene = receiveScene({ cellWidth: 50 })

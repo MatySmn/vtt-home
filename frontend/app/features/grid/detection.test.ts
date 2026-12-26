@@ -140,6 +140,42 @@ describe('detectNewSceneGrid', () => {
     await settle()
   })
 
+  it('takes over the grid on the map', async () => {
+    detectNewSceneGrid(addScene())
+    await settle()
+    workers[0]!.answer(found)
+    await settle()
+    expect(scene().grid).toEqual<Grid>({ ...found, visible: true })
+  })
+
+  it('sets no grid if none is found', async () => {
+    const { grid } = addScene()
+    detectNewSceneGrid(scene())
+    await settle()
+    workers[0]!.answer(null)
+    await settle()
+    expect(put).toHaveBeenCalledWith('/api/campaigns/c/scenes/a/grid', { ...grid, type: 'none' })
+  })
+
+  it('keeps the grid chosen during the search if none is found', async () => {
+    detectNewSceneGrid(addScene())
+    await settle()
+    align(scene(), { type: 'square', x: 10, y: 10, width: 150, height: 150 })
+    saveAlignment()
+    workers[0]!.answer(null)
+    await settle()
+    expect(scene().grid).toMatchObject({ type: 'square', cellWidth: 50 })
+    alignmentBox.value = null
+  })
+
+  it('changes nothing if the map cannot be searched', async () => {
+    detectNewSceneGrid(addScene())
+    await settle()
+    workers[0]!.fail()
+    await settle()
+    expect(put).not.toHaveBeenCalled()
+  })
+
   it('waits for no settings of another campaign', async () => {
     detectNewSceneGrid({ ...addScene(), campaignId: 'other' })
     await settle()

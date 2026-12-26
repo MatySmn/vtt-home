@@ -67,7 +67,7 @@
     "deleteCampaign": "Delete campaign",
     "deleteCampaignHint": "Deletes all scenes, tokens and images of this campaign.",
     "gridDetect": "Detect the grid automatically",
-    "gridDetectHint": "New scenes take over the grid that is printed on the map.",
+    "gridDetectHint": "New scenes take over the grid that is printed on the map. If none is found, tokens move freely.",
     "gridOnDisplay": "Show the grid on the shared display",
     "gridOnDisplayHint": "When off, only the game master sees the grid.",
     "snap": "Snap tokens to the grid",
@@ -149,13 +149,15 @@
     "square": "Squares",
     "hexPointy": "Hexagons with a corner at the top",
     "hexFlat": "Hexagons with a flat top",
+    "none": "No grid, tokens move freely",
     "show": "Show grid",
     "align": "Align grid",
     "detect": "Detect grid",
     "detecting": "Searching for a grid…",
     "notDetected": "No clear grid was found on this map.",
     "cellWidth": "Width (px)",
-    "cellHeight": "Height (px)"
+    "cellHeight": "Height (px)",
+    "tokenSize": "Token size (px)"
   },
   "frame": {
     "showWholeMap": "Show players the whole map"

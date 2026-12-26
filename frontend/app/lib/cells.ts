@@ -21,14 +21,17 @@ interface Shape {
 
 const HEX_PITCH = Math.sqrt(3) / 2
 
+const SQUARE: Shape = {
+  units: { width: 2, height: 2 },
+  a: { x: 2, y: 0 },
+  b: { x: 0, y: 2 },
+  corners: [{ x: -1, y: -1 }, { x: 1, y: -1 }, { x: 1, y: 1 }, { x: -1, y: 1 }],
+  pitch: { width: 1, height: 1 },
+}
+
 const SHAPES: Record<GridType, Shape> = {
-  'square': {
-    units: { width: 2, height: 2 },
-    a: { x: 2, y: 0 },
-    b: { x: 0, y: 2 },
-    corners: [{ x: -1, y: -1 }, { x: 1, y: -1 }, { x: 1, y: 1 }, { x: -1, y: 1 }],
-    pitch: { width: 1, height: 1 },
-  },
+  'none': SQUARE,
+  'square': SQUARE,
   'hex-pointy': {
     units: { width: 2, height: 4 },
     a: { x: 2, y: 0 },
@@ -168,6 +171,9 @@ export function outlineAround(grid: Grid, cells: Cell[]): Point[] {
 
 /** The lines between the cells inside an area, each of them once. */
 export function gridLines(grid: Grid, area: Rect): [Point, Point][] {
+  if (grid.type === 'none') {
+    return []
+  }
   if (grid.type === 'square') {
     return squareLines(grid, area)
   }

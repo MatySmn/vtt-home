@@ -45,11 +45,12 @@ type Scene struct {
 	Rotation int `json:"rotation"`
 }
 
-// Grid types: squares, or hexagons with a corner or a side at the top.
+// Grid types: squares, hexagons with a corner or a side at the top, or no grid.
 const (
 	squareGrid    = "square"
 	hexPointyGrid = "hex-pointy"
 	hexFlatGrid   = "hex-flat"
+	noGrid        = "none"
 )
 
 // Grid is a grid of cells in map pixels. Width and height of a cell are
@@ -127,7 +128,7 @@ func defaultFrame(mapWidth, mapHeight int) Frame {
 }
 
 func (g Grid) valid() bool {
-	validType := g.Type == squareGrid || g.Type == hexPointyGrid || g.Type == hexFlatGrid
+	validType := g.Type == squareGrid || g.Type == hexPointyGrid || g.Type == hexFlatGrid || g.Type == noGrid
 	return validType && finite(g.OffsetX, g.OffsetY) && positive(g.CellWidth) && positive(g.CellHeight)
 }
 
