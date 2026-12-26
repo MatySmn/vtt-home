@@ -71,6 +71,10 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
           <NuxtLink :to="`/campaigns/${campaign.id}/settings`" class="menu-item" role="menuitem">
             <UiIcon icon="settings" :size="16" />{{ t('settings.title') }}
           </NuxtLink>
+          <!-- In a new tab, so the map stays open. -->
+          <NuxtLink to="/wiki" target="_blank" class="menu-item" role="menuitem" @click="menuOpen = false">
+            <UiIcon icon="book" :size="16" />{{ t('wiki.title') }}
+          </NuxtLink>
         </div>
       </Transition>
     </div>

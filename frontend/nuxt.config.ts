@@ -1,4 +1,6 @@
 import { fileURLToPath } from 'node:url'
+import Markdown from 'unplugin-vue-markdown/vite'
+import { splitHeading } from './app/lib/wiki'
 
 const brandDir = fileURLToPath(new URL('../assets', import.meta.url))
 const backend = process.env.VTT_BACKEND ?? 'http://localhost:8080'
@@ -51,14 +53,36 @@ export default defineNuxtConfig({
   vite: {
     server: { fs: { allow: [fileURLToPath(new URL('..', import.meta.url))] } },
     optimizeDeps: { include: ['pixi.js'] },
-    plugins: [{
-      // Vite watches files outside app/ one by one and can lose them when Docker's
-      // sync replaces them. Watching the folder keeps hot reload for the texts.
-      name: 'watch-translations',
-      configureServer: (server) => {
-        server.watcher.add(fileURLToPath(new URL('./i18n', import.meta.url)))
+    // The wiki pages are Markdown files that become Vue components in the build.
+    vue: { include: [/\.vue$/, /\.md$/] },
+    plugins: [
+      Markdown({
+        headEnabled: false,
+        // Turns `## Align by hand {#align}` into a heading with an anchor.
+        markdownSetup: (markdown) => {
+          markdown.core.ruler.before('inline', 'heading-anchors', ({ tokens }) => {
+            tokens.forEach((token, index) => {
+              const text = tokens[index + 1]
+              if (token.type === 'heading_open' && text) {
+                const { title, anchor } = splitHeading(text.content)
+                text.content = title
+                if (anchor) {
+                  token.attrSet('id', anchor)
+                }
+              }
+            })
+          })
+        },
+      }),
+      {
+        // Vite watches files outside app/ one by one and can lose them when Docker's
+        // sync replaces them. Watching the folder keeps hot reload for the texts.
+        name: 'watch-translations',
+        configureServer: (server) => {
+          server.watcher.add(fileURLToPath(new URL('./i18n', import.meta.url)))
+        },
       },
-    }],
+    ],
   },
   typescript: { strict: true },
 })

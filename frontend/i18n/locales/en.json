@@ -184,6 +184,14 @@
     "label": "Map",
     "rotate": "Rotate map"
   },
+  "wiki": {
+    "title": "Wiki",
+    "read": "Read about it in the wiki",
+    "search": "Search the wiki",
+    "contents": "Contents",
+    "notFound": "This wiki page doesn't exist.",
+    "toStart": "Go to the wiki"
+  },
   "connection": {
     "reconnecting": "Connection lost. Reconnecting…",
     "online": "Connected"

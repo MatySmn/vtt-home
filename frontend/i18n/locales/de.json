@@ -184,6 +184,14 @@
     "label": "Karte",
     "rotate": "Karte drehen"
   },
+  "wiki": {
+    "title": "Wiki",
+    "read": "Im Wiki nachlesen",
+    "search": "Wiki durchsuchen",
+    "contents": "Inhaltsverzeichnis",
+    "notFound": "Diese Wiki-Seite gibt es nicht.",
+    "toStart": "Zum Wiki"
+  },
   "connection": {
     "reconnecting": "Verbindung unterbrochen. Verbinde neu…",
     "online": "Verbunden"

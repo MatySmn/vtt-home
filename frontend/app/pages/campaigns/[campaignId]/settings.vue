@@ -123,6 +123,10 @@ useHead({ title: () => [t('settings.title'), campaign.value?.name, 'vtt-home'].f
         <a v-for="section in SECTIONS" :key="section" :href="`#${section}`" class="nav-link">
           {{ t(`settings.sections.${section}`) }}
         </a>
+        <NuxtLink to="/wiki" class="nav-link wiki-link">
+          <UiIcon icon="book" :size="16" />
+          {{ t('wiki.title') }}
+        </NuxtLink>
       </nav>
 
       <main class="sections">
@@ -325,6 +329,14 @@ useHead({ title: () => [t('settings.title'), campaign.value?.name, 'vtt-home'].f
 .nav-link:hover {
   background: var(--raise-hover);
   color: var(--color-text);
+}
+
+/* Not a section of this page, so it stands apart. */
+.wiki-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
 }
 
 .sections {

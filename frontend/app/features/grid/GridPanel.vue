@@ -86,7 +86,7 @@ async function detect() {
 </script>
 
 <template>
-  <GmToolCard :title="t('grid.align')" @keydown.esc="editor.toolId = 'select'">
+  <GmToolCard :title="t('grid.align')" wiki="grid" @keydown.esc="editor.toolId = 'select'">
     <UiSwitch v-model="gridVisible" :label="t('grid.show')" />
     <UiSegmented v-model="gridType" :options="typeOptions" :label="t('grid.type')" class="types" />
     <!-- Saved on change, not on input: a half-typed size would reach the players. -->
