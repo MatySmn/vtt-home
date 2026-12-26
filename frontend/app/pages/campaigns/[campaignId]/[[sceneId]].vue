@@ -15,7 +15,7 @@ const { t } = useI18n()
 const route = useRoute()
 const live = useLiveStore()
 const editor = useEditorStore()
-const { tools } = usePlugins()
+const { tools, setting } = usePlugins()
 
 // The floating scene tabs, tool rail and side panel cover these edges of the map.
 const mapInsets = computed(() => ({ top: 52, right: editor.sidePanelOpen ? 316 : 56, bottom: 8, left: 56 }))
@@ -46,7 +46,8 @@ watch([() => live.state?.campaign.id, scene], () => {
     return
   }
   if (scene.value) {
-    openTab(campaignId.value, scene.value.id)
+    // Hidden tabs could not be closed, so only the last scene is remembered then.
+    openTab(campaignId.value, scene.value.id, setting('core.scenes', 'tabs') as boolean)
     return
   }
   const tabs = sceneTabs(campaignId.value).value

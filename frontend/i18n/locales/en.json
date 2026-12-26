@@ -66,6 +66,8 @@
     "noPluginsText": "Plugins add features to vtt-home. Installed plugins are switched on here, for each campaign.",
     "deleteCampaign": "Delete campaign",
     "deleteCampaignHint": "Deletes all scenes, tokens and images of this campaign.",
+    "sceneTabs": "Show open scenes at the top",
+    "sceneTabsHint": "When off, you switch scenes only in the list on the right.",
     "gridDetect": "Detect the grid automatically",
     "gridDetectHint": "New scenes take over the grid that is printed on the map. If none is found, tokens move freely.",
     "gridOnDisplay": "Show the grid on the shared display",

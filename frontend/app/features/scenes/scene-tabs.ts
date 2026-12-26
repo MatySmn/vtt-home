@@ -34,8 +34,9 @@ function save(campaignId: string, ids: string[]) {
   }
 }
 
-export function openTab(campaignId: string, sceneId: string) {
-  const ids = sceneTabs(campaignId).value ?? []
+/** Opens a scene as a tab, next to the others or instead of them. */
+export function openTab(campaignId: string, sceneId: string, keepOthers = true) {
+  const ids = (keepOthers && sceneTabs(campaignId).value) || []
   if (!ids.includes(sceneId)) {
     save(campaignId, [...ids, sceneId])
   }

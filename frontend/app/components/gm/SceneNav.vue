@@ -12,6 +12,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const live = useLiveStore()
+const { setting } = usePlugins()
 
 const menuOpen = ref(false)
 const menu = ref<HTMLElement>()
@@ -79,7 +80,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
       </Transition>
     </div>
 
-    <ol class="tabs">
+    <ol v-if="setting('core.scenes', 'tabs')" class="tabs">
       <li
         v-for="tab in tabs"
         :key="tab.id"
