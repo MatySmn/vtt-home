@@ -1,7 +1,8 @@
 import { api } from '~/lib/api'
 
 export interface AuthStatus {
-  required: boolean
+  /** False until the admin account is created on the server. */
+  hasAdmin: boolean
   authenticated: boolean
 }
 
@@ -13,9 +14,9 @@ export function useAuth() {
     return status.value
   }
 
-  async function login(password: string) {
-    await api.post('/api/auth/login', { password })
-    status.value = { required: true, authenticated: true }
+  async function login(username: string, password: string) {
+    await api.post('/api/auth/login', { username, password })
+    status.value = { hasAdmin: true, authenticated: true }
   }
 
   async function logout() {

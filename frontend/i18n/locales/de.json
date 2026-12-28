@@ -11,7 +11,8 @@
   "errors": {
     "bad_request": "Die Anfrage war ungültig.",
     "unauthorized": "Bitte melde dich erneut an.",
-    "wrong_password": "Das Passwort stimmt nicht.",
+    "wrong_login": "Nutzername oder Passwort ist falsch.",
+    "too_many_attempts": "Zu viele Versuche. Warte eine Minute und versuche es noch einmal.",
     "not_found": "Das gibt es nicht mehr.",
     "invalid_name": "Gib einen Namen mit 1 bis 100 Zeichen ein.",
     "invalid_value": "Dieser Wert ist nicht erlaubt.",
@@ -45,6 +46,9 @@
   },
   "auth": {
     "title": "Bei vtt-home anmelden",
+    "noAdmin": "Noch kein Admin-Konto",
+    "createAdmin": "Lege es auf dem Rechner an, auf dem vtt-home läuft:",
+    "username": "Nutzername",
     "password": "Passwort",
     "submit": "Anmelden",
     "signOut": "Abmelden"

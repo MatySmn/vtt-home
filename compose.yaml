@@ -11,7 +11,8 @@ services:
         condition: service_healthy
     environment:
       VTT_DATABASE_URL: postgres://vtt:vtt@db:5432/vtt?sslmode=disable
-      VTT_PASSWORD: ${VTT_PASSWORD:-}
+      # No longer used. This only makes the server mention it in its log.
+      VTT_PASSWORD: ${VTT_PASSWORD:+set}
     volumes:
       - data:/data
     ports:

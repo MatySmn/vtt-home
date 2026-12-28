@@ -1,11 +1,18 @@
-// Sends to the login page when the instance has a password and the user hasn't
-// signed in. The shared display uses its secret link instead.
+// Sends everyone who hasn't signed in to the login page. The shared display
+// uses its secret link instead.
 export default defineNuxtRouteMiddleware(async (to) => {
-  if (to.path === '/login' || to.path.startsWith('/display/')) {
+  if (to.path.startsWith('/display/')) {
     return
   }
-  const status = await useAuth().load().catch(() => null)
-  if (status?.required && !status.authenticated) {
+  const auth = useAuth()
+  if (to.path === '/login') {
+    auth.status.value = null // The server may have ended the session since it was last asked.
+  }
+  const status = await auth.load().catch(() => null)
+  if (to.path === '/login') {
+    return status?.authenticated ? navigateTo('/') : undefined
+  }
+  if (status && !status.authenticated) {
     return navigateTo({ path: '/login', query: { redirect: to.fullPath } })
   }
 })

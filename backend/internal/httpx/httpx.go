@@ -29,7 +29,8 @@ func newError(status int, code string) *Error {
 var (
 	ErrBadRequest       = newError(http.StatusBadRequest, "bad_request")
 	ErrUnauthorized     = newError(http.StatusUnauthorized, "unauthorized")
-	ErrWrongPassword    = newError(http.StatusUnauthorized, "wrong_password")
+	ErrWrongLogin       = newError(http.StatusUnauthorized, "wrong_login")
+	ErrTooManyAttempts  = newError(http.StatusTooManyRequests, "too_many_attempts")
 	ErrNotFound         = newError(http.StatusNotFound, "not_found")
 	ErrInvalidName      = newError(http.StatusUnprocessableEntity, "invalid_name")
 	ErrInvalidValue     = newError(http.StatusUnprocessableEntity, "invalid_value")

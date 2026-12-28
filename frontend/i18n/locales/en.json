@@ -11,7 +11,8 @@
   "errors": {
     "bad_request": "The request was invalid.",
     "unauthorized": "Please sign in again.",
-    "wrong_password": "That password isn't right.",
+    "wrong_login": "The username or password is wrong.",
+    "too_many_attempts": "Too many attempts. Wait a minute and try again.",
     "not_found": "This no longer exists.",
     "invalid_name": "Enter a name with 1 to 100 characters.",
     "invalid_value": "This value isn't allowed.",
@@ -45,6 +46,9 @@
   },
   "auth": {
     "title": "Sign in to vtt-home",
+    "noAdmin": "No admin account yet",
+    "createAdmin": "Create it on the computer that runs vtt-home:",
+    "username": "Username",
     "password": "Password",
     "submit": "Sign in",
     "signOut": "Sign out"

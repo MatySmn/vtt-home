@@ -4,6 +4,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"strconv"
 )
@@ -12,11 +13,13 @@ type Config struct {
 	Addr           string
 	DatabaseURL    string
 	DataDir        string
-	Password       string
 	MaxUploadBytes int64
 }
 
 func Load() (Config, error) {
+	if os.Getenv("VTT_PASSWORD") != "" {
+		slog.Warn("VTT_PASSWORD is no longer used, create the admin account with `just admin`")
+	}
 	maxUploadMB, err := positiveIntEnv("VTT_MAX_UPLOAD_MB", 50)
 	if err != nil {
 		return Config{}, err
@@ -25,7 +28,6 @@ func Load() (Config, error) {
 		Addr:           stringEnv("VTT_ADDR", ":8080"),
 		DatabaseURL:    os.Getenv("VTT_DATABASE_URL"),
 		DataDir:        stringEnv("VTT_DATA_DIR", "/data"),
-		Password:       os.Getenv("VTT_PASSWORD"),
 		MaxUploadBytes: int64(maxUploadMB) << 20,
 	}
 	if cfg.DatabaseURL == "" {

@@ -6,6 +6,10 @@ up:
 down:
     docker compose down
 
+# Create the admin account, or change its username and password
+admin:
+    docker compose exec app sh -c 'if command -v vtt-home >/dev/null; then vtt-home admin; else go run ./cmd/vtt-home admin; fi'
+
 # Follow the server log
 logs:
     docker compose logs -f app
