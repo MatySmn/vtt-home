@@ -10,6 +10,8 @@ Du kannst Ordner (<UiIcon icon="folderPlus" />) erstellen und Tokens innerhalb d
 
 Zieh einen Token aus der Liste auf die Karte. Mit einem Rechtsklick oder Doppelklick änderst du dort Name und Größe.
 
+Was jeder neue Token schon mitbringt, zum Beispiel seinen Namen, legst du in der Liste unter **Weitere Aktionen** (<UiIcon icon="more" />) → **Einstellungen** fest.
+
 ## Mehrere Tokens {#several}
 
 - Markieren: Zieh auf einer freien Stelle einen Kasten um sie. Einzelne kommen mit <kbd>Strg</kbd> oder <kbd>⌘</kbd> und Klick dazu.

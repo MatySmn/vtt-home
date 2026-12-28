@@ -26,7 +26,7 @@ Visual foundations of vtt-home.
 - **Espresso** is the neutral scale: warm, dark browns for surfaces and warm
   cream for text.
 - **Honey** (`saffron-300`) is the accent. It marks what players see, such as
-  the live scene, the player view frame and pings. On the map it always has a
+  the live scene, the player view frame, pings and whose turn it is. On the map it always has a
   dark edge and a glow, so it shows on bright and dark maps alike.
 
 ### Semantic colors
@@ -85,7 +85,7 @@ Visual foundations of vtt-home.
 - **Accents have a fixed meaning.** Saffron marks what the game master is
   doing: the active tool, the selection, the current scene, the main button.
   Honey (`saffron-300`) marks what the players see: the live scene, the player
-  view, pings. It always has a glow or a dark edge, so it shows on bright maps.
+  view, pings, whose turn it is. It always has a glow or a dark edge, so it shows on bright maps.
 - **Section titles** are small, uppercase and followed by a fading line.
 - **Icons** are 24 × 24 with a 1.8 px round stroke (`frontend/app/lib/icons.ts`),
   drawn small: 15 px in small buttons, 17 px in buttons, 19 px in the tool rail.

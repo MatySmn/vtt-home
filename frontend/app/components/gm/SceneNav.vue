@@ -17,6 +17,8 @@ const { setting } = usePlugins()
 const menuOpen = ref(false)
 const menu = ref<HTMLElement>()
 
+const tabList = ref<HTMLElement>()
+
 const tabs = computed(() => {
   const ids = [...(sceneTabs(props.campaign.id).value ?? [])]
   if (props.scene && !ids.includes(props.scene.id)) {
@@ -28,6 +30,20 @@ const tabs = computed(() => {
 function scenePath(sceneId?: string) {
   return `/campaigns/${props.campaign.id}${sceneId ? `/${sceneId}` : ''}`
 }
+
+/** The open scene stays in sight, also when the tabs get less room. */
+const tabObserver = new ResizeObserver(showCurrentTab)
+function showCurrentTab() {
+  tabList.value?.querySelector('.current')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}
+watch(() => props.scene?.id, showCurrentTab, { flush: 'post' })
+watch(tabList, (now) => {
+  tabObserver.disconnect()
+  if (now) {
+    tabObserver.observe(now)
+  }
+})
+onBeforeUnmount(() => tabObserver.disconnect())
 
 /** Like a browser: closing the open tab switches to its neighbor. */
 function close(scene: Scene) {
@@ -80,7 +96,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
       </Transition>
     </div>
 
-    <ol v-if="setting('core.scenes', 'tabs')" class="tabs">
+    <ol v-if="setting('core.scenes', 'tabs')" ref="tabList" class="tabs">
       <li
         v-for="tab in tabs"
         :key="tab.id"
@@ -130,7 +146,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  max-width: 260px;
+  max-width: min(260px, 100%);
   height: 34px;
   padding: 0 10px;
   border: 1px solid #000;
@@ -207,9 +223,12 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
 }
 
 .tab {
+  position: relative;
   display: flex;
-  flex: none;
+  /* Like in a browser, many tabs get narrower before they have to be scrolled. */
+  flex: 0 1 auto;
   align-items: center;
+  min-width: 92px;
   max-width: 220px;
   height: 34px;
   border: 1px solid #000;
@@ -226,6 +245,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
 
 /* Saffron: the scene the game master is working on. */
 .tab.current {
+  flex: none;
   background: var(--glass-strong);
   box-shadow: var(--shadow-float), inset 0 -2px 0 var(--saffron-500), inset 0 0 0 1px var(--line-primary);
   color: var(--color-text);
@@ -288,6 +308,27 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
 
 .close:hover {
   color: var(--color-text);
+}
+
+/* Appears over the end of the name, so the name has the room until then. */
+@media (hover: hover) {
+  .tab:not(.current) .tab-name {
+    padding-right: 10px;
+  }
+
+  .tab:not(.current) .close {
+    position: absolute;
+    right: 1px;
+    height: calc(100% - 2px);
+    background: var(--espresso-900);
+  }
+}
+
+@media (max-width: 600px) {
+  .campaign {
+    flex: 0 1 auto;
+    min-width: 90px;
+  }
 }
 
 @media (pointer: coarse) {

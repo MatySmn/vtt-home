@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import MapView from '~/map/MapView.vue'
+import { sceneKey } from '~/plugin-api/usePlugin'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -14,6 +15,7 @@ const scene = computed(() => {
   const sceneId = campaign.value?.liveSceneId
   return (sceneId && live.state?.scenes[sceneId]) || null
 })
+provide(sceneKey, scene)
 const pointerIdle = ref(false)
 const offline = ref(false)
 let idleTimer = 0
@@ -97,7 +99,10 @@ useHead({ title: () => [campaign.value?.name, 'vtt-home'].filter(Boolean).join('
     </div>
 
     <template v-else>
-      <MapView v-if="scene" view="display" :campaign-id="scene.campaignId" :scene="scene" />
+      <template v-if="scene">
+        <MapView view="display" :campaign-id="scene.campaignId" :scene="scene" />
+        <PluginOverlays view="display" />
+      </template>
       <div v-else-if="campaign" class="center idle">
         <BrandMark :size="96" />
         <h1 class="campaign">

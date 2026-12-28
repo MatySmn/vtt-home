@@ -1,0 +1,77 @@
+{
+  "name": "Initiative",
+  "description": "The turn order of a fight, visible to everyone at the table.",
+  "players": "Players",
+  "monsters": "Monsters",
+  "outside": "Not in the fight",
+  "add": "Add to initiative",
+  "remove": "Take out of initiative",
+  "all": "All",
+  "selected": "Selection",
+  "addAll": "Add all",
+  "addSelected": "Add selection",
+  "empty": "There are no tokens on this scene yet.",
+  "bonus": "Initiative bonus",
+  "advantage": "Advantage",
+  "disadvantage": "Disadvantage",
+  "roll": "Roll",
+  "rollAgain": "Roll again",
+  "actEach": "Act one by one",
+  "actTogether": "Act together",
+  "rollMonsters": "Roll all",
+  "rerollMonsters": "Roll again",
+  "fillMonsters": "Fill in",
+  "surprised": "Surprised",
+  "surprisedHint": "Disadvantage for all monsters",
+  "count20": "Initiative 20",
+  "start": "Start the fight",
+  "missing": "The initiative of {name} is missing.",
+  "end": "End the fight",
+  "endTitle": "End the fight?",
+  "endMessage": "This resets the order, the initiative and the monsters you added.",
+  "round": "Round {round}",
+  "roundShort": "R{round}",
+  "next": "Next",
+  "previous": "Back",
+  "tieTitle": "Tie at {score}",
+  "tieText": "Who goes first?",
+  "settings": {
+    "dnd": "D&D rules",
+    "dndHint": "Rolling a d20 with an initiative bonus, advantage and disadvantage, initiative 20.",
+    "monsters": "Initiative of monsters",
+    "monstersOptions": {
+      "roll": "Roll",
+      "fixed": "Fixed score (10 + bonus)"
+    },
+    "fill": "Roll for monsters without a value",
+    "auto": "Take part from the start",
+    "autoOptions": {
+      "players": "Only players",
+      "all": "Everyone",
+      "none": "No one"
+    },
+    "ties": "Equal initiative",
+    "tiesOptions": {
+      "random": "Chance decides",
+      "players": "Players first",
+      "monsters": "Monsters first",
+      "ask": "Game master decides"
+    },
+    "groups": "Groups act together",
+    "groupsHint": "One initiative for all with the same number, for example 1a to 1d.",
+    "display": "Order on the shared display",
+    "displayOptions": {
+      "top": "Top",
+      "bottom": "Bottom",
+      "hidden": "Do not show"
+    },
+    "size": "Size on the shared display",
+    "sizeOptions": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+    },
+    "round": "Show the round",
+    "highlight": "Highlight the token whose turn it is"
+  }
+}

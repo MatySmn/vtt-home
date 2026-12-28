@@ -1,9 +1,10 @@
 import { corePlugins } from '~/features'
 import { createPluginHost } from '~/plugin-api/host'
 import type { Plugin } from '~/plugin-api/types'
+import { initiative } from '../../plugins/initiative'
 
-// Installed plugins are added here. None ship yet.
-const installedPlugins: Plugin[] = []
+// Installed plugins are added here.
+const installedPlugins: Plugin[] = [initiative]
 
 // Starts the plugin host with the core features. This is a Nuxt plugin; the
 // vtt-home plugin API lives in ~/plugin-api.

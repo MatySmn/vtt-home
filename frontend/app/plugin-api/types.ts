@@ -2,7 +2,7 @@ import type { Component } from 'vue'
 import type { Container } from 'pixi.js'
 import type { Camera, Insets } from '~/map/camera'
 import type { LiveState } from '~/lib/live-state'
-import type { Point, Scene, Size } from '~/lib/types'
+import type { Point, Scene, Size, Token, TokenImage } from '~/lib/types'
 
 /**
  * The extension points of vtt-home (see ADR-003). The core registers its own
@@ -30,18 +30,36 @@ export interface Messages {
 }
 
 /** A setting a campaign can change on its settings page. */
-export interface SettingDefinition {
+export type SettingDefinition = SwitchSetting | ChoiceSetting
+
+interface SettingBase {
   key: string
-  type: 'boolean'
   label: string
   description?: string
+  /** The key of a switch of the same plugin. The setting only shows up while that is on. */
+  under?: string
+}
+
+export interface SwitchSetting extends SettingBase {
+  type: 'boolean'
   default: boolean
+}
+
+export interface ChoiceSetting extends SettingBase {
+  type: 'choice'
+  /** The labels are translation keys. */
+  options: { value: string, label: string }[]
+  default: string
 }
 
 export interface PluginContext {
   addTool: (tool: MapTool) => void
   addLayer: (layer: MapLayer) => void
   addPanel: (panel: SidePanel) => void
+  addOverlay: (overlay: Overlay) => void
+  addHighlight: (highlight: TokenHighlight) => void
+  addTokenAction: (action: TokenAction) => void
+  addTokenSetting: (setting: TokenSetting) => void
 }
 
 export type MapViewKind = 'gm' | 'display'
@@ -115,6 +133,58 @@ export interface SidePanel {
   component: Component
 }
 
+/**
+ * Something small that stays in sight over the map. For the game master it
+ * stands in the middle of the top row, on the shared display it places itself.
+ * The component gets the props of OverlayProps.
+ */
+export interface Overlay {
+  id: string
+  order: number
+  views: MapViewKind[]
+  component: Component
+}
+
+export interface OverlayProps {
+  view: MapViewKind
+}
+
+/** Makes tokens stand out on the map, for the game master and on the shared display. */
+export interface TokenHighlight {
+  id: string
+  /** The IDs of the tokens. Runs again when something it reads changes. */
+  tokens: (map: MapApi) => string[]
+}
+
+/**
+ * A button in the card of the selected tokens. The component gets the props of
+ * TokenActionProps and shows a TokenActionButton, or nothing if it does not apply.
+ */
+export interface TokenAction {
+  id: string
+  order: number
+  component: Component
+}
+
+export interface TokenActionProps {
+  tokens: Token[]
+}
+
+/**
+ * Something to set for a token in the list, so every token placed from it has
+ * it already. The component gets the props of TokenSettingProps and shows a
+ * TokenSettingRow.
+ */
+export interface TokenSetting {
+  id: string
+  order: number
+  component: Component
+}
+
+export interface TokenSettingProps {
+  image: TokenImage
+}
+
 /** What tools, layers and panels can see and do on the map. */
 export interface MapApi {
   readonly view: MapViewKind
@@ -127,6 +197,10 @@ export interface MapApi {
   readonly insets: Insets
   /** The value of a plugin's setting in this campaign. */
   setting: (pluginId: string, key: string) => unknown
+  /** What a plugin saved for the scene. */
+  sceneData: (pluginId: string) => object | undefined
+  /** The tokens that plugins highlight right now. */
+  readonly highlightedTokens: ReadonlySet<string>
   screenToWorld: (point: Point) => Point
   worldToScreen: (point: Point) => Point
   /** Converts a point in page coordinates, or returns null outside the map. */

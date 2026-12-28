@@ -25,6 +25,7 @@ function initialState(): LiveState {
       scenes: [scene],
       tokenImages: [],
       tokens: [token],
+      pluginData: [],
     },
   })!
 }
@@ -49,6 +50,16 @@ describe('applyEvent', () => {
     applyEvent(state, { type: 'scene.deleted', data: { id: 's1' } })
     expect(state.scenes).toEqual({})
     expect(state.tokens).toEqual({})
+  })
+
+  it('keeps the data of a plugin for the campaign apart from that of a scene', () => {
+    const state = initialState()
+    const [ofCampaign, ofScene] = [null, 's1'].map(sceneId => ({ pluginId: 'example', sceneId, data: { sceneId } }))
+    applyEvent(state, { type: 'pluginData.saved', data: ofCampaign! })
+    applyEvent(state, { type: 'pluginData.saved', data: ofScene! })
+    expect(Object.values(state.pluginData)).toEqual([ofCampaign, ofScene])
+    applyEvent(state, { type: 'scene.deleted', data: { id: 's1' } })
+    expect(Object.values(state.pluginData)).toEqual([ofCampaign])
   })
 
   it('shows no scene to the players once the live scene is deleted', () => {

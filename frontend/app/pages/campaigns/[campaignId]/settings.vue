@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { deleteCampaign, draggingFiles, removeCover, renameCampaign, saveSettings, uploadCover } from '~/lib/campaigns'
-import type { Plugin, SettingDefinition } from '~/plugin-api/types'
 import { withPluginSettings } from '~/plugin-api/host'
 import { attempt, optimistic } from '~/features/optimistic'
 
@@ -53,10 +52,6 @@ function changeSettings(pluginId: string, change: { enabled?: boolean, values?: 
     },
     () => saveSettings(current, settings),
   )
-}
-
-function toggle(plugin: Plugin, definition: SettingDefinition, value: boolean) {
-  changeSettings(plugin.id, { values: { [definition.key]: value } })
 }
 
 async function setCover(file: File | undefined) {
@@ -182,13 +177,12 @@ useHead({ title: () => [t('settings.title'), campaign.value?.name, 'vtt-home'].f
             {{ t('settings.sections.board') }}
           </h2>
           <div v-for="plugin in corePlugins" :key="plugin.id" class="group">
-            <UiSwitch
+            <PluginSetting
               v-for="definition in plugin.settings"
               :key="definition.key"
-              :model-value="setting(plugin.id, definition.key) as boolean"
-              :label="t(definition.label)"
-              :description="definition.description && t(definition.description)"
-              @update:model-value="toggle(plugin, definition, $event)"
+              :definition="definition"
+              :model-value="setting(plugin.id, definition.key)"
+              @update:model-value="changeSettings(plugin.id, { values: { [definition.key]: $event } })"
             />
           </div>
         </section>
@@ -216,13 +210,13 @@ useHead({ title: () => [t('settings.title'), campaign.value?.name, 'vtt-home'].f
               @update:model-value="changeSettings(plugin.id, { enabled: $event })"
             />
             <div v-if="enabled(plugin.id) && plugin.settings?.length" class="plugin-settings">
-              <UiSwitch
-                v-for="definition in plugin.settings"
+              <PluginSetting
+                v-for="definition in plugin.settings.filter(({ under }) => !under || setting(plugin.id, under))"
                 :key="definition.key"
-                :model-value="setting(plugin.id, definition.key) as boolean"
-                :label="t(definition.label)"
-                :description="definition.description && t(definition.description)"
-                @update:model-value="toggle(plugin, definition, $event)"
+                :class="{ under: definition.under }"
+                :definition="definition"
+                :model-value="setting(plugin.id, definition.key)"
+                @update:model-value="changeSettings(plugin.id, { values: { [definition.key]: $event } })"
               />
             </div>
           </div>
@@ -417,8 +411,9 @@ useHead({ title: () => [t('settings.title'), campaign.value?.name, 'vtt-home'].f
   color: var(--color-text-muted);
 }
 
-.plugin {
-  padding: var(--space-3) 0;
+.plugin + .plugin {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
 }
 
@@ -429,6 +424,12 @@ useHead({ title: () => [t('settings.title'), campaign.value?.name, 'vtt-home'].f
   margin-top: var(--space-2);
   padding-left: var(--space-4);
   border-left: 1px solid var(--color-border-strong);
+}
+
+/* Belongs to the switch above. */
+.under {
+  width: auto;
+  margin-left: var(--space-4);
 }
 
 .danger {

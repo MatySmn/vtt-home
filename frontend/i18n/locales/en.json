@@ -1,5 +1,6 @@
 {
   "common": {
+    "done": "Done",
     "cancel": "Cancel",
     "delete": "Delete",
     "rename": "Rename",
@@ -125,6 +126,8 @@
   "tokens": {
     "panel": "Tokens",
     "new": "New token",
+    "settings": "Settings",
+    "settingsTitle": "Token settings",
     "search": "Search tokens",
     "emptyTitle": "No token images yet",
     "emptyText": "Add images, then drag them onto the map or click them.",

@@ -4,8 +4,9 @@ import { openTab, sceneTabs } from '~/features/scenes/scene-tabs'
 import { placingCount, placingImageId, stopPlacing } from '~/features/tokens/placement'
 import { draggingFiles } from '~/lib/campaigns'
 import { scenesByName } from '~/lib/live-state'
-import { isTyping } from '~/lib/typing'
+import { isShortcut } from '~/lib/typing'
 import MapView from '~/map/MapView.vue'
+import { sceneKey } from '~/plugin-api/usePlugin'
 
 // Switching scenes keeps the page, its connection and its map renderer.
 definePageMeta({ key: route => `campaign-${route.params.campaignId}` })
@@ -23,6 +24,7 @@ const mapInsets = computed(() => ({ top: 52, right: editor.sidePanelOpen ? 316 :
 const campaignId = computed(() => route.params.campaignId as string)
 const sceneId = computed(() => route.params.sceneId as string | undefined)
 const scene = computed(() => (sceneId.value && live.state?.scenes[sceneId.value]) || null)
+provide(sceneKey, scene)
 const notFound = computed(() => live.status === 'notFound' || live.campaignDeleted)
 
 const dropActive = ref(false)
@@ -106,7 +108,7 @@ function onDrop(event: DragEvent) {
 
 // Tool shortcuts and view keys work anywhere on the page except while typing.
 function onKeyDown(event: KeyboardEvent) {
-  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target) || document.querySelector('dialog[open]') || !scene.value) {
+  if (!isShortcut(event) || !scene.value) {
     return
   }
   if (event.key === 'Escape' && placingImageId.value) {

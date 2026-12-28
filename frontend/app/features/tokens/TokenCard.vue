@@ -16,6 +16,7 @@ const MAX_PORTRAITS = 3
 const { t } = useI18n()
 const live = useLiveStore()
 const editor = useEditorStore()
+const { tokenActions } = usePlugins()
 
 const card = ref<HTMLElement>()
 const anchor = computed(() => live.state?.tokens[inspected.value?.tokenId ?? ''])
@@ -174,22 +175,11 @@ function remove() {
 
       <div class="actions">
         <template v-if="!token">
-          <button v-if="canGroup" type="button" class="action" @click="renumber(true)">
-            <UiIcon icon="group" :size="16" />
-            {{ t('tokens.group') }}
-            <span class="keys" aria-hidden="true">{{ keys.group }}</span>
-          </button>
-          <button v-if="canSplit" type="button" class="action" @click="renumber(false)">
-            <UiIcon icon="numbers" :size="16" />
-            {{ t('tokens.numberEach') }}
-            <span class="keys" aria-hidden="true">{{ keys.split }}</span>
-          </button>
+          <TokenActionButton v-if="canGroup" icon="group" :label="t('tokens.group')" :keys="keys.group" @click="renumber(true)" />
+          <TokenActionButton v-if="canSplit" icon="numbers" :label="t('tokens.numberEach')" :keys="keys.split" @click="renumber(false)" />
         </template>
-        <button type="button" class="action danger" @click="remove">
-          <UiIcon icon="trash" :size="16" />
-          {{ t('tokens.remove') }}
-          <span class="keys" aria-hidden="true">{{ keys.remove }}</span>
-        </button>
+        <component :is="action.component" v-for="action in tokenActions" :key="action.id" :tokens="tokens" />
+        <TokenActionButton icon="trash" :label="t('tokens.remove')" :keys="keys.remove" danger @click="remove" />
       </div>
     </section>
   </Transition>
@@ -292,32 +282,5 @@ function remove() {
 
 .actions {
   padding: var(--space-1);
-}
-
-.action {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  height: var(--control-height);
-  padding: 0 var(--space-2);
-  border: none;
-  border-radius: var(--radius-sm);
-  background: none;
-  text-align: left;
-}
-
-.action:hover {
-  background: var(--raise-hover);
-}
-
-.keys {
-  margin-left: auto;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.danger {
-  color: var(--color-danger);
 }
 </style>

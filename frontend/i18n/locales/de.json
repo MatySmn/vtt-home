@@ -1,5 +1,6 @@
 {
   "common": {
+    "done": "Fertig",
     "cancel": "Abbrechen",
     "delete": "Löschen",
     "rename": "Umbenennen",
@@ -125,6 +126,8 @@
   "tokens": {
     "panel": "Tokens",
     "new": "Neuer Token",
+    "settings": "Einstellungen",
+    "settingsTitle": "Token-Einstellungen",
     "search": "Tokens suchen",
     "emptyTitle": "Noch keine Token-Bilder",
     "emptyText": "Füge Bilder hinzu und zieh sie auf die Karte oder klick sie an.",

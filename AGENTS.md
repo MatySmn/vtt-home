@@ -11,7 +11,8 @@ Guidelines for coding agents working on vtt-home.
 ## Wiki
 
 The wiki in `frontend/app/wiki/` explains features to users, see
-[ADR-005](docs/adr/005-wiki.md). With every change to a feature, check whether
+[ADR-005](docs/adr/005-wiki.md). A plugin has its page in its own folder,
+`frontend/plugins/<plugin-id>/wiki/`. With every change to a feature, check whether
 the wiki has to change too, in English and German and in the same pull request:
 
 - A new feature gets its own page if it needs explaining.

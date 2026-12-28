@@ -47,6 +47,6 @@ follows once the extension points have proven stable. It will get its own ADR.
 - Until third-party plugins are supported, extension points can still change
   freely.
 - The backend needs a generic way to store plugin data, so that plugins don't
-  require changes to the backend.
+  require changes to the backend (see [ADR-006](006-plugin-data.md)).
 - Each plugin's purpose is documented, which keeps its scope clear and helps
   users decide whether to enable it.

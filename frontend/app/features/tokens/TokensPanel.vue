@@ -9,6 +9,7 @@ import { placeImage, placingCount, placingImageId, previewOf, startPlacing, stop
 import { MAX_TOKENS_AT_ONCE } from './positions'
 import { attempt } from '../optimistic'
 import TokenCount from './TokenCount.vue'
+import TokenSettings from './TokenSettings.vue'
 import { addTokenImage, deleteTokenImage, renameTokenImage, setPlayer, tokenPreview } from './tokens'
 
 const { t } = useI18n()
@@ -17,6 +18,8 @@ const editor = useEditorStore()
 const dialogs = useDialogs()
 
 const adding = ref(false)
+const settingsId = ref<string | null>(null)
+const settingsImage = computed(() => live.state?.tokenImages[settingsId.value ?? ''] ?? null)
 const uploading = ref(0)
 const campaignId = computed(() => live.state!.campaign.id)
 const tree = computed(() => folderTree(Object.values(live.state?.folders ?? {}), 'token', Object.values(live.state?.tokenImages ?? {}), dragged.value))
@@ -107,6 +110,7 @@ async function remove(image: TokenImage) {
 
 function menuItems(image: TokenImage) {
   return [
+    { label: t('tokens.settings'), icon: 'settings' as const, select: () => (settingsId.value = image.id) },
     { label: t('common.rename'), icon: 'edit' as const, select: () => (renamingId.value = image.id) },
     image.isPlayer
       ? { label: t('tokens.markMonster'), icon: 'token' as const, select: () => setPlayer(campaignId.value, image.id, false) }
@@ -132,6 +136,7 @@ function menuItems(image: TokenImage) {
     </Teleport>
 
     <ImageDialog v-model:open="adding" :title="t('tokens.new')" multiple :add-url="addUrl" @files="files => upload(files)" />
+    <TokenSettings :image="settingsImage" :campaign-id="campaignId" @close="settingsId = null" />
 
     <div
       class="list"

@@ -12,6 +12,7 @@ import { loadSharedImage } from '~/map/textures'
 import type { ScaledImage } from '~/map/textures'
 import type { MapApi, MapLayer } from '~/plugin-api/types'
 import { badgeHeight, badgePictures } from './badges'
+import { tokenHalos } from './halos'
 import { tokenGlides } from './glide'
 import { selectionArea, tokenPreview } from './tokens'
 import type { TokenPreview } from './tokens'
@@ -63,7 +64,8 @@ export const tokenLayer: MapLayer = {
     const liftedSprite = new Sprite()
     liftedSprite.anchor.set(0.5)
     lifted.addChild(liftedShadow, liftedSprite)
-    const container = new Container({ children: [helpers, tokensContainer, selection, badgesContainer, targets, lifted, outlines] })
+    const halos = tokenHalos(map)
+    const container = new Container({ children: [helpers, tokensContainer, halos.container, selection, badgesContainer, targets, lifted, outlines] })
     const sprites = new Map<string, Sprite>()
     const badges = new Map<string, TokenBadge>()
     /** Images by ID, or null while they load. */
@@ -89,6 +91,7 @@ export const tokenLayer: MapLayer = {
       ? null
       : tokenGlides(map.animate, (tokenId, { x, y }) => {
           sprites.get(tokenId)?.position.set(x, y)
+          halos.move(tokenId, { x, y })
           const badge = badges.get(tokenId)
           badge?.sprite.position.set(x + badge.offset.x, y + badge.offset.y)
         })
@@ -107,6 +110,7 @@ export const tokenLayer: MapLayer = {
     const removeSprite = (tokenId: string, sprite: Sprite) => {
       sprites.delete(tokenId)
       removeBadge(tokenId)
+      halos.remove(tokenId)
       glides?.forget(tokenId)
       sprite.destroy()
     }
@@ -179,6 +183,7 @@ export const tokenLayer: MapLayer = {
         show(sprite, token.imageId, place, token.size, grid)
         sprite.alpha = target && !isFree(preview!) ? WAITING_ALPHA : 1
         showBadge(token, place, grid)
+        halos.show(token, place, grid)
       })
       pictures.dropUnused()
     }
@@ -281,7 +286,7 @@ export const tokenLayer: MapLayer = {
     }
 
     watch(
-      () => [map.scene?.id, map.scene?.grid, map.state?.tokens, tokenPreview.value, editor.selectedTokenIds, selectionArea.value],
+      () => [map.scene?.id, map.scene?.grid, map.state?.tokens, tokenPreview.value, editor.selectedTokenIds, selectionArea.value, map.highlightedTokens],
       draw,
       { deep: true, immediate: true },
     )

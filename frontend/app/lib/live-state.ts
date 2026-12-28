@@ -1,5 +1,5 @@
 import { byName } from './folders'
-import type { Campaign, Folder, Scene, Token, TokenImage } from './types'
+import type { Campaign, Folder, PluginData, Scene, Token, TokenImage } from './types'
 
 /** Everything a client knows about its campaign. */
 export interface LiveState {
@@ -8,6 +8,8 @@ export interface LiveState {
   scenes: Record<string, Scene>
   tokenImages: Record<string, TokenImage>
   tokens: Record<string, Token>
+  /** By pluginDataKey. */
+  pluginData: Record<string, PluginData>
 }
 
 export interface Snapshot {
@@ -16,6 +18,7 @@ export interface Snapshot {
   scenes: Scene[]
   tokenImages: TokenImage[]
   tokens: Token[]
+  pluginData: PluginData[]
 }
 
 export type LiveEvent =
@@ -29,6 +32,11 @@ export type LiveEvent =
   | { type: 'tokenImage.deleted', data: { id: string } }
   | { type: 'token.saved', data: Token }
   | { type: 'token.deleted', data: { id: string } }
+  | { type: 'pluginData.saved', data: PluginData }
+
+export function pluginDataKey({ pluginId, sceneId }: Pick<PluginData, 'pluginId' | 'sceneId'>): string {
+  return `${pluginId}/${sceneId ?? ''}`
+}
 
 function byId<T extends { id: string }>(items: T[]): Record<string, T> {
   return Object.fromEntries(items.map(item => [item.id, item]))
@@ -40,8 +48,15 @@ function byId<T extends { id: string }>(items: T[]): Record<string, T> {
  */
 export function applyEvent(state: LiveState | null, event: LiveEvent): LiveState | null {
   if (event.type === 'snapshot') {
-    const { campaign, folders, scenes, tokenImages, tokens } = event.data
-    return { campaign, folders: byId(folders), scenes: byId(scenes), tokenImages: byId(tokenImages), tokens: byId(tokens) }
+    const { campaign, folders, scenes, tokenImages, tokens, pluginData } = event.data
+    return {
+      campaign,
+      folders: byId(folders),
+      scenes: byId(scenes),
+      tokenImages: byId(tokenImages),
+      tokens: byId(tokens),
+      pluginData: Object.fromEntries(pluginData.map(item => [pluginDataKey(item), item])),
+    }
   }
   if (!state) {
     return state
@@ -69,6 +84,11 @@ export function applyEvent(state: LiveState | null, event: LiveEvent): LiveState
           delete state.tokens[token.id]
         }
       }
+      for (const [key, { sceneId }] of Object.entries(state.pluginData)) {
+        if (sceneId === event.data.id) {
+          delete state.pluginData[key]
+        }
+      }
       break
     case 'tokenImage.saved':
       state.tokenImages[event.data.id] = event.data
@@ -81,6 +101,9 @@ export function applyEvent(state: LiveState | null, event: LiveEvent): LiveState
       break
     case 'token.deleted':
       delete state.tokens[event.data.id]
+      break
+    case 'pluginData.saved':
+      state.pluginData[pluginDataKey(event.data)] = event.data
       break
   }
   return state

@@ -26,8 +26,9 @@ vtt-home explains its features in a wiki that is part of the app.
 - Pages are short: what the feature is for, the steps, then its settings and
   keys. What the interface already makes clear is left out.
 - Pages are Markdown files in English and German, stored in
-  `frontend/app/wiki/`. Both versions have the same sections. Plugins bring
-  their own pages.
+  `frontend/app/wiki/`. Both versions have the same sections. A plugin brings
+  its own page in `frontend/plugins/<plugin-id>/wiki/`, and the table of
+  contents lists it under "Plugins".
 - Pictures are drawings instead of screenshots, so they fit both languages and
   contain no third-party maps.
 - A change to how a feature is used includes the change to its wiki page.

@@ -19,6 +19,7 @@ type snapshot struct {
 	Scenes      []Scene      `json:"scenes"`
 	TokenImages []TokenImage `json:"tokenImages"`
 	Tokens      []Token      `json:"tokens"`
+	PluginData  []PluginData `json:"pluginData"`
 }
 
 func (a *API) serveGM(w http.ResponseWriter, r *http.Request) {
@@ -142,18 +143,21 @@ func loadGMSnapshot(ctx context.Context, q querier, campaignID string) (snapshot
 	if snap.Tokens, err = collect(ctx, q, scanToken, `SELECT `+tokenColumns+` FROM tokens WHERE campaign_id = $1 ORDER BY created_at, member`, campaignID); err != nil {
 		return snapshot{}, err
 	}
-	snap.TokenImages, err = collect(ctx, q, scanTokenImage, `SELECT `+tokenImageColumns+` FROM token_images WHERE campaign_id = $1 ORDER BY created_at`, campaignID)
+	if snap.TokenImages, err = collect(ctx, q, scanTokenImage, `SELECT `+tokenImageColumns+` FROM token_images WHERE campaign_id = $1 ORDER BY created_at`, campaignID); err != nil {
+		return snapshot{}, err
+	}
+	snap.PluginData, err = collect(ctx, q, scanPluginData, `SELECT `+pluginDataColumns+` FROM plugin_data WHERE campaign_id = $1`, campaignID)
 	return snap, err
 }
 
-// loadDisplaySnapshot returns only the live scene and its tokens. The caller
+// loadDisplaySnapshot returns only the live scene with its tokens and plugin data. The caller
 // removes the display key before sending it.
 func loadDisplaySnapshot(ctx context.Context, q querier, campaignID string) (snapshot, error) {
 	campaign, err := loadCampaign(ctx, q, campaignID)
 	if err != nil {
 		return snapshot{}, err
 	}
-	snap := snapshot{Campaign: campaign, Folders: []Folder{}, Scenes: []Scene{}, TokenImages: []TokenImage{}, Tokens: []Token{}}
+	snap := snapshot{Campaign: campaign, Folders: []Folder{}, Scenes: []Scene{}, TokenImages: []TokenImage{}, Tokens: []Token{}, PluginData: []PluginData{}}
 	if campaign.LiveSceneID == nil {
 		return snap, nil
 	}
@@ -161,7 +165,10 @@ func loadDisplaySnapshot(ctx context.Context, q querier, campaignID string) (sna
 	if snap.Scenes, err = collect(ctx, q, scanScene, `SELECT `+sceneColumns+` FROM scenes WHERE id = $1`, sceneID); err != nil {
 		return snapshot{}, err
 	}
-	snap.Tokens, err = collect(ctx, q, scanToken, `SELECT `+tokenColumns+` FROM tokens WHERE scene_id = $1 ORDER BY created_at, member`, sceneID)
+	if snap.Tokens, err = collect(ctx, q, scanToken, `SELECT `+tokenColumns+` FROM tokens WHERE scene_id = $1 ORDER BY created_at, member`, sceneID); err != nil {
+		return snapshot{}, err
+	}
+	snap.PluginData, err = collect(ctx, q, scanPluginData, `SELECT `+pluginDataColumns+` FROM plugin_data WHERE scene_id = $1`, sceneID)
 	return snap, err
 }
 

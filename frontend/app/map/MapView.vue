@@ -11,6 +11,7 @@ import type { Renderer } from './renderer'
 import { NO_INSETS, degreesToRadians, fitRect, lerpCamera, panBy, screenToWorld, usableInsets, worldToScreen, zoomAt } from './camera'
 import type { Camera, Insets } from './camera'
 import { easeOut } from './motion'
+import { pluginDataKey } from '~/lib/live-state'
 import { loadTexture } from './textures'
 import { displayAspect, frameRect } from '~/features/player-view/frame'
 import { isEnabled, settingValue } from '~/plugin-api/host'
@@ -72,6 +73,8 @@ const api: MapApi = {
   get viewport() { return viewport.value },
   get insets() { return props.insets },
   setting: (pluginId, key) => settingValue($pluginHost, campaignSettings(), pluginId, key),
+  sceneData: pluginId => props.scene && live.state?.pluginData[pluginDataKey({ pluginId, sceneId: props.scene.id })]?.data || undefined,
+  get highlightedTokens() { return highlightedTokens.value },
   screenToWorld: point => screenToWorld(camera.value, viewport.value, point),
   worldToScreen: point => worldToScreen(camera.value, viewport.value, point),
   clientToWorld(clientX, clientY) {
@@ -93,6 +96,10 @@ const api: MapApi = {
   },
   fitMap: () => easeTo(mapCamera(), KEY_EASE_MS),
 }
+
+const highlightedTokens = computed(() => new Set($pluginHost.highlights
+  .filter(highlight => isEnabled($pluginHost, campaignSettings(), highlight.pluginId))
+  .flatMap(highlight => highlight.tokens(api))))
 
 /** The camera that shows the whole map, and the whole player view frame where it reaches past the map. */
 function mapCamera(): Camera | null {

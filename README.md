@@ -43,7 +43,10 @@ The development of vtt-home focuses on three goals:
 ## Plugins
 
 The plugins developed as part of vtt-home are listed here, each with a link to
-its description. There are none yet.
+its description.
+
+- **[Initiative](frontend/plugins/initiative/README.md):** shows everyone at the
+  table whose turn it is in a fight, with optional D&D rules.
 
 ## Getting started
 
