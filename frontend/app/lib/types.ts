@@ -89,6 +89,8 @@ export interface TokenImage {
   id: string
   name: string
   folderId: string | null
+  /** The image of a player character. All others are monsters. */
+  isPlayer: boolean
 }
 
 /** A token's position is its center in map pixels; its size is in grid cells. */
@@ -100,6 +102,12 @@ export interface Token {
   x: number
   y: number
   size: number
+  /** Tells monsters apart. The members of a group share it. */
+  number: number | null
+  /** The place in a group, counted from 0 for "a". */
+  member: number | null
+  /** Taken from the image. Player characters show no number. */
+  isPlayer: boolean
 }
 
 export interface Viewport {

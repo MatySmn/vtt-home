@@ -7,9 +7,9 @@ import { contains } from '~/map/handles'
 import type { MapApi, MapPointer, MapTool, PointerDrag } from '~/plugin-api/types'
 import { ping } from '../ping/ping'
 import { topmostTokenAt } from './hit'
-import { landingPoint, landingWay, placeImage, placingImageId, stopPlacing } from './placement'
+import { landingPoint, landingWay, placeImage, placingImageId, previewOf, stopPlacing } from './placement'
 import TokenCard from './TokenCard.vue'
-import { deleteToken, inspected, moveToken, selectionArea, tokenPreview } from './tokens'
+import { deleteToken, inspected, moveToken, renumberTokens, selectionArea, tokenPreview } from './tokens'
 
 // A press must move this far before it becomes a drag, so clicks don't nudge tokens.
 const DRAG_THRESHOLD_PX = 4
@@ -172,12 +172,7 @@ function onHover(pointer: MapPointer | null, map: MapApi) {
   if (!imageId) {
     return
   }
-  tokenPreview.value = pointer && {
-    imageId,
-    size: 1,
-    pointer: pointer.world,
-    target: landingPoint(map, pointer.world, 1, pointer.altKey),
-  }
+  tokenPreview.value = pointer && previewOf(map, imageId, pointer.world, pointer.altKey)
 }
 
 function onKeyDown(event: KeyboardEvent, map: MapApi): boolean {
@@ -194,6 +189,10 @@ function onKeyDown(event: KeyboardEvent, map: MapApi): boolean {
   }
   if (!selected || !map.scene) {
     return false
+  }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'g') {
+    void renumberTokens(map.campaignId, map.scene.id, selection, !event.shiftKey)
+    return true
   }
   if (event.key === 'Enter') {
     inspected.value = { tokenId: selected.id, byKey: true }

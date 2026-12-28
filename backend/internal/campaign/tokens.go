@@ -1,6 +1,7 @@
 package campaign
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/jackc/pgx/v5"
@@ -8,11 +9,12 @@ import (
 	"vtt-home/internal/httpx"
 )
 
-const tokenColumns = `id, scene_id, image_id, name, x, y, size`
+const tokenColumns = `id, scene_id, image_id, name, x, y, size, number, member,
+	(SELECT is_player FROM token_images WHERE token_images.id = tokens.image_id)`
 
 func scanToken(row pgx.Row) (Token, error) {
 	var t Token
-	err := row.Scan(&t.ID, &t.SceneID, &t.ImageID, &t.Name, &t.X, &t.Y, &t.Size)
+	err := row.Scan(&t.ID, &t.SceneID, &t.ImageID, &t.Name, &t.X, &t.Y, &t.Size, &t.Number, &t.Member, &t.IsPlayer)
 	return t, err
 }
 
@@ -22,17 +24,22 @@ type tokenRef struct {
 	SceneID string `json:"sceneId"`
 }
 
-// createToken places a token on a scene. It takes its name from the image.
-func (a *API) createToken(w http.ResponseWriter, r *http.Request) error {
+// createTokens places one or more tokens with the same image on a scene. They
+// take their name from the image. Numbered monsters get the next number of the
+// scene; several at once become a group.
+func (a *API) createTokens(w http.ResponseWriter, r *http.Request) error {
 	ids, err := pathIDs(r, "campaignId", "sceneId")
 	if err != nil {
 		return err
 	}
 	var body struct {
-		ImageID string  `json:"imageId"`
-		X       float64 `json:"x"`
-		Y       float64 `json:"y"`
-		Size    float64 `json:"size"`
+		ImageID   string  `json:"imageId"`
+		Size      float64 `json:"size"`
+		Numbered  bool    `json:"numbered"`
+		Positions []struct {
+			X float64 `json:"x"`
+			Y float64 `json:"y"`
+		} `json:"positions"`
 	}
 	if err := httpx.DecodeJSON(w, r, &body); err != nil {
 		return err
@@ -40,28 +47,143 @@ func (a *API) createToken(w http.ResponseWriter, r *http.Request) error {
 	if !isUUID(body.ImageID) {
 		return httpx.ErrNotFound
 	}
-	if !finite(body.X, body.Y) || !validTokenSize(body.Size) {
+	if !validTokenSize(body.Size) || len(body.Positions) == 0 || len(body.Positions) > maxTokensAtOnce {
 		return httpx.ErrInvalidValue
 	}
+	var xs, ys []float64
+	for _, position := range body.Positions {
+		if !finite(position.X, position.Y) {
+			return httpx.ErrInvalidValue
+		}
+		xs, ys = append(xs, position.X), append(ys, position.Y)
+	}
 	campaignID, sceneID := ids[0], ids[1]
-	var token Token
+	var tokens []Token
 	err = a.write(r.Context(), campaignID, func(tx pgx.Tx, c *change) error {
+		var number *int
+		if body.Numbered {
+			monsters, err := sceneMonsters(r.Context(), tx, campaignID, sceneID)
+			if err != nil {
+				return err
+			}
+			number = ptr(nextNumber(monsters))
+		}
 		var err error
-		token, err = scanToken(tx.QueryRow(r.Context(), `
-			INSERT INTO tokens (campaign_id, scene_id, image_id, name, x, y, size)
-			SELECT $1, $2, id, name, $4, $5, $6 FROM token_images WHERE id = $3 AND campaign_id = $1
+		tokens, err = collect(r.Context(), tx, scanToken, `
+			INSERT INTO tokens (campaign_id, scene_id, image_id, name, x, y, size, number, member)
+			SELECT $1, $2, id, name, place.x, place.y, $6,
+				CASE WHEN NOT is_player THEN $7::integer END,
+				CASE WHEN NOT is_player AND $7::integer IS NOT NULL AND cardinality($4::float8[]) > 1 THEN place.index - 1 END
+			FROM token_images, unnest($4::float8[], $5::float8[]) WITH ORDINALITY AS place (x, y, index)
+			WHERE id = $3 AND campaign_id = $1
+			ORDER BY place.index
 			RETURNING `+tokenColumns,
-			campaignID, sceneID, body.ImageID, body.X, body.Y, body.Size))
+			campaignID, sceneID, body.ImageID, xs, ys, body.Size, number)
 		if err != nil {
 			return err
 		}
-		c.toScene(sceneID, "token.saved", token)
+		if len(tokens) == 0 {
+			return httpx.ErrNotFound
+		}
+		for _, token := range tokens {
+			c.toScene(sceneID, "token.saved", token)
+		}
 		return nil
 	})
 	if err != nil {
 		return err
 	}
-	return created(w, token)
+	return created(w, tokens)
+}
+
+// setTokenNumber gives one monster the number the game master typed.
+func (a *API) setTokenNumber(w http.ResponseWriter, r *http.Request) error {
+	ids, err := pathIDs(r, "campaignId", "tokenId")
+	if err != nil {
+		return err
+	}
+	var body struct {
+		Number *int `json:"number"`
+		Member *int `json:"member"`
+	}
+	if err := httpx.DecodeJSON(w, r, &body); err != nil {
+		return err
+	}
+	if !validNumber(body.Number, body.Member) {
+		return httpx.ErrInvalidValue
+	}
+	campaignID, tokenID := ids[0], ids[1]
+	return a.saveNumbers(w, r, campaignID, func(tx pgx.Tx) ([]*Token, error) {
+		var sceneID string
+		err := tx.QueryRow(r.Context(), `SELECT scene_id::text FROM tokens WHERE id = $1 AND campaign_id = $2`, tokenID, campaignID).Scan(&sceneID)
+		if err != nil {
+			return nil, err
+		}
+		monsters, err := sceneMonsters(r.Context(), tx, campaignID, sceneID)
+		if err != nil {
+			return nil, err
+		}
+		return setNumber(monsters, tokenID, body.Number, body.Member)
+	})
+}
+
+// renumberTokens joins some monsters in a group, or gives each its own number.
+func (a *API) renumberTokens(w http.ResponseWriter, r *http.Request) error {
+	ids, err := pathIDs(r, "campaignId", "sceneId")
+	if err != nil {
+		return err
+	}
+	var body struct {
+		TokenIDs []string `json:"tokenIds"`
+		Grouped  bool     `json:"grouped"`
+	}
+	if err := httpx.DecodeJSON(w, r, &body); err != nil {
+		return err
+	}
+	campaignID, sceneID := ids[0], ids[1]
+	return a.saveNumbers(w, r, campaignID, func(tx pgx.Tx) ([]*Token, error) {
+		monsters, err := sceneMonsters(r.Context(), tx, campaignID, sceneID)
+		if err != nil {
+			return nil, err
+		}
+		if body.Grouped {
+			return formGroup(monsters, body.TokenIDs), nil
+		}
+		return numberEach(monsters, body.TokenIDs), nil
+	})
+}
+
+// saveNumbers saves the tokens whose numbers were changed.
+func (a *API) saveNumbers(w http.ResponseWriter, r *http.Request, campaignID string, renumber func(tx pgx.Tx) ([]*Token, error)) error {
+	err := a.write(r.Context(), campaignID, func(tx pgx.Tx, c *change) error {
+		changed, err := renumber(tx)
+		if err != nil {
+			return err
+		}
+		for _, token := range changed {
+			if _, err := tx.Exec(r.Context(), `UPDATE tokens SET number = $2, member = $3 WHERE id = $1`, token.ID, token.Number, token.Member); err != nil {
+				return err
+			}
+			c.toScene(token.SceneID, "token.saved", *token)
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	return noContent(w)
+}
+
+// sceneMonsters returns the tokens of a scene that are not player characters.
+func sceneMonsters(ctx context.Context, tx pgx.Tx, campaignID, sceneID string) ([]*Token, error) {
+	tokens, err := collect(ctx, tx, scanToken, `SELECT `+tokenColumns+` FROM tokens WHERE scene_id = $1 AND campaign_id = $2`, sceneID, campaignID)
+	var monsters []*Token
+	for i := range tokens {
+		if !tokens[i].IsPlayer {
+			monsters = append(monsters, &tokens[i])
+		}
+	}
+	return monsters, err
 }
 
 // moveTokens moves one or more tokens in one step, so a group sets off

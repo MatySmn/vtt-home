@@ -33,6 +33,7 @@ var (
 	ErrNotFound         = newError(http.StatusNotFound, "not_found")
 	ErrInvalidName      = newError(http.StatusUnprocessableEntity, "invalid_name")
 	ErrInvalidValue     = newError(http.StatusUnprocessableEntity, "invalid_value")
+	ErrNumberTaken      = newError(http.StatusConflict, "number_taken")
 	ErrFileTooLarge     = newError(http.StatusRequestEntityTooLarge, "file_too_large")
 	ErrUnsupportedImage = newError(http.StatusUnsupportedMediaType, "unsupported_image")
 	ErrImageTooLarge    = newError(http.StatusUnprocessableEntity, "image_too_large")

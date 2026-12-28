@@ -67,12 +67,15 @@ func (a *API) Register(mux *http.ServeMux) {
 	gm("POST "+campaign+"/token-images", a.createTokenImage)
 	gm("PUT "+campaign+"/token-images/{imageId}/name", a.renameTokenImage)
 	gm("PUT "+campaign+"/token-images/{imageId}/folder", a.setTokenImageFolder)
+	gm("PUT "+campaign+"/token-images/{imageId}/player", a.setPlayer)
 	gm("DELETE "+campaign+"/token-images/{imageId}", a.deleteTokenImage)
 
-	gm("POST "+campaign+"/scenes/{sceneId}/tokens", a.createToken)
+	gm("POST "+campaign+"/scenes/{sceneId}/tokens", a.createTokens)
+	gm("PUT "+campaign+"/scenes/{sceneId}/numbers", a.renumberTokens)
 	gm("PUT "+campaign+"/tokens/positions", a.moveTokens)
 	gm("PUT "+campaign+"/tokens/{tokenId}/name", a.renameToken)
 	gm("PUT "+campaign+"/tokens/{tokenId}/size", a.resizeToken)
+	gm("PUT "+campaign+"/tokens/{tokenId}/number", a.setTokenNumber)
 	gm("DELETE "+campaign+"/tokens/{tokenId}", a.deleteToken)
 
 	mux.HandleFunc("GET "+campaign+"/live", a.serveGM)

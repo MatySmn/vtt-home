@@ -1,16 +1,19 @@
 import { api, campaignPath, uploadForm } from '~/lib/api'
 import type { ImageSource } from '~/lib/api'
 import { saveChange } from '~/lib/pending-changes'
+import type { TokenNumber } from '~/lib/numbering'
 import type { Point, Rect, Token, TokenImage } from '~/lib/types'
 import { attempt, optimistic } from '../optimistic'
 import { positionsPath, savePosition } from './positions'
 
-/** Tokens on their way to a new place: existing ones (moves) or a new one from the library. */
+/** Tokens on their way to a new place: existing ones (moves) or new ones from the library. */
 export interface TokenPreview {
   imageId: string
   size: number
   /** Where the token will land: snapped to the grid unless snapping is off. */
   target: Point
+  /** Where the other tokens of a new group will land. */
+  others?: Point[]
   /** The free pointer position, where a lifted copy follows the pointer. */
   pointer: Point
   /** Where existing tokens will land, by ID: the dragged one and those that move along. */
@@ -57,8 +60,23 @@ export function deleteTokenImage(campaignId: string, image: TokenImage) {
   return attempt(() => api.delete(`${campaignPath(campaignId)}/token-images/${image.id}`))
 }
 
-export function placeToken(campaignId: string, sceneId: string, imageId: string, center: Point): Promise<Token | null> {
-  return attempt(() => api.post<Token>(`${campaignPath(campaignId)}/scenes/${sceneId}/tokens`, { imageId, x: center.x, y: center.y, size: 1 }))
+/** Marks the image of a player character, or of a monster, in the whole campaign. */
+export function setPlayer(campaignId: string, imageId: string, isPlayer: boolean) {
+  const { state } = useLiveStore()
+  const marked = [state?.tokenImages[imageId], ...Object.values(state?.tokens ?? {}).filter(token => token.imageId === imageId)]
+  const mark = (value: boolean) => marked.forEach(item => item && (item.isPlayer = value))
+  return optimistic(
+    () => {
+      mark(isPlayer)
+      return () => mark(!isPlayer)
+    },
+    () => api.put(`${campaignPath(campaignId)}/token-images/${imageId}/player`, { isPlayer }),
+  )
+}
+
+/** Places one token, or several as a group. */
+export function placeTokens(campaignId: string, sceneId: string, imageId: string, positions: Point[], numbered: boolean): Promise<Token[] | null> {
+  return attempt(() => api.post<Token[]>(`${campaignPath(campaignId)}/scenes/${sceneId}/tokens`, { imageId, positions, size: 1, numbered }))
 }
 
 export function moveToken(campaignId: string, token: Token, { x, y }: Point) {
@@ -71,6 +89,15 @@ export function renameToken(campaignId: string, token: Token, name: string) {
 
 export function resizeToken(campaignId: string, token: Token, size: number) {
   return changeToken(campaignId, token, { size }, 'size')
+}
+
+export function setTokenNumber(campaignId: string, token: Token, number: TokenNumber) {
+  return changeToken(campaignId, token, number, 'number')
+}
+
+/** Joins monsters in a group with one number, or gives each a number of its own. */
+export function renumberTokens(campaignId: string, sceneId: string, tokens: Token[], grouped: boolean) {
+  return attempt(() => api.put(`${campaignPath(campaignId)}/scenes/${sceneId}/numbers`, { tokenIds: tokens.map(token => token.id), grouped }))
 }
 
 export function deleteToken(campaignId: string, token: Token) {

@@ -14,7 +14,7 @@ const scene: Scene = {
   frame: { x: 500, y: 400, width: 1000 },
   rotation: 0,
 }
-const token: Token = { id: 't1', sceneId: 's1', imageId: 'i1', name: 'Goblin', x: 50, y: 50, size: 1 }
+const token: Token = { id: 't1', sceneId: 's1', imageId: 'i1', name: 'Goblin', x: 50, y: 50, size: 1, number: null, member: null, isPlayer: false }
 
 function initialState(): LiveState {
   return applyEvent(null, {

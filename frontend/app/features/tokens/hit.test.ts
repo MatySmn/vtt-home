@@ -6,7 +6,7 @@ import { topmostTokenAt } from './hit'
 const hex: Grid = { type: 'hex-pointy', cellWidth: 100, cellHeight: 120, offsetX: 0, offsetY: 0, visible: true }
 
 function token(id: string, x: number, y: number, size: number): Token {
-  return { id, sceneId: 'scene', imageId: 'image', name: id, x, y, size }
+  return { id, sceneId: 'scene', imageId: 'image', name: id, x, y, size, number: null, member: null, isPlayer: false }
 }
 
 describe('topmostTokenAt', () => {
