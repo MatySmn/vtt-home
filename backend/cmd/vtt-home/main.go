@@ -1,14 +1,17 @@
-// Command vtt-home runs the vtt-home server.
+// Command vtt-home runs the vtt-home server. "vtt-home admin" sets the admin
+// account instead.
 package main
 
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
@@ -30,6 +33,10 @@ func main() {
 }
 
 func run() error {
+	command := strings.Join(os.Args[1:], " ")
+	if command != "" && command != "admin" {
+		return fmt.Errorf("unknown command %q", command)
+	}
 	cfg, err := config.Load()
 	if err != nil {
 		return err
@@ -45,12 +52,16 @@ func run() error {
 	if err := db.Migrate(ctx, pool); err != nil {
 		return err
 	}
+	if command == "admin" {
+		stop() // Ctrl+C ends the prompt right away.
+		return setAdmin(context.WithoutCancel(ctx), pool)
+	}
 	files, err := images.OpenStore(filepath.Join(cfg.DataDir, "files"))
 	if err != nil {
 		return err
 	}
 
-	authentication := auth.New(cfg.Password)
+	authentication := auth.New(pool)
 	mux := http.NewServeMux()
 	authentication.Register(mux)
 	campaign.New(pool, realtime.NewHub(), files, authentication, cfg.MaxUploadBytes).Register(mux)

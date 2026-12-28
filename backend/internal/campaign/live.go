@@ -23,7 +23,13 @@ type snapshot struct {
 }
 
 func (a *API) serveGM(w http.ResponseWriter, r *http.Request) {
-	if !a.auth.Authenticated(r) {
+	authenticated, err := a.auth.Authenticated(r)
+	if err != nil {
+		slog.Error("looking up session failed", "err", err)
+		http.Error(w, "database unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	if !authenticated {
 		realtime.Reject(w, r, realtime.CloseUnauthorized)
 		return
 	}
@@ -43,6 +49,10 @@ func (a *API) serveGM(w http.ResponseWriter, r *http.Request) {
 			if msg.Type == "ping" {
 				a.ping(r.Context(), campaignID, msg.Data)
 			}
+		},
+		Allowed: func() bool {
+			authenticated, err := a.auth.Authenticated(r)
+			return authenticated || err != nil // Only an ended session counts, not a database failure.
 		},
 		OnChange: func() { a.publishPresence(campaignID) },
 	})

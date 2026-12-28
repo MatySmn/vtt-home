@@ -53,6 +53,9 @@ type Session struct {
 	// no change is lost between the snapshot and the following messages.
 	Snapshot  func() (Message, error)
 	OnMessage func(client *Client, msg Incoming)
+	// Allowed is asked again and again while the connection is open. It ends with
+	// CloseUnauthorized as soon as the answer is no.
+	Allowed func() bool
 	// OnChange runs after the client joined or left the room.
 	OnChange func()
 }

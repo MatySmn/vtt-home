@@ -54,17 +54,20 @@ Requires [Docker](https://www.docker.com/) and [just](https://just.systems/).
 
 ```sh
 just up
+just admin
 ```
 
-Open <http://localhost:8080>. The link for the shared display is in the game
-master view.
+`just admin` asks for a username and a password for the game master view. It
+also resets a forgotten password.
+
+Open <http://localhost:8080> and sign in. The link for the shared display is in
+the game master view and works without signing in.
 
 To work on vtt-home, start it with `just dev` instead. It runs at the same
 address with the same data and picks up every change on its own.
 
-Without a password, everyone who can reach this address can change and delete
-all campaigns. To protect the game master view, set `VTT_PASSWORD` in a `.env`
-file next to `compose.yaml`. On a server, also put vtt-home behind HTTPS.
+On a server, put vtt-home behind a reverse proxy with HTTPS and don't leave port
+8080 open to the internet. Docker opens the port even if `ufw` blocks it.
 
 ## License
 

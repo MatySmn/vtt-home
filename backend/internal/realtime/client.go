@@ -14,9 +14,11 @@ import (
 const (
 	sendBuffer   = 256
 	readLimit    = 4096
-	tickInterval = 15 * time.Second
 	writeTimeout = 10 * time.Second
 )
+
+// tickInterval is only changed by tests.
+var tickInterval = 15 * time.Second
 
 // Client is one connected browser. Its viewport is guarded by Hub.mu.
 type Client struct {
@@ -68,7 +70,7 @@ func (h *Hub) Serve(w http.ResponseWriter, r *http.Request, session Session) {
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
 	go client.readLoop(ctx, cancel, conn, session.OnMessage)
-	client.writeLoop(ctx, conn)
+	client.writeLoop(ctx, conn, session.Allowed)
 }
 
 // Reject accepts a connection only to close it right away with code.
@@ -119,7 +121,7 @@ func (c *Client) readLoop(ctx context.Context, stop context.CancelFunc, conn *we
 	}
 }
 
-func (c *Client) writeLoop(ctx context.Context, conn *websocket.Conn) {
+func (c *Client) writeLoop(ctx context.Context, conn *websocket.Conn, allowed func() bool) {
 	ticker := time.NewTicker(tickInterval)
 	defer ticker.Stop()
 	for {
@@ -133,6 +135,10 @@ func (c *Client) writeLoop(ctx context.Context, conn *websocket.Conn) {
 			return
 		case msg = <-c.send:
 		case <-ticker.C:
+			if allowed != nil && !allowed() {
+				conn.Close(CloseUnauthorized, "")
+				return
+			}
 			msg = Message{Type: "tick"}
 		}
 		if err := c.write(ctx, conn, msg); err != nil {

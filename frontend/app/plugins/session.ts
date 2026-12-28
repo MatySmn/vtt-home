@@ -1,6 +1,6 @@
 import { onUnauthorized } from '~/lib/api'
 
-/** Asks for the password again once the server no longer accepts the session. */
+/** Asks to sign in again once the server no longer accepts the session. */
 export default defineNuxtPlugin(() => {
   const { status } = useAuth()
   const router = useRouter()

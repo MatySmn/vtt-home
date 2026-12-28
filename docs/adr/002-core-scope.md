@@ -37,13 +37,14 @@ The core provides:
 - **A ping** that briefly marks a point on the map for everyone.
 - **Two views:** the game master view and a read-only shared display that is
   opened through a secret link.
-- **An optional instance password** that protects the game master view.
+- **A login** with one admin account that protects the game master view (see
+  [ADR-007](007-admin-login.md)).
 - **Interface languages** (see [ADR-004](004-interface-languages.md)).
 - **The plugin host** with its extension points.
 
 Everything else is not part of the core, for example additional control
 devices, hidden tokens, fog of war, measuring, conditions, initiative, token
-templates, importers, area effects, undo and user accounts.
+templates, importers, area effects, undo and further user accounts.
 
 ## Consequences
 

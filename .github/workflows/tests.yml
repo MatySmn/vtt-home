@@ -56,3 +56,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker compose run --build --rm backend-test
+
+  vulnerabilities:
+    name: Known vulnerabilities
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose run --build --rm --no-deps backend-test go run golang.org/x/vuln/cmd/govulncheck@latest ./...
