@@ -4,6 +4,7 @@ import type { LiveEvent, LiveState } from '~/lib/live-state'
 import { LiveSocket } from '~/lib/live-socket'
 import type { ServerMessage, SocketStatus } from '~/lib/live-socket'
 import { reapplyPending } from '~/lib/pending-changes'
+import { isOutdated } from '~/lib/plugin-data'
 import type { Point, Viewport } from '~/lib/types'
 
 export interface Ping extends Point {
@@ -50,6 +51,9 @@ export const useLiveStore = defineStore('live', () => {
         campaignDeleted.value = true
         return
       default:
+        if (isOutdated(message as LiveEvent)) {
+          return
+        }
         state.value = applyEvent(state.value, message as LiveEvent)
         reapplyPending(state.value, message as LiveEvent)
     }

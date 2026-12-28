@@ -10,6 +10,8 @@ You can create folders (<UiIcon icon="folderPlus" />) and move tokens within the
 
 Drag a token from the list onto the map. Right-click or double-click it there to change its name and size.
 
+What every new token has from the start, such as its name, is set in the list under **More actions** (<UiIcon icon="more" />) → **Settings**.
+
 ## Several tokens {#several}
 
 - Select: drag a box around them, starting on an empty spot. Add single ones with <kbd>Ctrl</kbd> or <kbd>⌘</kbd> and a click.

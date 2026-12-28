@@ -110,6 +110,13 @@ export interface Token {
   isPlayer: boolean
 }
 
+/** What a plugin saved for a scene, or for the whole campaign without one. */
+export interface PluginData {
+  pluginId: string
+  sceneId: string | null
+  data: object
+}
+
 export interface Viewport {
   width: number
   height: number

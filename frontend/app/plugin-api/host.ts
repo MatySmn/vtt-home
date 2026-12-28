@@ -1,5 +1,5 @@
 import type { CampaignSettings } from '~/lib/types'
-import type { Locale, MapLayer, MapTool, Messages, Plugin, SidePanel } from './types'
+import type { Locale, MapLayer, MapTool, Messages, Overlay, Plugin, SidePanel, TokenAction, TokenHighlight, TokenSetting } from './types'
 
 /** Remembers which plugin contributed something, so it can be switched off. */
 export type Contribution<T> = T & { pluginId: string }
@@ -10,6 +10,10 @@ export interface PluginHost {
   tools: Contribution<MapTool>[]
   layers: Contribution<MapLayer>[]
   panels: Contribution<SidePanel>[]
+  overlays: Contribution<Overlay>[]
+  highlights: Contribution<TokenHighlight>[]
+  tokenActions: Contribution<TokenAction>[]
+  tokenSettings: Contribution<TokenSetting>[]
 }
 
 type AddMessages = (locale: Locale, messages: Messages) => void
@@ -19,7 +23,9 @@ type AddMessages = (locale: Locale, messages: Messages) => void
  * order. Conflicting ids or shortcuts are programming errors, so they throw.
  */
 export function createPluginHost(corePlugins: Plugin[], plugins: Plugin[], addMessages: AddMessages): PluginHost {
-  const host: PluginHost = { plugins: [], tools: [], layers: [], panels: [] }
+  const host: PluginHost = {
+    plugins: [], tools: [], layers: [], panels: [], overlays: [], highlights: [], tokenActions: [], tokenSettings: [],
+  }
   const ids = new Set<string>()
   const shortcuts = new Set<string>()
   const claim = (set: Set<string>, value: string, what: string) => {
@@ -49,6 +55,22 @@ export function createPluginHost(corePlugins: Plugin[], plugins: Plugin[], addMe
         claim(ids, `panel:${panel.id}`, 'panel id')
         host.panels.push({ ...panel, pluginId })
       },
+      addOverlay: (overlay) => {
+        claim(ids, `overlay:${overlay.id}`, 'overlay id')
+        host.overlays.push({ ...overlay, pluginId })
+      },
+      addHighlight: (highlight) => {
+        claim(ids, `highlight:${highlight.id}`, 'highlight id')
+        host.highlights.push({ ...highlight, pluginId })
+      },
+      addTokenAction: (action) => {
+        claim(ids, `tokenAction:${action.id}`, 'token action id')
+        host.tokenActions.push({ ...action, pluginId })
+      },
+      addTokenSetting: (setting) => {
+        claim(ids, `tokenSetting:${setting.id}`, 'token setting id')
+        host.tokenSettings.push({ ...setting, pluginId })
+      },
     })
     for (const [locale, messages] of Object.entries(plugin.messages ?? {})) {
       addMessages(locale as Locale, { plugins: { [plugin.id]: messages } })
@@ -61,6 +83,9 @@ export function createPluginHost(corePlugins: Plugin[], plugins: Plugin[], addMe
   host.tools.sort(byOrder)
   host.layers.sort(byOrder)
   host.panels.sort(byOrder)
+  host.overlays.sort(byOrder)
+  host.tokenActions.sort(byOrder)
+  host.tokenSettings.sort(byOrder)
   return host
 }
 
@@ -73,11 +98,11 @@ export function isEnabled(host: PluginHost, settings: CampaignSettings | undefin
 /** The campaign's value of a setting, or its default. */
 export function settingValue(host: PluginHost, settings: CampaignSettings | undefined, pluginId: string, key: string): unknown {
   const stored = settings?.plugins?.[pluginId]?.values?.[key]
-  if (stored !== undefined) {
-    return stored
-  }
   const plugin = host.plugins.find(entry => entry.plugin.id === pluginId)?.plugin
-  return plugin?.settings?.find(setting => setting.key === key)?.default
+  const setting = plugin?.settings?.find(candidate => candidate.key === key)
+  // An option that a newer version no longer has counts as not chosen.
+  const isGone = setting?.type === 'choice' && !setting.options.some(option => option.value === stored)
+  return stored === undefined || isGone ? setting?.default : stored
 }
 
 /** Settings with one plugin's entry changed, leaving the rest as it is. */

@@ -78,6 +78,9 @@ func (a *API) Register(mux *http.ServeMux) {
 	gm("PUT "+campaign+"/tokens/{tokenId}/number", a.setTokenNumber)
 	gm("DELETE "+campaign+"/tokens/{tokenId}", a.deleteToken)
 
+	gm("PUT "+campaign+"/plugins/{pluginId}/data", a.setCampaignPluginData)
+	gm("PUT "+campaign+"/scenes/{sceneId}/plugins/{pluginId}/data", a.setScenePluginData)
+
 	mux.HandleFunc("GET "+campaign+"/live", a.serveGM)
 	mux.HandleFunc("GET /api/display/{key}/live", a.serveDisplay)
 }

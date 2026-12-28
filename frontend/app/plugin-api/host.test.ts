@@ -56,6 +56,14 @@ describe('plugin settings', () => {
     expect(settingValue(host, changed, 'core.grid', 'showOnDisplay')).toBe(false)
   })
 
+  it('falls back to the default for an option that no longer exists', () => {
+    const options = [{ value: 'top', label: '' }, { value: 'bottom', label: '' }]
+    const bar: Plugin = { ...plugin('bar'), settings: [{ key: 'edge', type: 'choice', label: '', options, default: 'top' }] }
+    const withBar = createPluginHost([], [bar], () => {})
+    const edge = (value: string) => settingValue(withBar, withPluginSettings({}, 'bar', { values: { edge: value } }), 'bar', 'edge')
+    expect([edge('bottom'), edge('left')]).toEqual(['bottom', 'top'])
+  })
+
   it('changes one value without losing the others', () => {
     const settings = withPluginSettings({}, 'fog', { enabled: true, values: { soft: true } })
     expect(withPluginSettings(settings, 'fog', { values: { dark: false } }).plugins?.fog).toEqual({

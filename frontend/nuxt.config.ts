@@ -76,13 +76,17 @@ export default defineNuxtConfig({
       }),
       {
         // Vite watches files outside app/ one by one and can lose them when Docker's
-        // sync replaces them. Watching the folder keeps hot reload for the texts.
-        name: 'watch-translations',
+        // sync replaces them. Watching the folders keeps hot reload for them.
+        name: 'watch-outside-app',
         configureServer: (server) => {
-          server.watcher.add(fileURLToPath(new URL('./i18n', import.meta.url)))
+          server.watcher.add(['./i18n', './plugins'].map(folder => fileURLToPath(new URL(folder, import.meta.url))))
         },
       },
     ],
   },
-  typescript: { strict: true },
+  typescript: {
+    strict: true,
+    // The plugins of vtt-home, see ADR-003.
+    tsConfig: { include: ['../plugins/**/*'] },
+  },
 })

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { WikiHit } from '~/lib/wiki'
-import { loadArticle, loadPages, WIKI_ICONS, WIKI_PAGES } from '~/wiki'
+import { loadArticle, loadPages, PLUGIN_PAGES, WIKI_ICONS, WIKI_PAGES } from '~/wiki'
 
 const { t, locale } = useI18n()
+const { host } = usePlugins()
 const route = useRoute()
 
 const pageId = (route.params.page as string) || WIKI_PAGES[0]!
@@ -15,6 +16,14 @@ async function load(language: string) {
 
 const content = shallowRef(await load(locale.value))
 const title = computed(() => content.value.pages.find(page => page.id === pageId)?.title)
+
+/** The core first, then the plugins under a heading of their own. */
+const chapters = computed(() => [false, true].map(ofPlugins => ({
+  title: ofPlugins ? t('settings.sections.plugins') : '',
+  pages: content.value.pages
+    .filter(page => PLUGIN_PAGES.includes(page.id) === ofPlugins)
+    .map(page => ({ ...page, icon: WIKI_ICONS[page.id] ?? host.panels.find(panel => panel.pluginId === page.id)?.icon })),
+})).filter(chapter => chapter.pages.length))
 
 const contentsOpen = ref(false)
 const articleElement = ref<HTMLElement>()
@@ -119,33 +128,38 @@ useHead({ title: () => [title.value, t('wiki.title'), 'vtt-home'].filter(Boolean
     <div class="layout">
       <div v-if="contentsOpen" class="outside" @click="contentsOpen = false" />
       <nav id="wiki-contents" class="contents" :class="{ open: contentsOpen }" :aria-label="t('wiki.contents')">
-        <ul>
-          <li v-for="page in content.pages" :key="page.id">
-            <NuxtLink
-              :to="`/wiki/${page.id}`"
-              class="contents-link page-link"
-              :class="{ current: page.id === pageId }"
-              :aria-current="page.id === pageId ? 'page' : undefined"
-              @click="openPage(page.id)"
-            >
-              {{ page.title }}
-              <span v-if="WIKI_ICONS[page.id]" class="symbol" aria-hidden="true">(<UiIcon :icon="WIKI_ICONS[page.id]!" :size="15" />)</span>
-            </NuxtLink>
-            <ul v-if="page.id === pageId && page.sections.length > 1" class="sections">
-              <li v-for="section in page.sections.slice(1)" :key="section.anchor">
-                <NuxtLink
-                  :to="`/wiki/${page.id}#${section.anchor}`"
-                  class="contents-link section"
-                  :class="{ current: section.anchor === activeAnchor }"
-                  :aria-current="section.anchor === activeAnchor ? 'location' : undefined"
-                  @click="contentsOpen = false"
-                >
-                  {{ section.title }}
-                </NuxtLink>
-              </li>
-            </ul>
-          </li>
-        </ul>
+        <template v-for="chapter in chapters" :key="chapter.title">
+          <h2 v-if="chapter.title" class="section-title chapter">
+            {{ chapter.title }}
+          </h2>
+          <ul>
+            <li v-for="page in chapter.pages" :key="page.id">
+              <NuxtLink
+                :to="`/wiki/${page.id}`"
+                class="contents-link page-link"
+                :class="{ current: page.id === pageId }"
+                :aria-current="page.id === pageId ? 'page' : undefined"
+                @click="openPage(page.id)"
+              >
+                {{ page.title }}
+                <span v-if="page.icon" class="symbol" aria-hidden="true">(<UiIcon :icon="page.icon" :size="15" />)</span>
+              </NuxtLink>
+              <ul v-if="page.id === pageId && page.sections.length > 1" class="sections">
+                <li v-for="section in page.sections.slice(1)" :key="section.anchor">
+                  <NuxtLink
+                    :to="`/wiki/${page.id}#${section.anchor}`"
+                    class="contents-link section"
+                    :class="{ current: section.anchor === activeAnchor }"
+                    :aria-current="section.anchor === activeAnchor ? 'location' : undefined"
+                    @click="contentsOpen = false"
+                  >
+                    {{ section.title }}
+                  </NuxtLink>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </template>
       </nav>
 
       <main ref="articleElement" class="main">
@@ -243,6 +257,10 @@ useHead({ title: () => [title.value, t('wiki.title'), 'vtt-home'].filter(Boolean
 
 .contents > ul > li + li {
   margin-top: var(--space-1);
+}
+
+.chapter {
+  margin: var(--space-6) var(--space-3) var(--space-2);
 }
 
 .contents-link {
