@@ -26,7 +26,8 @@ The core provides:
   found. A grid can also be aligned by fitting a box to a few cells of the map,
   and be shown or hidden, also only on the shared display.
 - **Tokens** from an image library per campaign. They can be placed, moved
-  with snapping to the grid, renamed, resized and removed.
+  with snapping to the grid, renamed, resized and removed. Several can be
+  selected and then moved, resized or removed together.
 - **A player view** per scene: the part of the map that the shared display
   shows.
 - **Map rotation** in quarter turns per scene, so a map can face the players

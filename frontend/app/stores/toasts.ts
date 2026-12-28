@@ -16,7 +16,8 @@ export const useToastsStore = defineStore('toasts', () => {
 
   function show(text: string, tone: Toast['tone'] = 'info') {
     const id = nextId++
-    toasts.value.push({ id, text, tone })
+    // When something fails for many tokens at once, saying it once is enough.
+    toasts.value = [...toasts.value.filter(toast => toast.text !== text), { id, text, tone }]
     setTimeout(() => dismiss(id), TOAST_DURATION_MS)
   }
 

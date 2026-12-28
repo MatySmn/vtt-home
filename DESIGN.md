@@ -90,8 +90,9 @@ Visual foundations of vtt-home.
   Plugin icons use the same style.
 - **Quiet status.** A state such as "live" is a small dot and a word, not a
   badge. Rare actions such as stopping the live scene sit in menus and popovers.
-- **Context beside the object.** Options for a token appear next to it after a
-  click, never while it is being moved.
+- **Context beside the object, and only on purpose.** Options for tokens appear
+  next to them after a right click or a double click. Selecting and moving
+  bring up nothing.
 - **Adding starts with the thing.** A button with a plus names what it creates,
   such as "New scene". The ways to get there, a file or a URL, appear together
   in the dialog it opens.

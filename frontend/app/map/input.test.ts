@@ -10,12 +10,13 @@ const drag = { move: vi.fn(), end: vi.fn(), cancel: vi.fn() }
 const handlers = {
   pointer: (event: MouseEvent): MapPointer => {
     const point = { x: event.clientX, y: event.clientY }
-    return { screen: point, world: point, altKey: false, shiftKey: false }
+    return { screen: point, world: point, altKey: false, shiftKey: false, multiKey: false, touch: false }
   },
   pointerDown: vi.fn((): PointerDrag => drag),
   canLongPress: vi.fn(() => false),
   longPress: vi.fn(),
   pressing: vi.fn(),
+  contextMenu: vi.fn(),
   hover: vi.fn(),
   pan: vi.fn(),
   zoomAt: vi.fn(),
@@ -80,6 +81,28 @@ describe('touch', () => {
     touch('pointerup', 2)
     touch('pointermove', 1, 50, 0)
     expect(handlers.pan).not.toHaveBeenCalled()
+  })
+})
+
+describe('right mouse button', () => {
+  const mouse = (type: string, clientX: number, clientY: number) =>
+    send(element, type, { pointerId: 1, clientX, clientY, button: 2, pointerType: 'mouse' })
+
+  it('opens the menu after a click, even with a slightly unsteady hand', () => {
+    mouse('pointerdown', 10, 10)
+    mouse('pointermove', 12, 11)
+    mouse('pointerup', 12, 11)
+    expect(handlers.contextMenu).toHaveBeenCalledWith(expect.objectContaining({ screen: { x: 12, y: 11 } }))
+    expect(handlers.pan).not.toHaveBeenCalled()
+    expect(handlers.pointerDown).not.toHaveBeenCalled()
+  })
+
+  it('moves the map when dragged, without losing the first pixels', () => {
+    mouse('pointerdown', 10, 10)
+    mouse('pointermove', 40, 30)
+    mouse('pointerup', 40, 30)
+    expect(handlers.pan).toHaveBeenCalledWith(30, 20)
+    expect(handlers.contextMenu).not.toHaveBeenCalled()
   })
 })
 

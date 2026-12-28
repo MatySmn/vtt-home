@@ -72,6 +72,16 @@ export function snapTokenCenter(center: Point, size: number, grid: Grid): Point 
   return { x: snap(center.x, grid.offsetX, grid.cellWidth), y: snap(center.y, grid.offsetY, grid.cellHeight) }
 }
 
+/**
+ * The way from one cell to another that is closest to the given one. Tokens of
+ * any size that move by it stay snapped and keep their places side by side.
+ */
+export function snapWay(way: Point, grid: Grid): Point {
+  const from = snapTokenCenter({ x: grid.offsetX, y: grid.offsetY }, 1, grid)
+  const to = snapTokenCenter({ x: from.x + way.x, y: from.y + way.y }, 1, grid)
+  return { x: to.x - from.x, y: to.y - from.y }
+}
+
 /** The area a token's image fills: size × size cells around its center, measured between neighboring cells. */
 export function tokenFootprint(center: Point, size: number, grid: Grid): Rect {
   const pitch = cellPitch(grid)

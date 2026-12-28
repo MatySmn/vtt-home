@@ -107,6 +107,7 @@ const (
 	maxNameLength    = 100
 	defaultCellSize  = 100
 	maxTokenSize     = 20
+	maxTokensAtOnce  = 100
 	maxSettingsBytes = 16 << 10
 )
 

@@ -1,4 +1,4 @@
-import { campaignPath } from '~/lib/api'
+import { api, campaignPath } from '~/lib/api'
 import { boxAround, gridFromBox, withGridType } from '~/lib/grid'
 import type { GridBox } from '~/lib/grid'
 import { saveChange } from '~/lib/pending-changes'
@@ -15,7 +15,8 @@ function current(scene: Scene): Scene {
 }
 
 function saveGrid(scene: Scene, grid: Grid) {
-  saveChange('scenes', scene, `${campaignPath(scene.campaignId)}/scenes/${scene.id}/grid`, { grid }, grid)
+  const path = `${campaignPath(scene.campaignId)}/scenes/${scene.id}/grid`
+  saveChange('scenes', scene, path, { grid }, () => api.put(path, grid))
 }
 
 /** The scene whose aligned grid is not saved yet. */
