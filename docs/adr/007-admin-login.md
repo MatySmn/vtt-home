@@ -31,8 +31,9 @@ Without the account, the game master view stays locked.
 
 - **The account is set in the terminal** with `just admin`, which also resets a
   forgotten password. Nobody can create an account over the network.
-- **Passwords have at least 15 characters**, as NIST SP 800-63B requires
-  without a second factor.
+- **Passwords have at least 10 characters.** NIST SP 800-63B asks for 15
+  without a second factor. vtt-home accepts shorter ones because it limits
+  login attempts, and `just admin` can create a strong password.
 - **Sessions last 30 days** and can be ended on the server. Signing out ends
   one, and changing the account ends all of them. Open live connections notice
   this within about 15 seconds.

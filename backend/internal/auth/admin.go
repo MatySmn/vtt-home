@@ -10,8 +10,9 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// MinPasswordLength is what NIST SP 800-63B requires without a second factor.
-const MinPasswordLength = 15
+// MinPasswordLength rules out the most common passwords. It is less than the 15
+// characters of NIST SP 800-63B, because login attempts are limited.
+const MinPasswordLength = 10
 
 var (
 	ErrNoUsername    = errors.New("the username is empty")
