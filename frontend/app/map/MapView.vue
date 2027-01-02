@@ -10,6 +10,7 @@ import { createRenderer } from './renderer'
 import type { Renderer } from './renderer'
 import { NO_INSETS, degreesToRadians, fitRect, lerpCamera, panBy, screenToWorld, usableInsets, worldToScreen, zoomAt } from './camera'
 import type { Camera, Insets } from './camera'
+import { rememberView, takeView } from './last-view'
 import { easeOut } from './motion'
 import { pluginDataKey } from '~/lib/live-state'
 import { loadTexture } from './textures'
@@ -329,14 +330,19 @@ onMounted(async () => {
     resizeObserver.observe(host)
     onScopeDispose(() => resizeObserver.disconnect())
     watch(() => props.scene?.id, async () => {
-      setCamera(props.view === 'gm' ? mapCamera() : displayCamera())
+      setCamera(props.view === 'gm' ? (props.scene && takeView(props.scene)) ?? mapCamera() : displayCamera())
       await showMap(props.scene)
     }, { immediate: true })
     if (props.view === 'display') {
       watch([() => props.scene?.frame, () => props.scene?.rotation], () => easeTo(displayCamera()), { deep: true })
     }
     else {
-      watch(() => props.scene?.rotation, () => easeTo(mapCamera()))
+      watch([() => props.scene?.id, () => props.scene?.rotation], ([sceneId], [previousId]) => {
+        // Another scene already has its camera.
+        if (sceneId === previousId) {
+          easeTo(mapCamera())
+        }
+      })
       watch([activeTool, () => props.scene?.id], ([tool], [previous]) => {
         // Tools also start over for another scene, so nothing of the last one stays.
         toolRun++
@@ -367,6 +373,9 @@ onBeforeUnmount(() => {
   removeMap()
   renderer?.destroy()
   if (editor.map === api) {
+    if (props.scene) {
+      rememberView(props.scene.id, inputCamera())
+    }
     editor.map = null
   }
 })
