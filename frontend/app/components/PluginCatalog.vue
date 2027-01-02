@@ -271,7 +271,7 @@ function add(pluginId: string) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     gap: var(--space-4);
-    height: calc(100vh - 190px);
+    height: calc(100vh - 234px);
   }
 
   .side {
