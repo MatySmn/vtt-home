@@ -14,8 +14,8 @@ add dice, bonuses, advantage and disadvantage. They are 5E compatible.
 - **Turn order** at the edge of the screen, for the game master and on the shared
   display. The token whose turn it is glows on the map.
 - **Token options:** add selected tokens to the fight by right click.
-- **Token settings:** give a token in the list its initiative, so it does not
-  have to be entered for each fight.
+- **Token settings:** with the D&D rules, save the initiative bonus of a token in
+  the list, so it does not have to be entered for each fight.
 - **Keys:** `N` for the next turn, `Shift` + `N` for the previous one.
 
 ## Settings
@@ -23,7 +23,6 @@ add dice, bonuses, advantage and disadvantage. They are 5E compatible.
 | Setting | Options | Default |
 |---|---|---|
 | D&D rules | On, off | Off |
-| Initiative of monsters (D&D rules) | Roll, fixed score (10 + bonus) | Roll |
 | Roll for monsters without a value (D&D rules) | On, off | On |
 | Take part from the start | Only players, everyone, no one | Only players |
 | Equal initiative | Chance decides, players first, monsters first, game master decides | Chance decides |

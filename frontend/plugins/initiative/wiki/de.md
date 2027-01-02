@@ -17,8 +17,6 @@ Zeigt allen am Tisch, wer im Kampf gerade dran ist. Schalte das Plugin in der Sp
 
 Eine Gruppe wie 1a bis 1d ist gemeinsam dran. Vor dem Kampf trennst du sie mit einem Klick auf ihre Nummer.
 
-Damit ein Token seine Initiative schon mitbringt, trag sie in der Token-Liste unter **Weitere Aktionen** (<UiIcon icon="more" />) → **Einstellungen** ein.
-
 ## Im Kampf {#fight}
 
 Die Reihenfolge steht am Rand, bei dir und auf dem gemeinsamen Bildschirm. Vorne steht, wer dran ist, und der Token leuchtet auf der Karte.
@@ -30,7 +28,7 @@ Die Reihenfolge steht am Rand, bei dir und auf dem gemeinsamen Bildschirm. Vorne
 
 ## D&D-Regeln {#dnd}
 
-Mit der Einstellung **D&D-Regeln** wird gewürfelt: ein W20 (<UiIcon :icon="d20" />) und das **Initiative-Plus** des Tokens. Monster würfelt die App beim Start aus. Was die Spieler am Tisch würfeln, trägst du ein.
+Mit der Einstellung **D&D-Regeln** wird gewürfelt: ein W20 (<UiIcon :icon="d20" />) und das **Initiative-Plus** des Tokens. Das Plus wird in der Token-Liste unter **Weitere Aktionen** (<UiIcon icon="more" />) → **Einstellungen** gespeichert. Monster würfelt die App beim Start aus. Was die Spieler am Tisch würfeln, trägst du ein.
 
 - **Vorteil** (<UiIcon :icon="advantage" />) und **Nachteil** (<UiIcon :icon="disadvantage" />): Von zwei Würfeln zählt der höhere oder der niedrigere.
 - **Überrascht**: Nachteil für alle Monster.
@@ -47,4 +45,3 @@ In der Spielrunde unter **Einstellungen** → **Plugins**.
 | **Gruppen sind gemeinsam dran** | Ausgeschaltet ist jeder Token einzeln dran. |
 | **Reihenfolge auf dem gemeinsamen Bildschirm** | Oben, unten oder gar nicht. |
 | **Größe auf dem gemeinsamen Bildschirm** | Größer, wenn die Spieler weiter weg sitzen. |
-| **Initiative der Monster** | Nur mit D&D-Regeln: würfeln, oder immer 10 + Initiative-Plus. |

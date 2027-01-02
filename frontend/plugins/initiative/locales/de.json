@@ -20,7 +20,6 @@
   "actTogether": "Gemeinsam dran",
   "rollMonsters": "Auswürfeln",
   "rerollMonsters": "Neu würfeln",
-  "fillMonsters": "Ausfüllen",
   "surprised": "Überrascht",
   "surprisedHint": "Nachteil für alle Monster",
   "count20": "Initiative 20",
@@ -38,11 +37,6 @@
   "settings": {
     "dnd": "D&D-Regeln",
     "dndHint": "Würfeln mit W20 und Initiative-Plus, Vorteil und Nachteil, Initiative 20.",
-    "monsters": "Initiative der Monster",
-    "monstersOptions": {
-      "roll": "Auswürfeln",
-      "fixed": "Fester Wert (10 + Plus)"
-    },
     "fill": "Monster ohne Wert automatisch auswürfeln",
     "auto": "Von Anfang an dabei",
     "autoOptions": {

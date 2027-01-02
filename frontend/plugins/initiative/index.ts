@@ -35,7 +35,6 @@ export const initiative: Plugin = {
   messages: { de, en },
   settings: [
     onOff('dnd', false, true),
-    { ...choice('monsters', ['roll', 'fixed']), under: 'dnd' },
     { ...onOff('fill', true), under: 'dnd' },
     choice('auto', ['players', 'all', 'none']),
     choice('ties', ['random', 'players', 'monsters', 'ask']),
