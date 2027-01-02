@@ -181,6 +181,23 @@ describe('a running fight', () => {
     expect(current()).toBe('Goblin 2')
   })
 
+  it('leaves out whoever has no value any more', () => {
+    initiative.setTotal(row('Wolf 1a'), null)
+    expect(order()).toEqual(['Bram', 'Goblin 2'])
+    expect(scores()['Wolf 1a']).toBeNull()
+  })
+
+  it('goes on when an older version took the scores from elsewhere', () => {
+    const entries = JSON.parse('{ "Bram": {}, "group-1": { "roll": { "fixed": true } } }')
+    sceneData.value = { ...sceneData.value, entries: { ...sceneData.value!.entries, ...entries } }
+    expect(scores()).toEqual({ 'Bram': 15, 'Wolf 1a': 12, 'Goblin 2': 5 })
+    initiative.setTotal(row('Goblin 2'), 13)
+    expect(order()).toEqual(['Bram', 'Goblin 2', 'Wolf 1a'])
+    initiative.end()
+    sceneData.value = { entries }
+    expect(scores()).toEqual({ 'Bram': null, 'Wolf 1a': null, 'Goblin 2': null })
+  })
+
   it('forgets everything about the fight at its end, but not about the tokens', () => {
     initiative.setAbility('Wolf', { bonus: 3 })
     initiative.end()
