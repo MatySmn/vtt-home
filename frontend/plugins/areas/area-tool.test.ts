@@ -99,6 +99,17 @@ describe('the handle', () => {
     expect(drag([405, 300], [600, 300])).toBe(false)
   })
 
+  it('belongs to the selected area, even if another one lies under the mouse', () => {
+    const small = placeCircle(300, 300)
+    startPlacing('circle')
+    drag([200, 300], [400, 300])
+    const large = selectedId.value
+    areaTool.onHover!(pointer(320, 300), map)
+    expect(hoveredId.value).toBe(small)
+    drag([400, 300], [500, 300])
+    expect(areasOn(map)).toMatchObject([{ id: small, size: 1 }, { id: large, size: 3 }])
+  })
+
   it('keeps the size when it is only clicked', () => {
     startPlacing('circle')
     const drawing = areaTool.onPointerDown!(pointer(300, 300, true), map)!
@@ -141,6 +152,31 @@ describe('with a shape', () => {
     startPlacing('cone')
     areaTool.onContextMenu!(pointer(300, 300), map)
     expect([placing.value, selectedId.value, draft.value]).toEqual([false, null, null])
+  })
+})
+
+describe('a key during a drag', () => {
+  it('stops placing with Escape', () => {
+    startPlacing('circle')
+    const drawing = areaTool.onPointerDown!(pointer(300, 300), map)!
+    drawing.move(pointer(400, 300))
+    press('Escape')
+    drawing.move(pointer(500, 300))
+    expect(draft.value).toBeNull()
+    drawing.end(pointer(500, 300))
+    expect(areasOn(map)).toEqual([])
+  })
+
+  it('deletes the area for good', () => {
+    placeCircle(300, 300)
+    const resizing = areaTool.onPointerDown!(pointer(400, 300), map)!
+    resizing.move(pointer(500, 300))
+    press('Delete')
+    expect(draft.value).toBeNull()
+    resizing.end(pointer(600, 300))
+    expect(areasOn(map)).toEqual([])
+    placeCircle(300, 300)
+    expect(areasOn(map)).toHaveLength(1)
   })
 })
 

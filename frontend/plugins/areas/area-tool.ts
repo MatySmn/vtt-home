@@ -14,6 +14,8 @@ const CLICK_TOLERANCE_PX = 4
 
 /** The map takes the hover away before each press. This is the area whose handle showed until then. */
 let hoveredBeforePress: string | null = null
+/** Whether a key has ended the drag, although the mouse is still pressed. */
+let isDragOver = false
 
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 const isClick = (from: MapPointer, to: MapPointer) => distance(from.screen, to.screen) <= CLICK_TOLERANCE_PX
@@ -21,7 +23,7 @@ const isClick = (from: MapPointer, to: MapPointer) => distance(from.screen, to.s
 /** The area whose handle shows and is close to the pointer. */
 function grabbedByHandle(pointer: MapPointer, map: MapApi, hovered: string | null): Area | undefined {
   const { grid } = map.scene!
-  return areasOn(map).find(area => (area.id === selectedId.value || area.id === hovered)
+  return areasOn(map).find(area => area.id === (selectedId.value ?? hovered)
     && distance(map.worldToScreen(areaHandle(area, grid)), pointer.screen) <= GRAB_DISTANCE_PX)
 }
 
@@ -34,11 +36,18 @@ function waitingArea(pointer: MapPointer, map: MapApi): Area {
 }
 
 function dragWith(area: (pointer: MapPointer) => Area, end: (pointer: MapPointer) => void): PointerDrag {
+  isDragOver = false
   return {
-    move: p => (draft.value = { area: area(p), waiting: false }),
+    move: (p) => {
+      if (!isDragOver) {
+        draft.value = { area: area(p), waiting: false }
+      }
+    },
     end: (p) => {
       draft.value = null
-      end(p)
+      if (!isDragOver) {
+        end(p)
+      }
     },
     cancel: () => (draft.value = null),
   }
@@ -122,10 +131,13 @@ function onHover(pointer: MapPointer | null, map: MapApi) {
 
 function onKeyDown(event: KeyboardEvent, map: MapApi): boolean {
   if ((event.key === 'Delete' || event.key === 'Backspace') && selectedId.value) {
+    isDragOver = true
+    draft.value = null
     removeArea(map, selectedId.value)
     return true
   }
   if (event.key === 'Escape') {
+    isDragOver = true
     stepBack()
     return true
   }
