@@ -28,8 +28,13 @@ export interface Plugin extends Feature {
   description: string
   /** Translation key of two or three sentences: how it works. */
   about: string
-  /** Translation keys of the parts that have to be switched on, such as the rules of a game system. */
-  extensions?: { name: string, description: string }[]
+  /** Parts that have to be switched on, such as the rules of a game system. The name and description are translation keys. */
+  extensions?: {
+    /** The key of the switch. Settings under it belong to the extension. */
+    setting: string
+    name: string
+    description: string
+  }[]
   /** Address of preview.svg, a drawing in 16:9 of the plugin in use. */
   preview: string
 }
@@ -46,6 +51,7 @@ export type SettingDefinition = SwitchSetting | ChoiceSetting
 interface SettingBase {
   key: string
   label: string
+  /** One sentence on what it does. The app lists the options itself. */
   description?: string
   /** The key of a switch of the same plugin. The setting only shows up while that is on. */
   under?: string

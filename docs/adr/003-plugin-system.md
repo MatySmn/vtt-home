@@ -28,9 +28,9 @@ vtt-home consists of a small core and plugins.
   its purpose, a picture and a short explanation.
 - The settings page only lists the plugins a campaign has added, each with its
   own settings. The core's own settings appear there in the same way.
-- Every plugin has its own README. It states the plugin's purpose in one or
-  two sentences, what it adds (tools, settings, parts of the interface) and
-  which other plugins it depends on.
+- Every plugin has its own README with its purpose, how it works, its extensions
+  and its settings. Catalog, wiki page and README describe a plugin in the same
+  order, see [Describing a plugin](../plugin-description.md).
 - Plugins that ship with vtt-home live in `frontend/plugins/<plugin-id>/`,
   together with their README. The main README lists them and links to each one.
   `frontend/app/plugins/` is not used for them, because Nuxt loads the files in

@@ -37,16 +37,15 @@
   "tieTitle": "Tie at {score}",
   "tieText": "Who goes first?",
   "settings": {
-    "dnd": "D&D rules",
-    "dndHint": "Rolling a d20 with an initiative bonus, advantage and disadvantage, initiative 20.",
-    "fill": "Roll for monsters without a value",
     "auto": "Take part from the start",
+    "autoHint": "Sets who takes part in the fight automatically.",
     "autoOptions": {
       "players": "Only players",
       "all": "Everyone",
       "none": "No one"
     },
     "ties": "Equal initiative",
+    "tiesHint": "Sets who goes first when the numbers are equal.",
     "tiesOptions": {
       "random": "Chance decides",
       "players": "Players first",
@@ -54,20 +53,28 @@
       "ask": "Game master decides"
     },
     "groups": "Groups act together",
-    "groupsHint": "One initiative for all with the same number, for example 1a to 1d.",
+    "groupsHint": "Gives all tokens of a group, for example 1a to 1d, one shared initiative.",
     "display": "Order on the shared display",
+    "displayHint": "Sets where the players see the order.",
     "displayOptions": {
       "top": "Top",
       "bottom": "Bottom",
       "hidden": "Do not show"
     },
-    "size": "Size on the shared display",
+    "size": "Size of the order on the shared display",
+    "sizeHint": "Sets how large the order is for the players.",
     "sizeOptions": {
       "small": "Small",
       "medium": "Medium",
       "large": "Large"
     },
     "round": "Show the round",
-    "highlight": "Highlight the token whose turn it is"
+    "roundHint": "Shows in the order which round it is.",
+    "highlight": "Highlight the token whose turn it is",
+    "highlightHint": "Makes the token whose turn it is glow on the map.",
+    "dnd": "D&D rules",
+    "dndHint": "Uses the rules of D&D for the initiative.",
+    "fill": "Roll for monsters without a value",
+    "fillHint": "Rolls for monsters that have no initiative yet when the fight starts, or that join later."
   }
 }

@@ -17,14 +17,15 @@ const choice = (key: string, values: string[]) => ({
   key,
   type: 'choice' as const,
   label: text(`settings.${key}`),
+  description: text(`settings.${key}Hint`),
   options: values.map(value => ({ value, label: text(`settings.${key}Options.${value}`) })),
   default: values[0]!,
 })
-const onOff = (key: string, isOn: boolean, hint = false) => ({
+const onOff = (key: string, isOn: boolean) => ({
   key,
   type: 'boolean' as const,
   label: text(`settings.${key}`),
-  description: hint ? text(`settings.${key}Hint`) : undefined,
+  description: text(`settings.${key}Hint`),
   default: isOn,
 })
 
@@ -35,19 +36,19 @@ export const initiative: Plugin = {
   description: text('description'),
   icon: d20,
   about: text('about'),
-  extensions: [{ name: text('settings.dnd'), description: text('dnd') }],
+  extensions: [{ setting: 'dnd', name: text('settings.dnd'), description: text('dnd') }],
   preview,
   messages: { de, en },
   settings: [
-    onOff('dnd', false, true),
-    { ...onOff('fill', true), under: 'dnd' },
     choice('auto', ['players', 'all', 'none']),
     choice('ties', ['random', 'players', 'monsters', 'ask']),
-    onOff('groups', true, true),
+    onOff('groups', true),
     choice('display', ['top', 'bottom', 'hidden']),
     choice('size', ['small', 'medium', 'large']),
     onOff('round', true),
     onOff('highlight', true),
+    onOff('dnd', false),
+    { ...onOff('fill', true), under: 'dnd' },
   ],
   setup({ addPanel, addOverlay, addHighlight, addTokenAction, addTokenSetting }) {
     addPanel({ id, order: 30, icon: d20, label: text('name'), component: InitiativePanel })

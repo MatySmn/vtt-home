@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { WikiHit } from '~/lib/wiki'
+import type { WikiHit, WikiSection } from '~/lib/wiki'
 import { loadArticle, loadPages, PLUGIN_PAGES, WIKI_ICONS, WIKI_PAGES } from '~/wiki'
+import { settingsText } from '~/wiki/settings'
 
 const { t, locale } = useI18n()
 const { optionalPlugins } = usePlugins()
@@ -15,6 +16,13 @@ async function load(language: string) {
 }
 
 const content = shallowRef(await load(locale.value))
+
+/** With the settings of each plugin, which WikiSettings shows on its page. */
+const searchable = computed(() => content.value.pages.map((page) => {
+  const plugin = optionalPlugins.value.find(({ id }) => id === page.id)
+  const withSettings = (section: WikiSection) => (plugin && section.anchor === 'settings' ? { ...section, text: settingsText(plugin, t) } : section)
+  return { ...page, sections: page.sections.map(withSettings) }
+}))
 const title = computed(() => content.value.pages.find(page => page.id === pageId)?.title)
 
 /** The core first, then the plugins under a heading of their own. */
@@ -116,7 +124,7 @@ useHead({ title: () => [title.value, t('wiki.title'), 'vtt-home'].filter(Boolean
           <span class="name">vtt-home <span class="wiki">{{ t('wiki.title') }}</span></span>
         </NuxtLink>
       </div>
-      <WikiSearch :pages="content.pages" @open="openHit" />
+      <WikiSearch :pages="searchable" @open="openHit" />
       <div class="end">
         <UiButton to="/" variant="ghost" class="home">
           {{ t('campaigns.title') }}
@@ -350,8 +358,8 @@ useHead({ title: () => [title.value, t('wiki.title'), 'vtt-home'].filter(Boolean
 }
 
 .article :deep(h3) {
-  margin: var(--space-6) 0 var(--space-1);
-  font-size: 16px;
+  margin: 28px 0 var(--space-2);
+  font-size: 18px;
 }
 
 .article :deep(p),
@@ -393,6 +401,14 @@ useHead({ title: () => [title.value, t('wiki.title'), 'vtt-home'].filter(Boolean
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: 600;
+}
+
+.article :deep(img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 1px var(--color-border);
 }
 
 .article :deep(strong) {

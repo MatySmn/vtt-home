@@ -225,7 +225,11 @@
     "search": "Search the wiki",
     "contents": "Contents",
     "notFound": "This wiki page doesn't exist.",
-    "toStart": "Go to the wiki"
+    "toStart": "Go to the wiki",
+    "pluginSettings": "The plugin is added and set up in the campaign under {settings} → {plugins}. The default of each setting is highlighted.",
+    "on": "On",
+    "off": "Off",
+    "default": "Default"
   },
   "connection": {
     "reconnecting": "Connection lost. Reconnecting…",

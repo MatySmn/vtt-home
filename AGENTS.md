@@ -22,6 +22,9 @@ Pages are short: what the feature is for, the steps, settings and keys, nothing
 the app already makes clear. Bold text is only for names of buttons and
 settings, written as in the app.
 
+The texts of a plugin in the catalog, in the wiki and in its README follow
+[Describing a plugin](docs/plugin-description.md).
+
 ## Pull requests
 
 Titles and descriptions are written in English. A pull request covers one

@@ -1,47 +1,43 @@
 <script setup lang="ts">
 import UiIcon from '~/components/UiIcon.vue'
+import WikiSettings from '~/components/WikiSettings.vue'
 import { advantage, d20, disadvantage } from '../icons'
 </script>
 
 # Initiative
 
-Shows everyone at the table whose turn it is in a fight. The plugin is added in the campaign under **Settings** → **Plugins**.
+The plugin runs the initiative of a fight. It shows everyone at the table whose turn it is and who comes next.
 
-## Start a fight {#start}
+![A map with tokens, and the turn order above it](../preview.svg)
 
-Open **Initiative** (<UiIcon :icon="d20" />) on the right.
+## How it works {#how}
 
-1. Player characters already take part. Add monsters under **Not in the fight** with a click.
-2. Enter the initiative of everyone. The highest number goes first.
-3. Click **Start the fight**.
+Another tab appears on the right, next to **Scenes** and **Tokens**: **Initiative** (<UiIcon :icon="d20" />). It shows who takes part in the fight. Player characters take part automatically. Monsters are listed below under **Not in the fight** and are added with a click (<UiIcon icon="plus" />).
 
-A group such as 1a to 1d acts together. Before the fight, click its number to split it.
+The initiative of every fighter is entered there. After **Start the fight**, the fighter with the highest number goes first, and the others follow in descending order.
 
-## During the fight {#fight}
+A group, such as 1a to 1d, shares one initiative and acts together. Before the fight, a click on its number splits it. Each of its tokens then acts on its own.
 
-The order is at the edge, in your view and on the shared display. Whoever is up comes first, and the token glows on the map.
+### During the fight
 
-| Key | Effect |
-| --- | --- |
-| <kbd>N</kbd> | The next one is up. |
-| <kbd>Shift</kbd> + <kbd>N</kbd> | One step back. |
+The order appears at the edge of the screen. In the game master's view, it is at the top. On the shared display, it is at the top or at the bottom, depending on the setting. Whoever is up comes first, and the token glows on the map.
 
-## D&D rules {#dnd}
+The arrows before and after the order go back or on by one turn. The keys <kbd>N</kbd> (on) and <kbd>Shift</kbd> + <kbd>N</kbd> (back) do the same. Fighters who join later take their place as soon as their initiative is entered.
 
-The setting **D&D rules** adds dice: a d20 (<UiIcon :icon="d20" />) plus the **Initiative bonus** of the token. The bonus is saved in the token list under **More actions** (<UiIcon icon="more" />) → **Settings**. The app rolls for monsters at the start. You enter what the players roll at the table.
+## Extensions {#extensions}
 
-- **Advantage** (<UiIcon :icon="advantage" />) and **Disadvantage** (<UiIcon :icon="disadvantage" />): of two dice, the higher or the lower one counts.
-- **Surprised**: disadvantage for all monsters.
-- **Initiative 20**: a turn of its own at 20, for example for the surroundings.
+The plugin can be adapted to certain game systems. So far, it supports the D&D rules. They are switched on in the settings of the plugin.
+
+### D&D rules
+
+The initiative of the monsters can be rolled: one by one with the die (<UiIcon :icon="d20" />) next to the fighter, or with **Roll all** for all that have no value yet. Monsters without a value are rolled automatically at the start of the fight. The game master enters what the players roll at the table.
+
+The **Initiative bonus** is added to the roll of the d20. It is saved with the token in the token list. If the wolf has +2 there, this applies to every wolf on the map, also in later fights. It can be changed in the **Initiative** tab, or in the token list under **More actions** (<UiIcon icon="more" />) → **Settings**.
+
+With **Advantage** (<UiIcon :icon="advantage" />), the higher of two rolls counts, with **Disadvantage** (<UiIcon :icon="disadvantage" />) the lower one. Both are set for each fighter. **Surprised** gives all monsters disadvantage at once.
+
+**Initiative 20** adds a turn at 20 to the order, for example for events in the surroundings.
 
 ## Settings {#settings}
 
-In the campaign under **Settings** → **Plugins**.
-
-| Setting | Effect |
-| --- | --- |
-| **Take part from the start** | Who fights without being added. |
-| **Equal initiative** | Who goes first when the numbers are equal. |
-| **Groups act together** | When off, every token acts on its own. |
-| **Order on the shared display** | Top, bottom or not at all. |
-| **Size on the shared display** | Larger when the players sit further away. |
+<WikiSettings plugin="initiative" />

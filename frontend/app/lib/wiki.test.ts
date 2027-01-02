@@ -8,7 +8,11 @@ import UiIcon from '~/components/UiIcon.vue'
 
 # Raster
 
-Sagt, wo die **Felder** liegen. Öffne es mit <UiIcon icon="grid" /> oder <kbd>G</kbd>.
+Sagt, wo die **Felder** liegen.
+
+![Ein Raster auf einer Karte](../grid.svg)
+
+Öffne es mit <UiIcon icon="grid" /> oder <kbd>G</kbd>.
 
 ## Von Hand ausrichten {#align}
 
