@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { createScene, createScenes, openNewScene, rotateScene } from '~/features/scenes/scenes'
-import { openTab, sceneTabs } from '~/features/scenes/scene-tabs'
+import { openTab, sceneToOpen } from '~/features/scenes/scene-tabs'
 import { placingCount, placingImageId, stopPlacing } from '~/features/tokens/placement'
 import { draggingFiles } from '~/lib/campaigns'
 import { scenesByName } from '~/lib/live-state'
@@ -41,8 +41,6 @@ watch(() => live.status, (status) => {
 
 const hasScenes = computed(() => Boolean(live.state && scenesByName(live.state).length))
 
-// Without a valid scene in the URL, open the first open tab. On the first visit
-// in this browser, open the live scene or else the first one.
 watch([() => live.state?.campaign.id, scene], () => {
   if (!live.state) {
     return
@@ -52,11 +50,7 @@ watch([() => live.state?.campaign.id, scene], () => {
     openTab(campaignId.value, scene.value.id, setting('core.scenes', 'tabs') as boolean)
     return
   }
-  const tabs = sceneTabs(campaignId.value).value
-  const state = live.state
-  const fallback = tabs
-    ? tabs.find(id => state.scenes[id])
-    : state.campaign.liveSceneId ?? scenesByName(state)[0]?.id
+  const fallback = sceneToOpen(live.state)
   if (fallback !== sceneId.value) {
     navigateTo(`/campaigns/${campaignId.value}${fallback ? `/${fallback}` : ''}`, { replace: true })
   }

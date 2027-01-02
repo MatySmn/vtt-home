@@ -37,9 +37,9 @@ rules. They are switched on in the settings of the plugin.
 ### D&D rules
 
 The initiative of the monsters can be rolled: one by one with the die next to
-the fighter, or for all at once with **Roll all**. Monsters without a value are
-rolled automatically at the start of the fight. The game master enters what the
-players roll at the table.
+the fighter, or with **Roll all** for all that have no value yet. Monsters
+without a value are rolled automatically at the start of the fight. The game
+master enters what the players roll at the table.
 
 The **Initiative bonus** is added to the roll of the d20. It is saved with the
 token in the token list. If the wolf has +2 there, this applies to every wolf on
