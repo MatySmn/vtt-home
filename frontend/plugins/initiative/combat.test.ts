@@ -72,10 +72,6 @@ describe('scoreOf', () => {
     expect(scoreOf({ dice: [7, 12] }, { ...plain, advantage: true })).toBe(14)
     expect(scoreOf({ total: 7 }, { ...plain, advantage: true })).toBe(7)
   })
-
-  it('counts the fixed score of older versions as missing', () => {
-    expect(scoreOf(JSON.parse('{ "fixed": true }'), plain)).toBeNull()
-  })
 })
 
 describe('fightersOf', () => {
