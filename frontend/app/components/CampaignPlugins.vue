@@ -14,7 +14,7 @@ const choosing = ref(false)
 const openIds = ref(new Set<string>())
 /** Lights up, so a new plugin is easy to find among the others. */
 const arrivedId = ref('')
-const list = ref<HTMLElement>()
+const section = ref<HTMLElement>()
 
 function toggle(pluginId: string) {
   if (!openIds.value.delete(pluginId)) {
@@ -27,19 +27,21 @@ async function add(pluginId: string) {
   openIds.value.add(pluginId)
   arrivedId.value = pluginId
   await nextTick()
-  const row = list.value?.querySelector<HTMLElement>(`[data-plugin="${pluginId}"]`)
+  const row = section.value?.querySelector<HTMLElement>(`[data-plugin="${pluginId}"]`)
   row?.querySelector('button')?.focus({ preventScroll: true })
   row?.scrollIntoView({ block: 'nearest' })
 }
 
 function remove(pluginId: string) {
+  // The button that was just used disappears. The first one adds a plugin.
+  section.value?.querySelector('button')?.focus({ preventScroll: true })
   openIds.value.delete(pluginId)
   emit('change', pluginId, { enabled: false })
 }
 </script>
 
 <template>
-  <section class="float">
+  <section ref="section" class="float">
     <div class="head">
       <h2 class="section-title heading">
         {{ t('settings.sections.plugins') }}
@@ -51,7 +53,7 @@ function remove(pluginId: string) {
     <p v-if="!added.length" class="empty">
       {{ t('catalog.empty') }}
     </p>
-    <ul v-else ref="list" class="list">
+    <ul v-else class="list">
       <li
         v-for="plugin in added"
         :key="plugin.id"
