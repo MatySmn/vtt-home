@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { cellCenter } from '~/lib/cells'
-import type { Grid, Point, Token } from '~/lib/types'
-import { areaAt, areaHandle, areaOutline, drawnTo, hitsToken, sizeLabel, snapPlace, snapStart } from './areas'
+import type { Grid, Point } from '~/lib/types'
+import { areaAt, areaHandle, drawnTo, sizeLabel, snapPlace, snapStart } from './areas'
 import type { Area } from './areas'
 
 const base = { offsetX: 10, offsetY: 20, visible: true }
@@ -12,8 +12,6 @@ const none: Grid = { ...base, type: 'none', cellWidth: 100, cellHeight: 100 }
 /** A point in cells from the top-left corner of the grid. */
 const at = (column: number, row: number, grid = square): Point => ({ x: grid.offsetX + column * grid.cellWidth, y: grid.offsetY + row * grid.cellHeight })
 const area = (changes: Partial<Area> = {}): Area => ({ id: 'a', shape: 'circle', size: 2, width: 1, direction: 0, color: '#fff', hidden: false, ...at(5, 5), ...changes })
-const token = (place: Point, size = 1): Token => ({ id: 't', sceneId: 's', imageId: 'i', name: '', ...place, size, number: null, member: null, isPlayer: false })
-const hits = (changes: Partial<Area>, place: Point, size?: number, grid = square) => hitsToken(areaOutline(area(changes), grid), token(place, size), grid)
 
 describe('snapping', () => {
   it('puts a circle on centers, corners and sides of squares', () => {
@@ -56,28 +54,6 @@ describe('drawing', () => {
   })
 })
 
-describe('hitsToken', () => {
-  it('needs half of the cell', () => {
-    const line = { shape: 'line', size: 4, ...at(1, 2) } as const
-    expect(hits(line, at(1.5, 2.5))).toBe(true)
-    expect(hits({ ...line, width: 0.9 }, at(1.5, 2.5))).toBe(false)
-    expect(hits(line, at(5.5, 2.5))).toBe(false)
-  })
-
-  it('needs only one cell of a large token', () => {
-    const small = { shape: 'square', size: 1, ...at(1.5, 1.5) } as const
-    expect(hits(small, at(2, 2), 2)).toBe(true)
-    expect(hits(small, at(3, 2), 2)).toBe(false)
-  })
-
-  it('works with hexagons and without a grid', () => {
-    const center = cellCenter(hex, { a: 3, b: 2 })
-    const neighbor = cellCenter(hex, { a: 4, b: 2 })
-    expect([center, neighbor].map(place => hits({ size: 0.6, ...center }, place, 1, hex))).toEqual([true, false])
-    expect([120, 210].map(x => hits({ size: 1, x: 100, y: 100 }, { x, y: 100 }, 1, none))).toEqual([true, false])
-  })
-})
-
 describe('areaAt', () => {
   it('finds the small area inside the large one', () => {
     const areas = [area({ id: 'small', size: 1 }), area({ id: 'large', size: 4 })]
@@ -88,10 +64,8 @@ describe('areaAt', () => {
 })
 
 describe('sizeLabel', () => {
-  it('converts cells to the unit and writes numbers as the language does', () => {
-    const label = (shape: Area['shape'], unit: string, language: string) => sizeLabel(area({ shape, size: 3 }), unit, language, key => key)
-    expect(label('circle', 'feet', 'en')).toBe('15 units.feet')
-    expect(label('square', 'meters', 'de')).toBe('4,5 × 4,5 units.meters')
-    expect(label('line', 'cells', 'en')).toBe('3 × 1 units.cells')
+  it('names both sides where they matter', () => {
+    const label = (shape: Area['shape']) => sizeLabel(area({ shape, size: 3 }), cells => String(cells * 5))
+    expect([label('circle'), label('square'), label('line')]).toEqual(['15', '15 × 15', '15 × 5'])
   })
 })

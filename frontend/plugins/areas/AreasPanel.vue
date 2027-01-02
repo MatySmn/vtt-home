@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { isTyping } from '~/lib/typing'
 import { COLORS, SHAPES } from './areas'
-import type { AreaStyle, Shape } from './areas'
-import { areasOn, draft, removeArea, saveArea, saveAreas, selectedId, setNextStyle, styleOfNext } from './areas-state'
+import type { AreaStyle } from './areas'
+import { areasOn, draft, nextStyle, placing, removeArea, reset, saveArea, saveAreas, selectedId, setNextStyle, startPlacing, stepBack, styleOfNext } from './areas-state'
 import * as icons from './icons'
-import SizeField from './SizeField.vue'
 
-// Sets the selected area, or how the next one looks.
+// Edits the selected area, or chooses the next one and how it looks.
 const { t } = useI18n()
 const text = (key: string) => t(`plugins.areas.${key}`)
 const dialogs = useDialogs()
@@ -17,7 +16,6 @@ const selected = computed(() => areas.value.find(area => area.id === selectedId.
 /** While an area is drawn, the fields follow it. */
 const drawn = computed(() => (draft.value?.waiting === false ? draft.value.area : undefined))
 const style = computed<AreaStyle>(() => drawn.value ?? selected.value ?? styleOfNext())
-const unit = computed(() => String(editor.map?.setting('areas', 'unit') ?? 'feet'))
 
 function change(changes: Partial<AreaStyle>) {
   if (selected.value && editor.map) {
@@ -36,15 +34,16 @@ const size = field('size')
 const width = field('width')
 const visible = computed({ get: () => !style.value.hidden, set: isVisible => change({ hidden: !isVisible }) })
 
-const shapes = computed(() => SHAPES.map(value => ({ value, label: text(`shapes.${value}`), icon: icons[value] })))
-/** Another shape is for the next area. The selected one stays as it is. */
-const shape = computed({
-  get: () => style.value.shape,
-  set: (value: Shape) => {
-    selectedId.value = null
-    setNextStyle({ shape: value })
-  },
-})
+/** Without a shape, the tool edits what is on the map. */
+const modes = computed(() => [
+  { label: text('edit'), icon: 'select' as const, active: !placing.value, choose: reset },
+  ...SHAPES.map(shape => ({
+    label: text(`shapes.${shape}`),
+    icon: icons[shape],
+    active: placing.value && nextStyle.shape === shape,
+    choose: () => startPlacing(shape),
+  })),
+])
 
 async function removeAll() {
   const confirmed = await dialogs.confirm({
@@ -64,53 +63,47 @@ function onDelete(event: KeyboardEvent) {
   }
 }
 
-function onEscape() {
-  if (selected.value) {
-    selectedId.value = null
-  }
-  else {
-    editor.toolId = 'select'
-  }
-}
 </script>
 
 <template>
-  <GmToolCard :title="text('name')" wiki="areas" @keydown.esc="onEscape" @keydown.delete="onDelete">
+  <GmToolCard :title="text('name')" wiki="areas" @keydown.esc="stepBack" @keydown.delete="onDelete">
     <div class="shapes" role="group" :aria-label="text('shape')">
       <button
-        v-for="option in shapes"
-        :key="option.value"
+        v-for="mode in modes"
+        :key="mode.label"
         type="button"
         class="shape press"
-        :aria-pressed="shape === option.value"
-        :aria-label="option.label"
-        :title="option.label"
-        @click="shape = option.value"
+        :aria-pressed="mode.active"
+        :aria-label="mode.label"
+        :title="mode.label"
+        @click="mode.active ? reset() : mode.choose()"
       >
-        <UiIcon :icon="option.icon" :size="19" />
+        <UiIcon :icon="mode.icon" :size="19" />
       </button>
     </div>
-    <SizeField v-model="size" :label="text(`sizes.${style.shape}`)" :unit="unit" />
-    <SizeField v-if="style.shape === 'line'" v-model="width" :label="text('width')" :unit="unit" />
-    <div class="colors" role="radiogroup" :aria-label="text('color')">
-      <button
-        v-for="option in COLORS"
-        :key="option.id"
-        type="button"
-        role="radio"
-        class="color press"
-        :aria-checked="style.color === option.color"
-        :aria-label="text(`colors.${option.id}`)"
-        :title="text(`colors.${option.id}`)"
-        :style="{ '--color': option.color }"
-        @click="change({ color: option.color })"
-      />
-    </div>
-    <UiSwitch v-model="visible" :label="text('visible')" />
+    <template v-if="placing || selected">
+      <LengthField v-model="size" :label="text(`sizes.${style.shape}`)" />
+      <LengthField v-if="style.shape === 'line'" v-model="width" :label="text('width')" />
+      <div class="colors" role="radiogroup" :aria-label="text('color')">
+        <button
+          v-for="option in COLORS"
+          :key="option.id"
+          type="button"
+          role="radio"
+          class="color press"
+          :aria-checked="style.color === option.color"
+          :aria-label="text(`colors.${option.id}`)"
+          :title="text(`colors.${option.id}`)"
+          :style="{ '--color': option.color }"
+          @click="change({ color: option.color })"
+        />
+      </div>
+      <UiSwitch v-model="visible" :label="text('visible')" />
+    </template>
     <UiButton v-if="selected" icon="trash" block @click="removeArea(editor.map!, selected.id)">
       {{ text('delete') }}
     </UiButton>
-    <UiButton v-else icon="trash" variant="ghost" block :disabled="!areas.length" @click="removeAll">
+    <UiButton v-else-if="!placing && areas.length" icon="trash" variant="ghost" block @click="removeAll">
       {{ text('deleteAll') }}
     </UiButton>
   </GmToolCard>
@@ -119,7 +112,7 @@ function onEscape() {
 <style scoped>
 .shapes {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   padding: 2px;
   border: 1px solid #000;
   border-radius: var(--radius-md);

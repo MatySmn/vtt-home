@@ -2,7 +2,7 @@ import type { Point } from '~/lib/types'
 import type { MapApi, MapPointer, MapTool, PointerDrag } from '~/plugin-api/types'
 import { areaAt, areaHandle, drawnTo, snapPlace, snapStart } from './areas'
 import type { Area } from './areas'
-import { areasOn, draft, hoveredId, PLUGIN_ID, removeArea, reset, saveArea, selectedId, setNextStyle, styleOfNext } from './areas-state'
+import { areasOn, draft, hoveredId, placing, PLUGIN_ID, removeArea, reset, saveArea, selectedId, setNextStyle, stepBack, styleOfNext } from './areas-state'
 import AreasPanel from './AreasPanel.vue'
 import { areasIcon } from './icons'
 
@@ -61,40 +61,29 @@ function move(area: Area, pointer: MapPointer, map: MapApi): PointerDrag {
   })
 }
 
-/** Dragging draws an area, a click places one of the size in the panel. */
+/** Dragging draws an area, a click places one of the size in the panel. Then it can be edited. */
 function draw(pointer: MapPointer, map: MapApi): PointerDrag {
   const { grid } = map.scene!
   const waiting = waitingArea(pointer, map)
   const start = pointer.altKey ? pointer.world : snapStart(pointer.world, waiting, grid)
-  const wasSelected = selectedId.value !== null
-  selectedId.value = null
-  draft.value = wasSelected ? null : { area: waiting, waiting: false }
+  draft.value = { area: waiting, waiting: false }
   const isClick = (p: MapPointer) => distance(p.screen, pointer.screen) <= CLICK_TOLERANCE_PX
-  const drawn = (p: MapPointer) => drawnTo(waiting, start, p.world, grid, p.altKey || grid.type === 'none')
-  return {
-    move: (p) => {
-      if (!isClick(p)) {
-        draft.value = { area: drawn(p), waiting: false }
-      }
-    },
-    end: (p) => {
-      draft.value = null
-      if (!isClick(p)) {
-        const area = drawn(p)
-        setNextStyle(area.shape === 'circle' ? { size: area.size } : { size: area.size, direction: area.direction })
-        saveArea(map, area)
-      }
-      else if (!wasSelected) {
-        saveArea(map, waiting)
-      }
-    },
-    cancel: () => (draft.value = null),
-  }
+  const drawn = (p: MapPointer) => (isClick(p) ? waiting : drawnTo(waiting, start, p.world, grid, p.altKey || grid.type === 'none'))
+  return dragWith(drawn, (p) => {
+    const area = drawn(p)
+    setNextStyle(area.shape === 'circle' ? { size: area.size } : { size: area.size, direction: area.direction })
+    saveArea(map, area)
+    placing.value = false
+    selectedId.value = area.id
+  })
 }
 
 function onPointerDown(pointer: MapPointer, map: MapApi): PointerDrag | void {
   if (!map.scene) {
     return
+  }
+  if (placing.value) {
+    return draw(pointer, map)
   }
   const grabbed = grabbedByHandle(pointer, map)
   if (grabbed) {
@@ -102,17 +91,23 @@ function onPointerDown(pointer: MapPointer, map: MapApi): PointerDrag | void {
     return resize(grabbed, map)
   }
   const area = areaAt(areasOn(map), pointer.world, map.scene.grid)
-  return area ? move(area, pointer, map) : draw(pointer, map)
+  if (area) {
+    return move(area, pointer, map)
+  }
+  selectedId.value = null
 }
 
 function onHover(pointer: MapPointer | null, map: MapApi) {
   if (!pointer || !map.scene) {
     draft.value = null
+    hoveredId.value = null
     return
   }
-  const area = grabbedByHandle(pointer, map) ?? areaAt(areasOn(map), pointer.world, map.scene.grid)
-  hoveredId.value = area?.id ?? null
-  draft.value = area || selectedId.value ? null : { area: waitingArea(pointer, map), waiting: true }
+  if (placing.value) {
+    draft.value = { area: waitingArea(pointer, map), waiting: true }
+    return
+  }
+  hoveredId.value = (grabbedByHandle(pointer, map) ?? areaAt(areasOn(map), pointer.world, map.scene.grid))?.id ?? null
 }
 
 function onKeyDown(event: KeyboardEvent, map: MapApi): boolean {
@@ -121,12 +116,7 @@ function onKeyDown(event: KeyboardEvent, map: MapApi): boolean {
     return true
   }
   if (event.key === 'Escape') {
-    if (selectedId.value) {
-      selectedId.value = null
-    }
-    else {
-      useEditorStore().toolId = 'select'
-    }
+    stepBack()
     return true
   }
   return false
@@ -145,8 +135,9 @@ export const areaTool: MapTool = {
   onPointerDown,
   onHover,
   onContextMenu(pointer, map) {
-    selectedId.value = map.scene ? areaAt(areasOn(map), pointer.world, map.scene.grid)?.id ?? null : null
-    draft.value = null
+    const area = map.scene && !placing.value ? areaAt(areasOn(map), pointer.world, map.scene.grid) : undefined
+    reset()
+    selectedId.value = area?.id ?? null
   },
   onKeyDown,
 }

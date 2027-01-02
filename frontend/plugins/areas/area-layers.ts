@@ -2,12 +2,13 @@ import { Container, Graphics, Text } from 'pixi.js'
 import { tokensOfScene } from '~/lib/live-state'
 import { cellPitch } from '~/lib/cells'
 import { themeColor } from '~/map/colors'
+import { hitsToken } from '~/map/coverage'
 import { drawHandle } from '~/map/handles'
 import type { MapApi, MapLayer } from '~/plugin-api/types'
-import { areaHandle, areaOutline, hitsToken, sizeLabel } from './areas'
+import { areaHandle, areaOutline, sizeLabel } from './areas'
 import type { Area } from './areas'
 import { AREA_TOOL_ID } from './area-tool'
-import { areasOn, draft, hoveredId, PLUGIN_ID, selectedId } from './areas-state'
+import { areasOn, draft, hoveredId, selectedId } from './areas-state'
 
 const INK = 0x000000
 const HIDDEN_ALPHA = 0.5
@@ -113,14 +114,14 @@ export const areaHelperLayer: MapLayer = {
   space: 'screen',
   create(map) {
     const editor = useEditorStore()
-    const { $i18n } = useNuxtApp()
+    const { unit, format } = useCellSize()
     const graphics = new Graphics()
     const label = new Text({ text: '', style: { fontFamily: 'Signika Variable', fontSize: 13, fontWeight: '600' } })
     const container = new Container({ children: [graphics, label] })
 
     const drawLabel = (area: Area) => {
       const { x, y } = map.worldToScreen(areaHandle(area, map.scene!.grid))
-      label.text = sizeLabel(area, String(map.setting(PLUGIN_ID, 'unit')), $i18n.locale.value, key => $i18n.t(`plugins.${PLUGIN_ID}.${key}`))
+      label.text = `${sizeLabel(area, format)} ${unit.value}`
       label.style.fill = themeColor('espresso-50')
       label.visible = true
       const width = label.width + 2 * LABEL_PADDING_PX
@@ -154,7 +155,7 @@ export const areaHelperLayer: MapLayer = {
     }
 
     watch(
-      () => [editor.toolId, map.scene?.grid, map.scene && areasOn(map), draft.value, selectedId.value, hoveredId.value, $i18n.locale.value],
+      () => [editor.toolId, map.scene?.grid, map.scene && areasOn(map), draft.value, selectedId.value, hoveredId.value, unit.value],
       draw,
       { deep: true, immediate: true },
     )

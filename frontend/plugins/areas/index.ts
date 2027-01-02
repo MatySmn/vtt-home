@@ -18,14 +18,6 @@ export const areas: Plugin = {
   about: text('about'),
   preview,
   messages: { de, en },
-  settings: [{
-    key: 'unit',
-    type: 'choice',
-    label: text('settings.unit'),
-    description: text('settings.unitHint'),
-    options: ['feet', 'meters', 'cells'].map(value => ({ value, label: text(`settings.unitOptions.${value}`) })),
-    default: 'feet',
-  }],
   setup({ addTool, addLayer }) {
     addTool(areaTool)
     addLayer(areaLayer)

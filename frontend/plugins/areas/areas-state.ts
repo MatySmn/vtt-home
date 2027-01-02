@@ -22,6 +22,8 @@ export function setNextStyle({ size, ...style }: Partial<AreaStyle>) {
   }
 }
 
+/** Whether the next press places an area. Otherwise the tool edits the areas on the map. */
+export const placing = ref(false)
 export const selectedId = ref<string | null>(null)
 /** The area under the mouse, which shows its handle. */
 export const hoveredId = ref<string | null>(null)
@@ -72,8 +74,27 @@ export function removeArea(map: SceneMap, id: string) {
   hoveredId.value = null
 }
 
+/** Starts placing an area of this shape. */
+export function startPlacing(shape: Shape) {
+  reset()
+  setNextStyle({ shape })
+  placing.value = true
+}
+
+/** Back to editing, with nothing selected. */
 export function reset() {
+  placing.value = false
   selectedId.value = null
   hoveredId.value = null
   draft.value = null
+}
+
+/** Escape leaves placing first, then the selection, then the tool. */
+export function stepBack() {
+  if (placing.value || selectedId.value) {
+    reset()
+  }
+  else {
+    useEditorStore().toolId = 'select'
+  }
 }

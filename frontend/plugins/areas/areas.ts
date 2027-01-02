@@ -1,6 +1,7 @@
-import { cellAt, cellCenter, cellCorners, cellPitch, cellsWithin, nearestCorner } from '~/lib/cells'
-import { snapTokenCenter, tokenOutline } from '~/lib/grid'
-import type { Grid, Point, Token } from '~/lib/types'
+import { cellAt, cellCenter, cellPitch, nearestCorner } from '~/lib/cells'
+import { snapTokenCenter } from '~/lib/grid'
+import type { Grid, Point } from '~/lib/types'
+import { signedSize } from '~/map/coverage'
 import { containsPoint } from '~/map/handles'
 
 export type Shape = 'circle' | 'cone' | 'square' | 'line'
@@ -48,8 +49,6 @@ export const COLORS = [
 const CIRCLE_SIDES = 128
 const DIRECTION_STEP = 5
 const MIN_FREE_SIZE = 0.25
-/** A cell counts from half covered on. Rounding must not drop cells that are covered by exactly half. */
-const HALF = 0.5 - 1e-3
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180
 
@@ -125,41 +124,6 @@ export function drawnTo<T extends Area>(area: T, start: Point, point: Point, gri
   return { ...area, ...start, size: cells(Math.hypot(right, down)), direction }
 }
 
-function signedSize(polygon: Point[]): number {
-  return polygon.reduce((sum, from, index) => {
-    const to = polygon[(index + 1) % polygon.length]!
-    return sum + (from.x * to.y - to.x * from.y) / 2
-  }, 0)
-}
-
-/** How much of a cell an area covers, from 0 to 1. Cuts the outline off at each side of the cell. */
-function coverage(outline: Point[], cell: Point[]): number {
-  let rest = outline
-  cell.forEach((from, index) => {
-    const to = cell[(index + 1) % cell.length]!
-    // Cells run clockwise on the map, so the inside is where this is positive.
-    const side = (point: Point) => (to.x - from.x) * (point.y - from.y) - (to.y - from.y) * (point.x - from.x)
-    rest = rest.flatMap((point, position) => {
-      const previous = rest.at(position - 1)!
-      const [before, now] = [side(previous), side(point)]
-      const t = before / (before - now)
-      const crossing = (before >= 0) === (now >= 0) ? [] : [{ x: previous.x + (point.x - previous.x) * t, y: previous.y + (point.y - previous.y) * t }]
-      return now >= 0 ? [...crossing, point] : crossing
-    })
-  })
-  return Math.abs(signedSize(rest) / signedSize(cell))
-}
-
-/** Whether an area hits a token: it covers at least half of one of the token's cells. */
-export function hitsToken(outline: Point[], token: Token, grid: Grid): boolean {
-  const footprint = tokenOutline(token, token.size, grid)
-  const cells = grid.type === 'none'
-    ? []
-    : cellsWithin(grid, token, token.size).filter(cell => containsPoint(footprint, cellCenter(grid, cell)))
-  const parts = cells.length ? cells.map(cell => cellCorners(grid, cell)) : [footprint]
-  return parts.some(part => coverage(outline, part) >= HALF)
-}
-
 /** The area under a point. A small one inside a large one comes first, so it can always be reached. */
 export function areaAt(areas: Area[], point: Point, grid: Grid): Area | undefined {
   return areas
@@ -168,16 +132,7 @@ export function areaAt(areas: Area[], point: Point, grid: Grid): Area | undefine
     .sort((a, b) => Math.abs(signedSize(a.outline)) - Math.abs(signedSize(b.outline)))[0]?.area
 }
 
-/** Units for sizes: how much one cell is. */
-export const UNITS: Record<string, number> = { feet: 5, meters: 1.5, cells: 1 }
-
-export function toUnit(cells: number, unit: string): number {
-  return Math.round(cells * UNITS[unit]! * 10) / 10
-}
-
-/** The size in words, such as "20 ft" or "30 × 5 ft". */
-export function sizeLabel({ shape, size, width }: AreaStyle, unit: string, language: string, text: (key: string) => string): string {
-  const number = (cells: number) => toUnit(cells, unit).toLocaleString(language)
-  const numbers = shape === 'line' ? `${number(size)} × ${number(width)}` : shape === 'square' ? `${number(size)} × ${number(size)}` : number(size)
-  return `${numbers} ${text(`units.${unit}`)}`
+/** The size as numbers, such as "20" or "30 × 5". */
+export function sizeLabel({ shape, size, width }: AreaStyle, format: (cells: number) => string): string {
+  return shape === 'line' ? `${format(size)} × ${format(width)}` : shape === 'square' ? `${format(size)} × ${format(size)}` : format(size)
 }

@@ -38,8 +38,3 @@ the game master sees the area, paler than the others.
 ## Settings
 
 The plugin is added and set up in the campaign under **Settings** → **Plugins**.
-The default of each setting is bold.
-
-| Setting | Options | Description |
-| --- | --- | --- |
-| Unit | **Feet (5 ft per cell)**, Meters (1.5 m per cell), Cells | Sets the unit in which the sizes of areas are shown and entered. |
