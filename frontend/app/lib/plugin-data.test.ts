@@ -3,7 +3,7 @@ import { isOutdated, savePluginData } from './plugin-data'
 import type { PluginData } from './types'
 
 const { put, live, toasts } = vi.hoisted(() => {
-  const live = { state: { pluginData: {} as Record<string, unknown> } }
+  const live = { state: { campaign: { id: 'c' }, pluginData: {} as Record<string, unknown> } }
   const toasts = { error: vi.fn() }
   // Nuxt imports these automatically.
   vi.stubGlobal('useLiveStore', () => live)
@@ -21,7 +21,7 @@ const settled = () => new Promise(resolve => setTimeout(resolve))
 let answers: { ok: () => void, fail: () => void }[]
 
 beforeEach(() => {
-  live.state.pluginData = {}
+  live.state = { campaign: { id: 'c' }, pluginData: {} }
   toasts.error.mockReset()
   answers = []
   put.mockReset().mockImplementation(() => new Promise<void>((resolve, reject) => {
@@ -70,6 +70,18 @@ describe('savePluginData', () => {
     answers[0]!.fail()
     await settled()
     expect(shown()).toBeUndefined()
+  })
+
+  it('keeps campaigns apart when one is opened while the last one is still saving', async () => {
+    savePluginData('c', item(1, null))
+    live.state = { campaign: { id: 'other' }, pluginData: {} }
+    expect(isOutdated({ type: 'pluginData.saved', data: item(5, null) })).toBe(false)
+    savePluginData('other', item(2, null))
+    expect(put.mock.calls.map(([path]) => path)).toEqual(['/campaigns/c/plugins/example/data', '/campaigns/other/plugins/example/data'])
+    answers[0]!.fail()
+    answers[1]!.ok()
+    await settled()
+    expect(live.state.pluginData).toEqual({ 'example/': item(2, null) })
   })
 
   it('ignores older data from the server until everything is saved', async () => {
