@@ -35,7 +35,7 @@ const BOX_SHAPES: Record<GridType, BoxShape> = {
   'hex-flat': { span: { width: 2.5, height: 3 }, firstCell: { x: 0.5, y: 0 }, rows: HEX_ROWS },
 }
 
-function isHexagonal(type: GridType): boolean {
+export function isHexagonal(type: GridType): boolean {
   return type === 'hex-pointy' || type === 'hex-flat'
 }
 
