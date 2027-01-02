@@ -24,7 +24,8 @@ The core provides:
 - **A grid** of squares or hexagons, or none, so tokens move freely. New scenes
   automatically take over the grid printed on the map, or have none if none is
   found. A grid can also be aligned by fitting a box to a few cells of the map,
-  and be shown or hidden, also only on the shared display.
+  and be shown or hidden, also only on the shared display. Each campaign sets
+  what one cell measures, for example 5 feet or 1.5 meters.
 - **Tokens** from an image library per campaign. They can be placed, moved
   with snapping to the grid, renamed, resized and removed. Several can be
   selected and then moved, resized or removed together. Monsters get a number
