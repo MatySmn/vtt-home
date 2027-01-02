@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { isTyping } from '~/lib/typing'
-import { COLORS, SHAPES } from './areas'
+import { COLORS, SHAPES, withSize } from './areas'
 import type { AreaStyle } from './areas'
 import { areasOn, draft, nextStyle, placing, removeArea, reset, saveArea, saveAreas, selectedId, setNextStyle, startPlacing, stepBack, styleOfNext } from './areas-state'
 import * as icons from './icons'
@@ -18,8 +18,9 @@ const drawn = computed(() => (draft.value?.waiting === false ? draft.value.area 
 const style = computed<AreaStyle>(() => drawn.value ?? selected.value ?? styleOfNext())
 
 function change(changes: Partial<AreaStyle>) {
-  if (selected.value && editor.map) {
-    saveArea(editor.map, { ...selected.value, ...changes })
+  if (selected.value && editor.map?.scene) {
+    const { size = selected.value.size } = changes
+    saveArea(editor.map, { ...withSize(selected.value, size, editor.map.scene.grid), ...changes })
   }
   else {
     setNextStyle(changes)
@@ -46,13 +47,15 @@ const modes = computed(() => [
 ])
 
 async function removeAll() {
+  const sceneId = editor.map?.scene?.id
   const confirmed = await dialogs.confirm({
     title: text('deleteAllTitle'),
     message: text('deleteAllMessage'),
     confirmLabel: t('common.delete'),
     danger: true,
   })
-  if (confirmed && editor.map) {
+  // The Back button of the browser can change the scene while the question is open.
+  if (confirmed && editor.map && editor.map.scene?.id === sceneId) {
     saveAreas(editor.map, [])
   }
 }

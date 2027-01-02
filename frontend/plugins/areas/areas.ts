@@ -124,6 +124,12 @@ export function drawnTo<T extends Area>(area: T, start: Point, point: Point, gri
   return { ...area, ...start, size: cells(Math.hypot(right, down)), direction }
 }
 
+/** The area with another size. A square keeps its top-left corner, so it stays on whole cells. */
+export function withSize(area: Area, size: number, grid: Grid): Area {
+  const growth = (size - area.size) / 2
+  return { ...area, size, ...(area.shape === 'square' && at(area, grid, growth, growth)) }
+}
+
 /** The area under a point. A small one inside a large one comes first, so it can always be reached. */
 export function areaAt(areas: Area[], point: Point, grid: Grid): Area | undefined {
   return areas

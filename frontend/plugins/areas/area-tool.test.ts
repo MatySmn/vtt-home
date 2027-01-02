@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Grid, PluginData, Point, Scene } from '~/lib/types'
 import type { MapApi, MapPointer } from '~/plugin-api/types'
 import { areaTool } from './area-tool'
-import { areasOn, draft, placing, reset, selectedId, startPlacing } from './areas-state'
+import { areasOn, draft, hoveredId, placing, reset, selectedId, startPlacing } from './areas-state'
 
 const { editor, saved } = await vi.hoisted(async () => {
   const { reactive, ref, shallowRef } = await import('vue')
@@ -25,12 +25,14 @@ const map = {
   worldToScreen: (point: Point) => point,
 } as unknown as MapApi
 
-function pointer(x: number, y: number): MapPointer {
-  return { world: { x, y }, screen: { x, y }, altKey: false, shiftKey: false, multiKey: false, touch: false }
+function pointer(x: number, y: number, altKey = false): MapPointer {
+  return { world: { x, y }, screen: { x, y }, altKey, shiftKey: false, multiKey: false, touch: false }
 }
 
 /** Presses the mouse and lets go of it at the second point. Returns whether the tool used it. */
 function drag(from: [number, number], to = from): boolean {
+  // The map takes the hover away before each press.
+  areaTool.onHover!(null, map)
   const used = areaTool.onPointerDown!(pointer(...from), map)
   used?.move(pointer(...to))
   used?.end(pointer(...to))
@@ -77,7 +79,46 @@ describe('without a shape', () => {
   })
 })
 
+describe('the handle', () => {
+  it('can be grabbed as soon as it shows under the mouse', () => {
+    const id = placeCircle(300, 300)
+    reset()
+    areaTool.onHover!(pointer(320, 300), map)
+    areaTool.onHover!(pointer(405, 300), map)
+    expect(hoveredId.value).toBe(id)
+    expect(drag([405, 300], [600, 300])).toBe(true)
+    expect(areasOn(map)).toMatchObject([{ id, x: 300, size: 3 }])
+  })
+
+  it('is out of reach once the mouse has left the area', () => {
+    placeCircle(300, 300)
+    reset()
+    areaTool.onHover!(pointer(320, 300), map)
+    areaTool.onHover!(null, map)
+    expect(hoveredId.value).toBeNull()
+    expect(drag([405, 300], [600, 300])).toBe(false)
+  })
+
+  it('keeps the size when it is only clicked', () => {
+    startPlacing('circle')
+    const drawing = areaTool.onPointerDown!(pointer(300, 300, true), map)!
+    drawing.end(pointer(550, 300, true))
+    expect(areasOn(map)).toMatchObject([{ size: 2.5 }])
+    drag([550, 300], [552, 300])
+    expect(areasOn(map)).toMatchObject([{ size: 2.5 }])
+  })
+})
+
 describe('with a shape', () => {
+  it('works without HTTPS, where browsers leave out randomUUID', () => {
+    const original = crypto
+    vi.stubGlobal('crypto', { getRandomValues: original.getRandomValues.bind(original) })
+    const ids = [placeCircle(300, 300), placeCircle(600, 300)]
+    vi.stubGlobal('crypto', original)
+    expect(new Set(ids).size).toBe(2)
+    expect(areasOn(map).map(area => area.id)).toEqual(ids)
+  })
+
   it('places one area and then edits it', () => {
     startPlacing('circle')
     areaTool.onHover!(pointer(300, 300), map)

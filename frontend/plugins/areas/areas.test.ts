@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { cellCenter } from '~/lib/cells'
 import type { Grid, Point } from '~/lib/types'
-import { areaAt, areaHandle, drawnTo, sizeLabel, snapPlace, snapStart } from './areas'
+import { areaAt, areaHandle, drawnTo, sizeLabel, snapPlace, snapStart, withSize } from './areas'
 import type { Area } from './areas'
 
 const base = { offsetX: 10, offsetY: 20, visible: true }
@@ -51,6 +51,16 @@ describe('drawing', () => {
   it('puts the handle where the size ends', () => {
     expect(areaHandle(area({ direction: 180 }), square)).toMatchObject({ x: at(3, 5).x, y: expect.closeTo(at(3, 5).y) })
     expect(areaHandle(area({ shape: 'square' }), square)).toEqual(at(6, 6))
+  })
+})
+
+describe('withSize', () => {
+  it('keeps the corner of a square, so it stays on whole cells', () => {
+    expect(withSize(area({ shape: 'square', size: 2 }), 3, square)).toMatchObject({ size: 3, ...at(5.5, 5.5) })
+  })
+
+  it('keeps the place of the other shapes', () => {
+    expect(withSize(area({ shape: 'cone', direction: 90 }), 3, square)).toMatchObject({ size: 3, ...at(5, 5) })
   })
 })
 
