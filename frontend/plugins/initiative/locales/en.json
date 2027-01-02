@@ -22,7 +22,6 @@
   "actTogether": "Act together",
   "rollMonsters": "Roll all",
   "rerollMonsters": "Roll again",
-  "fillMonsters": "Fill in",
   "surprised": "Surprised",
   "surprisedHint": "Disadvantage for all monsters",
   "count20": "Initiative 20",
@@ -40,11 +39,6 @@
   "settings": {
     "dnd": "D&D rules",
     "dndHint": "Rolling a d20 with an initiative bonus, advantage and disadvantage, initiative 20.",
-    "monsters": "Initiative of monsters",
-    "monstersOptions": {
-      "roll": "Roll",
-      "fixed": "Fixed score (10 + bonus)"
-    },
     "fill": "Roll for monsters without a value",
     "auto": "Take part from the start",
     "autoOptions": {

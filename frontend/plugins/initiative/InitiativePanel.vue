@@ -6,7 +6,7 @@ import type { Row } from './useInitiative'
 
 // Prepares a fight: who takes part, and their initiative. While it runs, the list follows the order.
 const initiative = useInitiative()
-const { campaignId, dnd, combat, rows, outside, monsters, emptyMonsters, rolledMonsters, count20, selectedTokens, isMember, setting } = initiative
+const { campaignId, dnd, combat, rows, outside, monsters, emptyMonsters, rolledMonsters, count20, selectedTokens, isMember } = initiative
 
 const { t } = useI18n()
 const text = (key: string, values: Record<string, unknown> = {}) => t(`plugins.initiative.${key}`, values)
@@ -30,12 +30,7 @@ const currentId = computed(() => combat.value?.order[combat.value.turn]?.id)
 const allSurprised = computed(() => monsters.value.length > 0 && monsters.value.every(row => row.disadvantage))
 /** Selected on the map, but not in the fight. */
 const selectedOutside = computed(() => selectedTokens.value.filter(token => !isMember(token)))
-const fillLabel = computed(() => {
-  if (setting('monsters') === 'fixed') {
-    return 'fillMonsters'
-  }
-  return !emptyMonsters.value.length && rolledMonsters.value.length ? 'rerollMonsters' : 'rollMonsters'
-})
+const rollLabel = computed(() => (!emptyMonsters.value.length && rolledMonsters.value.length ? 'rerollMonsters' : 'rollMonsters'))
 
 function scoreFields(): HTMLInputElement[] {
   return [...list.value?.querySelectorAll<HTMLInputElement>('[data-fighter]') ?? []]
@@ -80,7 +75,7 @@ async function end() {
               {{ text('surprised') }}
             </button>
             <button type="button" class="chip press" :disabled="!emptyMonsters.length && !rolledMonsters.length" @click="initiative.rollMonsters()">
-              {{ text(fillLabel) }}
+              {{ text(rollLabel) }}
             </button>
           </template>
         </div>

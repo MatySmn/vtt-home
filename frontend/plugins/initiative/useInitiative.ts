@@ -13,14 +13,12 @@ export interface Entry {
   disadvantage?: boolean
 }
 
-/** What the campaign remembers for an image, so it does not have to be entered for each fight. */
+/** For the D&D rules: what the campaign remembers for an image, so it does not have to be entered for each fight. */
 interface Ability {
-  /** With the D&D rules: added to the die. */
+  /** Added to the die. */
   bonus?: number
-  /** With the D&D rules, only for characters. */
+  /** Only for characters. */
   advantage?: boolean
-  /** Without them: the initiative itself. */
-  score?: number
 }
 
 /** Saved for the campaign, by the ID of the token image. */
@@ -101,8 +99,7 @@ export function useInitiative() {
       advantage: (token.isPlayer ? ability.advantage : entry.advantage) ?? false,
       disadvantage: entry.disadvantage ?? false,
     }
-    const preset = dnd.value ? null : ability.score ?? null
-    return { ...fighter, ...modifiers, entry, fights, isPlayer: token.isPlayer, score: entry.roll ? scoreOf(entry.roll, modifiers) : preset }
+    return { ...fighter, ...modifiers, entry, fights, isPlayer: token.isPlayer, score: entry.roll ? scoreOf(entry.roll, modifiers) : null }
   }
 
   /** Changes some entries, and the order of a running fight with them. */
@@ -160,7 +157,7 @@ export function useInitiative() {
   }
 
   function newRoll(row: Row): Roll {
-    return !row.isPlayer && setting('monsters') === 'fixed' ? { fixed: true } : { dice: throwDice(row.advantage, row.disadvantage) }
+    return { dice: throwDice(row.advantage, row.disadvantage) }
   }
 
   /** Advantage or disadvantage after the throw only adds the second die. */
@@ -175,12 +172,9 @@ export function useInitiative() {
   const rolledMonsters = computed(() => monsters.value.filter(row => row.entry.roll && 'dice' in row.entry.roll))
   const rolled = (list: Row[]) => Object.fromEntries(list.map(row => [row.id, { ...row.entry, roll: newRoll(row) }]))
 
-  /** What fighters without a value get by themselves: a throw for monsters, or what is set for their token. */
+  /** With the D&D rules, monsters without a value get a throw by themselves. */
   function automatic(list: Row[]): Record<string, Entry> {
-    if (dnd.value) {
-      return rolled(setting('fill') ? list.filter(row => !row.isPlayer && row.score === null) : [])
-    }
-    return Object.fromEntries(list.flatMap(({ id, entry, score }) => (entry.roll || score === null ? [] : [[id, { ...entry, roll: { total: score } }]])))
+    return rolled(dnd.value && setting('fill') ? list.filter(row => !row.isPlayer && row.score === null) : [])
   }
 
   /** Gives tokens that take part in the running fight their turn. */

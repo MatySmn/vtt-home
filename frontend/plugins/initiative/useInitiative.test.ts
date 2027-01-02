@@ -51,7 +51,7 @@ const order = () => initiative.combat.value?.order.map(turn => turn.tokens[0]?.i
 const current = () => initiative.combat.value?.order[initiative.combat.value.turn]?.tokens[0]?.id
 
 beforeEach(() => {
-  Object.assign(settings, { dnd: false, monsters: 'roll', fill: true, auto: 'all', ties: 'players', groups: true })
+  Object.assign(settings, { dnd: false, fill: true, auto: 'all', ties: 'players', groups: true })
   tokens.value = []
   campaignData.value = undefined
   sceneData.value = undefined
@@ -70,21 +70,8 @@ describe('who takes part', () => {
 })
 
 describe('without the D&D rules', () => {
-  it('takes the initiative that is set for the token', () => {
-    initiative.setAbility('Wolf', { score: 14 })
-    expect(scores()).toEqual({ 'Bram': null, 'Wolf 1a': 14, 'Goblin 2': null })
-  })
-
-  it('prefers a number typed in for this fight, until it is emptied', () => {
-    initiative.setAbility('Wolf', { score: 14 })
-    initiative.setTotal(row('Wolf 1a'), 3)
-    expect(scores()['Wolf 1a']).toBe(3)
-    initiative.setTotal(row('Wolf 1a'), null)
-    expect(scores()['Wolf 1a']).toBe(14)
-  })
-
   it('starts only once everyone has a value, and names the first without one', async () => {
-    initiative.setAbility('Wolf', { score: 14 })
+    initiative.setTotal(row('Wolf 1a'), 14)
     initiative.setTotal(row('Bram'), 9)
     expect((await initiative.start())?.id).toBe('Goblin 2')
     expect(initiative.combat.value).toBeNull()
@@ -123,11 +110,10 @@ describe('with the D&D rules', () => {
   })
 
   it('adds the bonus of the token to a throw, also afterwards', () => {
-    settings.monsters = 'fixed'
     initiative.rollMonsters()
-    expect(scores()['Wolf 1a']).toBe(10)
+    const before = scores()
     initiative.setAbility('Wolf', { bonus: 3 })
-    expect(scores()).toEqual({ 'Bram': null, 'Wolf 1a': 13, 'Goblin 2': 10 })
+    expect(scores()).toEqual({ ...before, 'Wolf 1a': before['Wolf 1a']! + 3 })
   })
 
   it('remembers advantage for a character, but only for this fight for a monster', () => {
@@ -180,9 +166,10 @@ describe('a running fight', () => {
   })
 
   it('gives tokens that are placed later their turn, and keeps who is up', () => {
-    initiative.setAbility('Goblin', { score: 18 })
     place('Goblin 3', 'Wolf 1c')
     initiative.join(tokens.value.slice(-2))
+    expect(order()).toEqual(['Bram', 'Wolf 1a', 'Goblin 2'])
+    initiative.setTotal(row('Goblin 3'), 18)
     expect(order()).toEqual(['Goblin 3', 'Bram', 'Wolf 1a', 'Goblin 2'])
     expect(row('Wolf 1a').tokens).toHaveLength(3)
     expect(current()).toBe('Wolf 1a')
@@ -194,16 +181,12 @@ describe('a running fight', () => {
     expect(current()).toBe('Goblin 2')
   })
 
-  it('does not change with the value of the token', () => {
-    initiative.setAbility('Wolf', { score: 1 })
-    expect(order()).toEqual(['Bram', 'Wolf 1a', 'Goblin 2'])
-  })
-
   it('forgets everything about the fight at its end, but not about the tokens', () => {
-    initiative.setAbility('Wolf', { score: 1 })
+    initiative.setAbility('Wolf', { bonus: 3 })
     initiative.end()
     expect(initiative.combat.value).toBeNull()
-    expect(scores()).toEqual({ 'Bram': null, 'Wolf 1a': 1, 'Goblin 2': null })
+    expect(scores()).toEqual({ 'Bram': null, 'Wolf 1a': null, 'Goblin 2': null })
+    expect(initiative.abilityOf('Wolf').bonus).toBe(3)
   })
 })
 

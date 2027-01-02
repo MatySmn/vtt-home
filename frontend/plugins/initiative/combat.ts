@@ -8,8 +8,8 @@ export interface Modifiers {
   disadvantage: boolean
 }
 
-/** Thrown dice, a number the game master typed in, or the fixed score of a monster that does not roll. */
-export type Roll = { dice: number[] } | { total: number } | { fixed: true }
+/** Thrown dice, or a number the game master typed in. */
+export type Roll = { dice: number[] } | { total: number }
 
 /** One turn in the order: a token, a group that acts together, or what happens at initiative 20. */
 export interface Turn {
@@ -50,8 +50,6 @@ export type TieRule = 'random' | 'players' | 'monsters' | 'ask'
 /** Some places act by themselves at this initiative, like the lair of a dragon. */
 export const COUNT_20: Turn = { id: 'count20', tokenIds: [], score: 20, count20: true }
 const DIE = 20
-const FIXED_SCORE = 10
-const FIXED_ADVANTAGE = 5
 
 /** A whole number from 0 to below the limit, equally likely. */
 export function randomBelow(limit: number): number {
@@ -75,14 +73,12 @@ export function usedDie(dice: number[], advantage: boolean, disadvantage: boolea
   return advantage ? Math.max(...dice) : Math.min(...dice)
 }
 
-export function scoreOf(roll: Roll, { bonus, advantage, disadvantage }: Modifiers): number {
+/** Null for the fixed score that older versions could save, so it counts as missing. */
+export function scoreOf(roll: Roll, { bonus, advantage, disadvantage }: Modifiers): number | null {
   if ('total' in roll) {
     return roll.total
   }
-  if ('dice' in roll) {
-    return usedDie(roll.dice, advantage, disadvantage) + bonus
-  }
-  return FIXED_SCORE + bonus + (Number(advantage) - Number(disadvantage)) * FIXED_ADVANTAGE
+  return 'dice' in roll ? usedDie(roll.dice, advantage, disadvantage) + bonus : null
 }
 
 /** Player characters by name, then monsters by number. A group is one fighter if it rolls together. */
