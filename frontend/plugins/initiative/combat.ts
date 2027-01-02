@@ -73,12 +73,8 @@ export function usedDie(dice: number[], advantage: boolean, disadvantage: boolea
   return advantage ? Math.max(...dice) : Math.min(...dice)
 }
 
-/** Null for the fixed score that older versions could save, so it counts as missing. */
-export function scoreOf(roll: Roll, { bonus, advantage, disadvantage }: Modifiers): number | null {
-  if ('total' in roll) {
-    return roll.total
-  }
-  return 'dice' in roll ? usedDie(roll.dice, advantage, disadvantage) + bonus : null
+export function scoreOf(roll: Roll, { bonus, advantage, disadvantage }: Modifiers): number {
+  return 'total' in roll ? roll.total : usedDie(roll.dice, advantage, disadvantage) + bonus
 }
 
 /** Player characters by name, then monsters by number. A group is one fighter if it rolls together. */
