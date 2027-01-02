@@ -7,20 +7,19 @@ import type { Combat, Fighter, Modifiers, Roll, TieRule, Turn } from './combat'
 
 /** What the game master enters for a fighter, only for this fight. */
 export interface Entry {
-  roll?: Roll
+  /** Null once the game master has emptied it. */
+  roll?: Roll | null
   /** Only of monsters. Characters keep theirs, see Ability. */
   advantage?: boolean
   disadvantage?: boolean
 }
 
-/** What the campaign remembers for an image, so it does not have to be entered for each fight. */
+/** For the D&D rules: what the campaign remembers for an image, so it does not have to be entered for each fight. */
 interface Ability {
-  /** With the D&D rules: added to the die. */
+  /** Added to the die. */
   bonus?: number
-  /** With the D&D rules, only for characters. */
+  /** Only for characters. */
   advantage?: boolean
-  /** Without them: the initiative itself. */
-  score?: number
 }
 
 /** Saved for the campaign, by the ID of the token image. */
@@ -76,15 +75,15 @@ export function useInitiative() {
   /** Everyone who takes part. While the fight runs, first those with a turn, in their order. */
   const rows = computed<Row[]>(() => {
     const members = tokens.value.filter(isMember)
-    const turns = (combat.value?.order ?? []).filter(turn => !turn.count20).map(({ id, tokens: known, group = false }): Fighter => {
+    const turns = (combat.value?.order ?? []).filter(turn => !turn.count20).map(({ id, tokens: known, group = false, score }) => {
       const groupNumber = group ? known.map(groupOf).find(number => number !== null) : undefined
       const joins = (token: Token) => groupNumber !== undefined && groupOf(token) === groupNumber && !onTurn.value.has(token.id)
-      return { id, group, tokens: members.filter(token => known.includes(token) || joins(token)) }
+      return { id, group, score, tokens: members.filter(token => known.includes(token) || joins(token)) }
     }).filter(fighter => fighter.tokens.length)
     const placed = new Set(turns.flatMap(fighter => fighter.tokens))
     return [
-      ...turns.map(fighter => rowOf(fighter, true)),
-      ...fightersOf(members.filter(token => !placed.has(token)), rollsTogether).map(fighter => rowOf(fighter, false)),
+      ...turns.map(({ score, ...fighter }) => rowOf(fighter, score)),
+      ...fightersOf(members.filter(token => !placed.has(token)), rollsTogether).map(fighter => rowOf(fighter)),
     ]
   })
   /** Everyone else on the scene. A group takes one line, however its tokens roll. */
@@ -92,17 +91,20 @@ export function useInitiative() {
 
   const abilityOf = (imageId: string): Ability => campaignData.value?.abilities?.[imageId] ?? {}
 
-  function rowOf(fighter: Fighter, fights: boolean): Row {
+  function rowOf(fighter: Fighter, turnScore?: number): Row {
     const token = fighter.tokens[0]!
-    const entry = sceneData.value?.entries?.[fighter.id] ?? {}
+    const saved = sceneData.value?.entries?.[fighter.id] ?? {}
+    const fights = turnScore !== undefined
+    // Older versions also took scores from elsewhere. A fight they started goes on with them.
+    const isOld = saved.roll === undefined || (saved.roll && 'fixed' in saved.roll)
+    const entry: Entry = isOld ? { ...saved, roll: fights ? { total: turnScore } : undefined } : saved
     const ability = abilityOf(token.imageId)
     const modifiers: Modifiers = {
       bonus: ability.bonus ?? 0,
       advantage: (token.isPlayer ? ability.advantage : entry.advantage) ?? false,
       disadvantage: entry.disadvantage ?? false,
     }
-    const preset = dnd.value ? null : ability.score ?? null
-    return { ...fighter, ...modifiers, entry, fights, isPlayer: token.isPlayer, score: entry.roll ? scoreOf(entry.roll, modifiers) : preset }
+    return { ...fighter, ...modifiers, entry, fights, isPlayer: token.isPlayer, score: entry.roll ? scoreOf(entry.roll, modifiers) : null }
   }
 
   /** Changes some entries, and the order of a running fight with them. */
@@ -160,7 +162,7 @@ export function useInitiative() {
   }
 
   function newRoll(row: Row): Roll {
-    return !row.isPlayer && setting('monsters') === 'fixed' ? { fixed: true } : { dice: throwDice(row.advantage, row.disadvantage) }
+    return { dice: throwDice(row.advantage, row.disadvantage) }
   }
 
   /** Advantage or disadvantage after the throw only adds the second die. */
@@ -175,12 +177,9 @@ export function useInitiative() {
   const rolledMonsters = computed(() => monsters.value.filter(row => row.entry.roll && 'dice' in row.entry.roll))
   const rolled = (list: Row[]) => Object.fromEntries(list.map(row => [row.id, { ...row.entry, roll: newRoll(row) }]))
 
-  /** What fighters without a value get by themselves: a throw for monsters, or what is set for their token. */
+  /** With the D&D rules, monsters without a value get a throw by themselves. */
   function automatic(list: Row[]): Record<string, Entry> {
-    if (dnd.value) {
-      return rolled(setting('fill') ? list.filter(row => !row.isPlayer && row.score === null) : [])
-    }
-    return Object.fromEntries(list.flatMap(({ id, entry, score }) => (entry.roll || score === null ? [] : [[id, { ...entry, roll: { total: score } }]])))
+    return rolled(dnd.value && setting('fill') ? list.filter(row => !row.isPlayer && row.score === null) : [])
   }
 
   /** Gives tokens that take part in the running fight their turn. */
@@ -249,7 +248,7 @@ export function useInitiative() {
     },
 
     setTotal: (row: Row, total: number | null) =>
-      saveEntries({ [row.id]: { ...row.entry, roll: total === null ? undefined : { total } } }),
+      saveEntries({ [row.id]: { ...row.entry, roll: total === null ? null : { total } } }),
     roll: (row: Row) => saveEntries(rolled([row])),
     /** Rolls for all monsters without a value, or again for all that were rolled. */
     rollMonsters: () => saveEntries(rolled(emptyMonsters.value.length ? emptyMonsters.value : rolledMonsters.value)),

@@ -72,13 +72,6 @@ describe('scoreOf', () => {
     expect(scoreOf({ dice: [7, 12] }, { ...plain, advantage: true })).toBe(14)
     expect(scoreOf({ total: 7 }, { ...plain, advantage: true })).toBe(7)
   })
-
-  it('has a fixed score that advantage and disadvantage move by 5', () => {
-    expect(scoreOf({ fixed: true }, plain)).toBe(12)
-    expect(scoreOf({ fixed: true }, { ...plain, advantage: true })).toBe(17)
-    expect(scoreOf({ fixed: true }, { ...plain, disadvantage: true })).toBe(7)
-    expect(scoreOf({ fixed: true }, { bonus: -1, advantage: true, disadvantage: true })).toBe(9)
-  })
 })
 
 describe('fightersOf', () => {
