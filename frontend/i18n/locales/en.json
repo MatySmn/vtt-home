@@ -72,6 +72,8 @@
     "deleteCampaignHint": "Deletes all scenes, tokens and images of this campaign.",
     "sceneTabs": "Show open scenes at the top",
     "sceneTabsHint": "When off, you switch scenes only in the list on the right.",
+    "cellSize": "Size of a cell",
+    "cellSizeHint": "Sets how much a cell measures and the unit in which lengths are shown.",
     "gridDetect": "Detect the grid automatically",
     "gridDetectHint": "New scenes take over the grid that is printed on the map. If none is found, tokens move freely.",
     "gridOnDisplay": "Show the grid on the shared display",
@@ -193,6 +195,19 @@
     "cellWidth": "Width (px)",
     "cellHeight": "Height (px)",
     "tokenSize": "Token size (px)"
+  },
+  "units": {
+    "label": "Unit",
+    "feet": "Feet",
+    "meters": "Meters",
+    "cells": "Cells only",
+    "short": {
+      "feet": "ft",
+      "meters": "m",
+      "cells": "cells"
+    },
+    "smaller": "Smaller",
+    "larger": "Larger"
   },
   "frame": {
     "showWholeMap": "Show players the whole map"

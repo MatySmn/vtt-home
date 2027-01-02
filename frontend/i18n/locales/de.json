@@ -72,6 +72,8 @@
     "deleteCampaignHint": "Löscht alle Szenen, Tokens und Bilder dieser Spielrunde.",
     "sceneTabs": "Geöffnete Szenen oben anzeigen",
     "sceneTabsHint": "Ausgeschaltet wechselst du die Szene nur in der Liste rechts.",
+    "cellSize": "Größe eines Felds",
+    "cellSizeHint": "Legt fest, wie viel ein Feld misst und in welcher Einheit Längen angezeigt werden.",
     "gridDetect": "Raster automatisch erkennen",
     "gridDetectHint": "Neue Szenen übernehmen das Raster, das auf der Karte aufgedruckt ist. Ist keins zu erkennen, bewegen sich Tokens frei.",
     "gridOnDisplay": "Raster auf dem gemeinsamen Bildschirm zeigen",
@@ -193,6 +195,19 @@
     "cellWidth": "Breite (px)",
     "cellHeight": "Höhe (px)",
     "tokenSize": "Tokengröße (px)"
+  },
+  "units": {
+    "label": "Einheit",
+    "feet": "Fuß",
+    "meters": "Meter",
+    "cells": "Nur Felder",
+    "short": {
+      "feet": "ft",
+      "meters": "m",
+      "cells": "Felder"
+    },
+    "smaller": "Kleiner",
+    "larger": "Größer"
   },
   "frame": {
     "showWholeMap": "Spielern die ganze Karte zeigen"
