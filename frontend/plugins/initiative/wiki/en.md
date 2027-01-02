@@ -30,7 +30,7 @@ The plugin can be adapted to certain game systems. So far, it supports the D&D r
 
 ### D&D rules
 
-The initiative of the monsters can be rolled: one by one with the die (<UiIcon :icon="d20" />) next to the fighter, or for all at once with **Roll all**. Monsters without a value are rolled automatically at the start of the fight. The game master enters what the players roll at the table.
+The initiative of the monsters can be rolled: one by one with the die (<UiIcon :icon="d20" />) next to the fighter, or with **Roll all** for all that have no value yet. Monsters without a value are rolled automatically at the start of the fight. The game master enters what the players roll at the table.
 
 The **Initiative bonus** is added to the roll of the d20. It is saved with the token in the token list. If the wolf has +2 there, this applies to every wolf on the map, also in later fights. It can be changed in the **Initiative** tab, or in the token list under **More actions** (<UiIcon icon="more" />) → **Settings**.
 
