@@ -32,7 +32,7 @@ The development of vtt-home focuses on three goals:
 
 - **Extensible and configurable:** vtt-home itself stays small and provides the
   basics: scenes, grids and tokens. Every further feature is a plugin that can be
-  switched on, adjusted or left out for each campaign. This way, every group can
+  added, adjusted or left out for each campaign. This way, every group can
   set up vtt-home to fit its needs and only has the features it actually uses.
 - **Fast and light:** vtt-home is built to use few resources, both on the
   machine that hosts it and in the browser of everyone who uses it.

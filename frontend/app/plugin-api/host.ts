@@ -1,12 +1,12 @@
 import type { CampaignSettings } from '~/lib/types'
-import type { Locale, MapLayer, MapTool, Messages, Overlay, Plugin, SidePanel, TokenAction, TokenHighlight, TokenSetting } from './types'
+import type { Feature, Locale, MapLayer, MapTool, Messages, Overlay, Plugin, SidePanel, TokenAction, TokenHighlight, TokenSetting } from './types'
 
 /** Remembers which plugin contributed something, so it can be switched off. */
 export type Contribution<T> = T & { pluginId: string }
 
 export interface PluginHost {
   /** Core features first, then the installed plugins. */
-  plugins: { plugin: Plugin, core: boolean }[]
+  plugins: ({ plugin: Feature, core: true } | { plugin: Plugin, core: false })[]
   tools: Contribution<MapTool>[]
   layers: Contribution<MapLayer>[]
   panels: Contribution<SidePanel>[]
@@ -22,7 +22,7 @@ type AddMessages = (locale: Locale, messages: Messages) => void
  * Runs the setup of every plugin and collects what they register, sorted by
  * order. Conflicting ids or shortcuts are programming errors, so they throw.
  */
-export function createPluginHost(corePlugins: Plugin[], plugins: Plugin[], addMessages: AddMessages): PluginHost {
+export function createPluginHost(corePlugins: Feature[], plugins: Plugin[], addMessages: AddMessages): PluginHost {
   const host: PluginHost = {
     plugins: [], tools: [], layers: [], panels: [], overlays: [], highlights: [], tokenActions: [], tokenSettings: [],
   }
@@ -35,9 +35,10 @@ export function createPluginHost(corePlugins: Plugin[], plugins: Plugin[], addMe
     set.add(value)
   }
 
-  const register = (plugin: Plugin, core: boolean) => {
+  const register = (entry: PluginHost['plugins'][number]) => {
+    const { plugin } = entry
     claim(ids, `plugin:${plugin.id}`, 'plugin id')
-    host.plugins.push({ plugin, core })
+    host.plugins.push(entry)
     const pluginId = plugin.id
     plugin.setup({
       addTool: (tool) => {
@@ -76,8 +77,8 @@ export function createPluginHost(corePlugins: Plugin[], plugins: Plugin[], addMe
       addMessages(locale as Locale, { plugins: { [plugin.id]: messages } })
     }
   }
-  corePlugins.forEach(plugin => register(plugin, true))
-  plugins.forEach(plugin => register(plugin, false))
+  corePlugins.forEach(plugin => register({ plugin, core: true }))
+  plugins.forEach(plugin => register({ plugin, core: false }))
 
   const byOrder = (a: { order: number }, b: { order: number }) => a.order - b.order
   host.tools.sort(byOrder)
@@ -89,7 +90,7 @@ export function createPluginHost(corePlugins: Plugin[], plugins: Plugin[], addMe
   return host
 }
 
-/** Core features are always on; plugins only when the campaign switched them on. */
+/** Core features are always on; plugins only when the campaign added them. */
 export function isEnabled(host: PluginHost, settings: CampaignSettings | undefined, pluginId: string): boolean {
   const entry = host.plugins.find(({ plugin }) => plugin.id === pluginId)
   return Boolean(entry && (entry.core || settings?.plugins?.[pluginId]?.enabled))

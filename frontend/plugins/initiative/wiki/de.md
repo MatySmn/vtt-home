@@ -5,7 +5,7 @@ import { advantage, d20, disadvantage } from '../icons'
 
 # Initiative
 
-Zeigt allen am Tisch, wer im Kampf gerade dran ist. Schalte das Plugin in der Spielrunde unter **Einstellungen** → **Plugins** ein.
+Zeigt allen am Tisch, wer im Kampf gerade dran ist. Das Plugin wird in der Spielrunde unter **Einstellungen** → **Plugins** hinzugefügt.
 
 ## Kampf starten {#start}
 

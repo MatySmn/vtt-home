@@ -2,6 +2,8 @@
 const props = defineProps<{
   open: boolean
   title: string
+  /** For a list next to details. */
+  wide?: boolean
 }>()
 const emit = defineEmits<{ close: [] }>()
 
@@ -35,6 +37,7 @@ function onClick(event: MouseEvent) {
   <dialog
     ref="dialog"
     class="dialog"
+    :class="{ wide }"
     :aria-labelledby="titleId"
     @cancel.prevent="emit('close')"
     @click="onClick"
@@ -62,6 +65,10 @@ function onClick(event: MouseEvent) {
   box-shadow: var(--shadow-float), inset 0 0 0 1px var(--glass-edge);
   /* Closing is immediate. Only the box stays in the page for the backdrop to fade out. */
   transition: display var(--motion-out) allow-discrete, overlay var(--motion-out) allow-discrete;
+}
+
+.wide {
+  width: min(860px, calc(100vw - 32px));
 }
 
 .dialog[open] {

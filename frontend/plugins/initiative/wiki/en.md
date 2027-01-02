@@ -5,7 +5,7 @@ import { advantage, d20, disadvantage } from '../icons'
 
 # Initiative
 
-Shows everyone at the table whose turn it is in a fight. Switch the plugin on in the campaign under **Settings** → **Plugins**.
+Shows everyone at the table whose turn it is in a fight. The plugin is added in the campaign under **Settings** → **Plugins**.
 
 ## Start a fight {#start}
 

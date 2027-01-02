@@ -68,8 +68,6 @@
     "changeCover": "Bild ändern",
     "chooseCover": "Bild wählen",
     "removeCover": "Entfernen",
-    "noPluginsTitle": "Keine Plugins installiert",
-    "noPluginsText": "Plugins erweitern vtt-home. Installierte Plugins schaltest du hier ein, für jede Spielrunde einzeln.",
     "deleteCampaign": "Spielrunde löschen",
     "deleteCampaignHint": "Löscht alle Szenen, Tokens und Bilder dieser Spielrunde.",
     "sceneTabs": "Geöffnete Szenen oben anzeigen",
@@ -82,6 +80,15 @@
     "snapHint": "Alt beim Ziehen kehrt das um.",
     "numbers": "Monster automatisch nummerieren",
     "numbersHint": "Neue Tokens bekommen die nächste Nummer der Szene, Spielerfiguren keine."
+  },
+  "catalog": {
+    "extensions": "Erweiterungen",
+    "add": "Plugin hinzufügen",
+    "search": "Plugins suchen",
+    "confirm": "Hinzufügen",
+    "added": "Hinzugefügt",
+    "remove": "Entfernen",
+    "empty": "Noch keine Plugins"
   },
   "campaigns": {
     "title": "Spielrunden",

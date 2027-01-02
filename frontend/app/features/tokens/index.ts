@@ -1,11 +1,11 @@
 import { icons } from '~/lib/icons'
-import type { Plugin } from '~/plugin-api/types'
+import type { Feature } from '~/plugin-api/types'
 import { selectTool } from './select-tool'
 import { tokenLayer } from './token-layer'
 import TokensPanel from './TokensPanel.vue'
 
 /** Token images and the tokens placed and moved on the map. */
-export const tokensFeature: Plugin = {
+export const tokensFeature: Feature = {
   id: 'core.tokens',
   name: 'features.tokens',
   settings: [

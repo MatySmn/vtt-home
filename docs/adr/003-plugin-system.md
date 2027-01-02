@@ -23,9 +23,11 @@ vtt-home consists of a small core and plugins.
 - Plugins attach to the core only through defined extension points, such as
   tools, map layers, sidebar panels, token actions and settings. They don't
   reach into the core directly.
-- Plugins bring their own settings. They are enabled and configured per
-  campaign, on the campaign's settings page. The core's own settings appear
-  there in the same way.
+- Plugins are added per campaign, on the campaign's settings page. A catalog
+  lists all installed plugins and shows what each one does before it is added:
+  its purpose, a picture and a short explanation.
+- The settings page only lists the plugins a campaign has added, each with its
+  own settings. The core's own settings appear there in the same way.
 - Every plugin has its own README. It states the plugin's purpose in one or
   two sentences, what it adds (tools, settings, parts of the interface) and
   which other plugins it depends on.
@@ -39,6 +41,8 @@ follows once the extension points have proven stable. It will get its own ADR.
 
 ## Consequences
 
+- A longer list of installed plugins does not make the settings of a campaign
+  longer.
 - The core stays small, and features can be developed and tested in isolation.
 - Every new feature first needs an extension point. This takes more design
   work up front than adding code directly.
@@ -49,4 +53,4 @@ follows once the extension points have proven stable. It will get its own ADR.
 - The backend needs a generic way to store plugin data, so that plugins don't
   require changes to the backend (see [ADR-006](006-plugin-data.md)).
 - Each plugin's purpose is documented, which keeps its scope clear and helps
-  users decide whether to enable it.
+  users decide whether to add it.

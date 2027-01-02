@@ -11,16 +11,27 @@ import type { Point, Scene, Size, Token, TokenImage } from '~/lib/types'
  * Labels are translation keys. Icons are SVG path data in the style of the core
  * icons: a 24 × 24 box, drawn with a 1.8 px round stroke.
  */
-export interface Plugin {
+export interface Feature {
   id: string
-  /** Translation key of the name shown on the settings page. */
+  /** Translation key of the name. */
   name: string
-  /** Translation key of a one-sentence description. */
-  description?: string
   settings?: SettingDefinition[]
   /** Translations, available under `plugins.<id>.` in each language. */
   messages?: Partial<Record<Locale, Messages>>
   setup: (context: PluginContext) => void
+}
+
+/** A feature outside the core. Before a campaign adds it, the catalog shows what it does. */
+export interface Plugin extends Feature {
+  icon: string
+  /** Translation key of one sentence: what the plugin is for. */
+  description: string
+  /** Translation key of two or three sentences: how it works. */
+  about: string
+  /** Translation keys of the parts that have to be switched on, such as the rules of a game system. */
+  extensions?: { name: string, description: string }[]
+  /** Address of preview.svg, a drawing in 16:9 of the plugin in use. */
+  preview: string
 }
 
 export type Locale = 'en' | 'de'
