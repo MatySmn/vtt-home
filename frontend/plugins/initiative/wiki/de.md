@@ -30,7 +30,7 @@ Das Plugin lässt sich an bestimmte Spielsysteme anpassen. Zurzeit werden die D&
 
 ### D&D-Regeln
 
-Die Initiative der Monster lässt sich auswürfeln: einzeln mit dem Würfel (<UiIcon :icon="d20" />) neben der Figur oder mit **Auswürfeln** für alle auf einmal. Monster ohne Wert werden beim Start des Kampfes automatisch ausgewürfelt. Was die Spieler am Tisch würfeln, trägt die Spielleitung ein.
+Die Initiative der Monster lässt sich auswürfeln: einzeln mit dem Würfel (<UiIcon :icon="d20" />) neben der Figur oder mit **Auswürfeln** für alle, die noch keinen Wert haben. Monster ohne Wert werden beim Start des Kampfes automatisch ausgewürfelt. Was die Spieler am Tisch würfeln, trägt die Spielleitung ein.
 
 Zum Wurf mit dem W20 wird das **Initiative-Plus** addiert. Es wird beim Token in der Token-Liste gespeichert. Steht dort beim Wolf +2, gilt das für jeden Wolf auf der Karte, auch in späteren Kämpfen. Ändern lässt es sich im Reiter **Initiative** oder in der Token-Liste unter **Weitere Aktionen** (<UiIcon icon="more" />) → **Einstellungen**.
 
