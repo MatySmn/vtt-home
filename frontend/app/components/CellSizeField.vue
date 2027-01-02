@@ -39,7 +39,7 @@ function setAmount(event: Event) {
     @change="setAmount"
     @keydown.enter="($event.target as HTMLInputElement).blur()"
   >
-  <UiSelect :id="unit === 'cells' ? id : undefined" v-model="unit" :options="units" :aria-label="t('units.label')" />
+  <UiSelect :id="unit === 'cells' ? id : undefined" v-model="unit" :label="t('units.label')" :options="units" />
 </template>
 
 <style scoped>

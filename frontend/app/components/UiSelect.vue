@@ -1,13 +1,11 @@
 <script setup lang="ts" generic="T extends string">
-defineProps<{ options: { value: T, label: string }[] }>()
+defineProps<{ id?: string, label: string, options: { value: T, label: string }[] }>()
 const value = defineModel<T>({ required: true })
-
-defineOptions({ inheritAttrs: false })
 </script>
 
 <template>
   <span class="select-box">
-    <select v-model="value" v-bind="$attrs" class="input select">
+    <select :id="id" v-model="value" class="input select" :aria-label="label">
       <option v-for="option in options" :key="option.value" :value="option.value">
         {{ option.label }}
       </option>

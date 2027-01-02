@@ -28,6 +28,7 @@ const id = useId()
       <UiSelect
         v-else
         :id="id"
+        :label="t(definition.label)"
         :model-value="value as string"
         :options="definition.options.map(option => ({ value: option.value, label: t(option.label) }))"
         @update:model-value="value = $event"
