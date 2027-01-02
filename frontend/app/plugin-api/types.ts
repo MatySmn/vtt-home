@@ -1,6 +1,7 @@
 import type { Component } from 'vue'
 import type { Container } from 'pixi.js'
 import type { Camera, Insets } from '~/map/camera'
+import type { CellSize } from '~/lib/cell-size'
 import type { LiveState } from '~/lib/live-state'
 import type { Point, Scene, Size, Token, TokenImage } from '~/lib/types'
 
@@ -23,6 +24,7 @@ export interface Feature {
 
 /** A feature outside the core. Before a campaign adds it, the catalog shows what it does. */
 export interface Plugin extends Feature {
+  settings?: (SwitchSetting | ChoiceSetting)[]
   icon: string
   /** Translation key of one sentence: what the plugin is for. */
   description: string
@@ -46,7 +48,7 @@ export interface Messages {
 }
 
 /** A setting a campaign can change on its settings page. */
-export type SettingDefinition = SwitchSetting | ChoiceSetting
+export type SettingDefinition = SwitchSetting | ChoiceSetting | CellSizeSetting
 
 interface SettingBase {
   key: string
@@ -67,6 +69,12 @@ export interface ChoiceSetting extends SettingBase {
   /** The labels are translation keys. */
   options: { value: string, label: string }[]
   default: string
+}
+
+/** What one cell measures. Only the core has it, and everything that shows lengths uses it through useCellSize. */
+export interface CellSizeSetting extends SettingBase {
+  type: 'cellSize'
+  default: CellSize
 }
 
 export interface PluginContext {
