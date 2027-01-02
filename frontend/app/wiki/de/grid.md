@@ -21,7 +21,11 @@ Passt es am Rand der Karte noch nicht, ändere **Breite** und **Höhe** in klein
 
 ## Einstellungen {#settings}
 
-In der Spielrunde unter **Einstellungen** → **Spielfeld**. Am Anfang sind alle an.
+In der Spielrunde unter **Einstellungen** → **Spielfeld**.
+
+**Größe eines Felds** legt fest, wie viel ein Feld misst, am Anfang 5 Fuß. Plugins zeigen Längen in der Einheit, die dort gewählt ist. Bei **Nur Felder** werden sie in Feldern gezählt.
+
+Die übrigen Einstellungen sind am Anfang an.
 
 | Einstellung | Ausgeschaltet |
 | --- | --- |

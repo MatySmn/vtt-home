@@ -38,7 +38,7 @@ function onChange(event: Event) {
           :value="shown"
           inputmode="decimal"
           autocomplete="off"
-          maxlength="5"
+          maxlength="9"
           :size="shown.length"
           :aria-label="label"
           @focus="($event.target as HTMLInputElement).select()"
