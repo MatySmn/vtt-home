@@ -156,6 +156,17 @@ describe('with a shape', () => {
 })
 
 describe('a key during a drag', () => {
+  it('applies to the area that is moved, not to the one selected before', () => {
+    const other = placeCircle(300, 300)
+    placeCircle(700, 300)
+    drag([300, 300])
+    const moving = areaTool.onPointerDown!(pointer(700, 300), map)!
+    moving.move(pointer(800, 300))
+    press('Delete')
+    moving.end(pointer(800, 300))
+    expect(areasOn(map).map(area => area.id)).toEqual([other])
+  })
+
   it('stops placing with Escape', () => {
     startPlacing('circle')
     const drawing = areaTool.onPointerDown!(pointer(300, 300), map)!

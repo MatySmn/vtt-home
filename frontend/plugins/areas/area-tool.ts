@@ -72,8 +72,8 @@ function move(area: Area, pointer: MapPointer, map: MapApi): PointerDrag {
     const place = { x: area.x + p.world.x - pointer.world.x, y: area.y + p.world.y - pointer.world.y }
     return { ...area, ...(p.altKey ? place : snapPlace(place, area, grid)) }
   }
+  selectedId.value = area.id
   return dragWith(moved, (p) => {
-    selectedId.value = area.id
     if (!isClick(pointer, p)) {
       saveArea(map, moved(p))
     }
