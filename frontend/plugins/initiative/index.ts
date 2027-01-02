@@ -7,6 +7,7 @@ import InitiativePanel from './InitiativePanel.vue'
 import FightAction from './FightAction.vue'
 import de from './locales/de.json'
 import en from './locales/en.json'
+import preview from './preview.svg'
 import TurnBar from './TurnBar.vue'
 import type { SceneData } from './useInitiative'
 
@@ -32,6 +33,10 @@ export const initiative: Plugin = {
   id,
   name: text('name'),
   description: text('description'),
+  icon: d20,
+  about: text('about'),
+  extensions: [{ name: text('settings.dnd'), description: text('dnd') }],
+  preview,
   messages: { de, en },
   settings: [
     onOff('dnd', false, true),

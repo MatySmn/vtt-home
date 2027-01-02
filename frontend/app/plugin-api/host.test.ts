@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createPluginHost, isEnabled, settingValue, withPluginSettings } from './host'
-import type { MapTool, Plugin } from './types'
+import type { Feature, MapTool, Plugin } from './types'
 
 function tool(id: string, order: number, shortcut?: string): MapTool {
   return { id, order, shortcut, icon: '', label: id }
 }
 
 function plugin(id: string, setup: Plugin['setup'] = () => {}): Plugin {
-  return { id, name: id, setup }
+  return { id, name: id, icon: '', description: id, about: '', preview: '', setup }
 }
 
 describe('createPluginHost', () => {
@@ -39,11 +39,11 @@ describe('createPluginHost', () => {
 })
 
 describe('plugin settings', () => {
-  const grid: Plugin = { ...plugin('core.grid'), settings: [{ key: 'showOnDisplay', type: 'boolean', label: '', default: true }] }
+  const grid: Feature = { ...plugin('core.grid'), settings: [{ key: 'showOnDisplay', type: 'boolean', label: '', default: true }] }
   const fog = plugin('fog')
   const host = createPluginHost([grid], [fog], () => {})
 
-  it('keeps core features on and plugins off until a campaign switches them on', () => {
+  it('keeps core features on and plugins off until a campaign adds them', () => {
     expect(isEnabled(host, {}, 'core.grid')).toBe(true)
     expect(isEnabled(host, {}, 'fog')).toBe(false)
     expect(isEnabled(host, withPluginSettings({}, 'fog', { enabled: true }), 'fog')).toBe(true)
@@ -62,6 +62,13 @@ describe('plugin settings', () => {
     const withBar = createPluginHost([], [bar], () => {})
     const edge = (value: string) => settingValue(withBar, withPluginSettings({}, 'bar', { values: { edge: value } }), 'bar', 'edge')
     expect([edge('bottom'), edge('left')]).toEqual(['bottom', 'top'])
+  })
+
+  it('keeps the settings of a removed plugin for when it is added again', () => {
+    const removed = withPluginSettings(withPluginSettings({}, 'fog', { enabled: true, values: { soft: true } }), 'fog', { enabled: false })
+    expect(isEnabled(host, removed, 'fog')).toBe(false)
+    const added = withPluginSettings(removed, 'fog', { enabled: true })
+    expect([isEnabled(host, added, 'fog'), settingValue(host, added, 'fog', 'soft')]).toEqual([true, true])
   })
 
   it('changes one value without losing the others', () => {

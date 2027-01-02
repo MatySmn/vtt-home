@@ -1,6 +1,8 @@
 {
   "name": "Initiative",
-  "description": "The turn order of a fight, visible to everyone at the table.",
+  "description": "Runs the initiative of a fight and shows everyone at the table whose turn it is.",
+  "about": "The initiative of every fighter is entered, and the fight goes on turn by turn. The order is at the edge, in the game master's view and on the shared display. The token whose turn it is glows on the map.",
+  "dnd": "The initiative can be rolled, with an initiative bonus, advantage and disadvantage.",
   "players": "Players",
   "monsters": "Monsters",
   "outside": "Not in the fight",

@@ -26,7 +26,8 @@ single scene.
   to the game master. Data of a scene also goes to the shared display while
   that scene is live. Plugins keep what players should not see in the campaign.
 - Data of a scene is deleted with the scene, and all data with the campaign.
-  Switching a plugin off keeps its data.
+  Removing a plugin from a campaign keeps its data and settings, so they are
+  back when it is added again.
 - Plugins read and save their data through `usePlugin` in
   `frontend/app/plugin-api/`. A change shows at once and is saved in the
   background. If saving fails, the last saved state comes back.

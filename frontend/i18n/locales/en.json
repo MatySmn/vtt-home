@@ -68,8 +68,6 @@
     "changeCover": "Change image",
     "chooseCover": "Choose image",
     "removeCover": "Remove",
-    "noPluginsTitle": "No plugins installed",
-    "noPluginsText": "Plugins add features to vtt-home. Installed plugins are switched on here, for each campaign.",
     "deleteCampaign": "Delete campaign",
     "deleteCampaignHint": "Deletes all scenes, tokens and images of this campaign.",
     "sceneTabs": "Show open scenes at the top",
@@ -82,6 +80,15 @@
     "snapHint": "Holding Alt while dragging does the opposite.",
     "numbers": "Number monsters automatically",
     "numbersHint": "New tokens get the next number of the scene, player characters get none."
+  },
+  "catalog": {
+    "extensions": "Extensions",
+    "add": "Add plugin",
+    "search": "Search plugins",
+    "confirm": "Add",
+    "added": "Added",
+    "remove": "Remove",
+    "empty": "No plugins yet"
   },
   "campaigns": {
     "title": "Campaigns",

@@ -32,6 +32,7 @@ export const icons = {
   trash: 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13',
   edit: 'M4 20h4L19 9l-4-4L4 16z M14 6l4 4',
   more: 'M5 12h.01 M12 12h.01 M19 12h.01',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
   close: 'M6 6l12 12 M18 6L6 18',
   chevron: 'M9 6l6 6-6 6',
   chevronDown: 'M6 9l6 6 6-6',

@@ -7,7 +7,7 @@ const { t } = useI18n()
 const route = useRoute()
 const live = useLiveStore()
 const dialogs = useDialogs()
-const { host, enabled, setting } = usePlugins()
+const { host, setting } = usePlugins()
 
 const campaignId = route.params.campaignId as string
 const campaign = computed(() => live.state?.campaign ?? null)
@@ -18,7 +18,6 @@ const coverBusy = ref(false)
 
 const SECTIONS = ['general', 'board', 'plugins', 'danger'] as const
 const corePlugins = computed(() => host.plugins.filter(entry => entry.core && entry.plugin.settings?.length).map(entry => entry.plugin))
-const optionalPlugins = computed(() => host.plugins.filter(entry => !entry.core).map(entry => entry.plugin))
 
 const disconnect = live.connect(`/api/campaigns/${campaignId}/live`)
 onBeforeUnmount(disconnect)
@@ -187,40 +186,7 @@ useHead({ title: () => [t('settings.title'), campaign.value?.name, 'vtt-home'].f
           </div>
         </section>
 
-        <section id="plugins" class="section float">
-          <h2 class="section-title">
-            {{ t('settings.sections.plugins') }}
-          </h2>
-          <div v-if="!optionalPlugins.length" class="plugins-empty">
-            <UiIcon icon="layers" :size="28" />
-            <div>
-              <p class="label">
-                {{ t('settings.noPluginsTitle') }}
-              </p>
-              <p class="hint">
-                {{ t('settings.noPluginsText') }}
-              </p>
-            </div>
-          </div>
-          <div v-for="plugin in optionalPlugins" :key="plugin.id" class="plugin">
-            <UiSwitch
-              :model-value="enabled(plugin.id)"
-              :label="t(plugin.name)"
-              :description="plugin.description && t(plugin.description)"
-              @update:model-value="changeSettings(plugin.id, { enabled: $event })"
-            />
-            <div v-if="enabled(plugin.id) && plugin.settings?.length" class="plugin-settings">
-              <PluginSetting
-                v-for="definition in plugin.settings.filter(({ under }) => !under || setting(plugin.id, under))"
-                :key="definition.key"
-                :class="{ under: definition.under }"
-                :definition="definition"
-                :model-value="setting(plugin.id, definition.key)"
-                @update:model-value="changeSettings(plugin.id, { values: { [definition.key]: $event } })"
-              />
-            </div>
-          </div>
-        </section>
+        <CampaignPlugins id="plugins" class="section" @change="changeSettings" />
 
         <section id="danger" class="section float danger">
           <h2 class="section-title">
@@ -399,37 +365,6 @@ useHead({ title: () => [t('settings.title'), campaign.value?.name, 'vtt-home'].f
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-
-.plugins-empty {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-md);
-  color: var(--color-text-muted);
-}
-
-.plugin + .plugin {
-  margin-top: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
-}
-
-.plugin-settings {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-  padding-left: var(--space-4);
-  border-left: 1px solid var(--color-border-strong);
-}
-
-/* Belongs to the switch above. */
-.under {
-  width: auto;
-  margin-left: var(--space-4);
 }
 
 .danger {

@@ -36,14 +36,16 @@ const id = useId()
 <style scoped>
 .choice {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-1) var(--space-4);
   min-height: var(--control-height);
 }
 
 .text {
   display: flex;
+  flex: 1 1 180px;
   flex-direction: column;
   gap: 2px;
 }

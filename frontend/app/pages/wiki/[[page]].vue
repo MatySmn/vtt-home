@@ -3,7 +3,7 @@ import type { WikiHit } from '~/lib/wiki'
 import { loadArticle, loadPages, PLUGIN_PAGES, WIKI_ICONS, WIKI_PAGES } from '~/wiki'
 
 const { t, locale } = useI18n()
-const { host } = usePlugins()
+const { optionalPlugins } = usePlugins()
 const route = useRoute()
 
 const pageId = (route.params.page as string) || WIKI_PAGES[0]!
@@ -22,7 +22,7 @@ const chapters = computed(() => [false, true].map(ofPlugins => ({
   title: ofPlugins ? t('settings.sections.plugins') : '',
   pages: content.value.pages
     .filter(page => PLUGIN_PAGES.includes(page.id) === ofPlugins)
-    .map(page => ({ ...page, icon: WIKI_ICONS[page.id] ?? host.panels.find(panel => panel.pluginId === page.id)?.icon })),
+    .map(page => ({ ...page, icon: WIKI_ICONS[page.id] ?? optionalPlugins.value.find(plugin => plugin.id === page.id)?.icon })),
 })).filter(chapter => chapter.pages.length))
 
 const contentsOpen = ref(false)

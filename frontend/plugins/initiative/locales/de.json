@@ -1,6 +1,8 @@
 {
   "name": "Initiative",
-  "description": "Die Reihenfolge im Kampf, für alle am Tisch sichtbar.",
+  "description": "Steuert die Initiative im Kampf und zeigt allen am Tisch, wer gerade dran ist.",
+  "about": "Für jede Figur wird die Initiative eingetragen, danach geht es Zug für Zug weiter. Die Reihenfolge steht am Rand, in der Ansicht der Spielleitung und auf dem gemeinsamen Bildschirm. Der Token, der dran ist, leuchtet auf der Karte.",
+  "dnd": "Die Initiative lässt sich auswürfeln, mit Initiative-Plus, Vorteil und Nachteil.",
   "players": "Spieler",
   "monsters": "Monster",
   "outside": "Nicht dabei",
