@@ -83,6 +83,10 @@ function add(pluginId: string) {
         <p v-else class="nothing">
           {{ t('search.nothing', { query: query.trim() }) }}
         </p>
+        <!-- The arrow keys choose a plugin while the focus stays in the search. -->
+        <p class="visually-hidden" role="status">
+          {{ selected && t(selected.name) }}
+        </p>
       </div>
       <article v-if="selected" :key="selected.id" class="detail">
         <img :src="selected.preview" alt="" class="picture">
