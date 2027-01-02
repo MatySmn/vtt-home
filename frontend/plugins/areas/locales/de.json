@@ -1,0 +1,34 @@
+{
+  "name": "Flächen",
+  "description": "Zeigt auf der Karte, wo ein Zauber oder ein anderer Effekt wirkt und wen er trifft.",
+  "about": "Kreise, Kegel, Quadrate und Linien lassen sich auf der Karte aufziehen, verschieben und drehen. Ein Ring zeigt der Spielleitung, welche Tokens getroffen sind. Für die Spieler bleibt eine Fläche auf Wunsch unsichtbar, bis sie gebraucht wird.",
+  "edit": "Flächen bearbeiten",
+  "shape": "Form",
+  "shapes": {
+    "circle": "Kreis",
+    "cone": "Kegel",
+    "square": "Quadrat",
+    "line": "Linie"
+  },
+  "sizes": {
+    "circle": "Radius",
+    "cone": "Länge",
+    "square": "Seite",
+    "line": "Länge"
+  },
+  "width": "Breite",
+  "color": "Farbe",
+  "colors": {
+    "arcane": "Arkan",
+    "fire": "Feuer",
+    "cold": "Kälte",
+    "poison": "Säure und Gift",
+    "radiant": "Licht",
+    "neutral": "Neutral"
+  },
+  "visible": "Für Spieler sichtbar",
+  "delete": "Fläche löschen",
+  "deleteAll": "Alle löschen",
+  "deleteAllTitle": "Alle Flächen löschen?",
+  "deleteAllMessage": "Alle Flächen auf dieser Szene werden gelöscht. Das lässt sich nicht rückgängig machen."
+}

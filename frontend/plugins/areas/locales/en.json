@@ -1,0 +1,34 @@
+{
+  "name": "Areas",
+  "description": "Shows on the map where a spell or another effect applies, and who it hits.",
+  "about": "Circles, cones, squares and lines can be drawn, moved and turned on the map. A ring shows the game master which tokens are hit. An area can stay hidden from the players until it is needed.",
+  "edit": "Edit areas",
+  "shape": "Shape",
+  "shapes": {
+    "circle": "Circle",
+    "cone": "Cone",
+    "square": "Square",
+    "line": "Line"
+  },
+  "sizes": {
+    "circle": "Radius",
+    "cone": "Length",
+    "square": "Side",
+    "line": "Length"
+  },
+  "width": "Width",
+  "color": "Color",
+  "colors": {
+    "arcane": "Arcane",
+    "fire": "Fire",
+    "cold": "Cold",
+    "poison": "Acid and poison",
+    "radiant": "Radiant",
+    "neutral": "Neutral"
+  },
+  "visible": "Visible to players",
+  "delete": "Delete area",
+  "deleteAll": "Delete all",
+  "deleteAllTitle": "Delete all areas?",
+  "deleteAllMessage": "All areas on this scene will be deleted. This cannot be undone."
+}

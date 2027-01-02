@@ -45,6 +45,8 @@ The development of vtt-home focuses on three goals:
 The plugins developed as part of vtt-home are listed here, each with a link to
 its description.
 
+- **[Areas](frontend/plugins/areas/README.md):** shows on the map where a spell or
+  another effect applies, and which tokens it hits.
 - **[Initiative](frontend/plugins/initiative/README.md):** shows everyone at the
   table whose turn it is in a fight, with optional D&D rules.
 

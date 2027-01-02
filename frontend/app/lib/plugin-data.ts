@@ -13,6 +13,9 @@ interface Saving {
 
 const saving = new Map<string, Saving>()
 
+/** With the campaign, because the last one may still be saving when another one is opened. */
+const savingKey = (campaignId: string, item: PluginData) => `${campaignId}/${pluginDataKey(item)}`
+
 /**
  * Shows new plugin data at once and saves it. Requests go out one after the
  * other and only the last value counts, so quick clicks neither pile up nor
@@ -24,17 +27,18 @@ export function savePluginData(campaignId: string, item: PluginData): void {
     return
   }
   const key = pluginDataKey(item)
-  const running = saving.get(key)
+  const running = saving.get(savingKey(campaignId, item))
   const entry = running ?? { confirmed: state.pluginData[key], waiting: null }
   entry.waiting = item
   state.pluginData[key] = item
   if (!running) {
-    saving.set(key, entry)
-    void sendAll(campaignId, key, entry)
+    saving.set(savingKey(campaignId, item), entry)
+    void sendAll(campaignId, item, entry)
   }
 }
 
-async function sendAll(campaignId: string, key: string, entry: Saving) {
+async function sendAll(campaignId: string, first: PluginData, entry: Saving) {
+  const key = pluginDataKey(first)
   for (let item = entry.waiting; item; item = entry.waiting) {
     entry.waiting = null
     const owner = item.sceneId ? `${campaignPath(campaignId)}/scenes/${item.sceneId}` : campaignPath(campaignId)
@@ -45,7 +49,7 @@ async function sendAll(campaignId: string, key: string, entry: Saving) {
     catch (error) {
       useToastsStore().error(error)
       const { state } = useLiveStore()
-      if (!entry.waiting && state) {
+      if (!entry.waiting && state?.campaign.id === campaignId) {
         if (entry.confirmed) {
           state.pluginData[key] = entry.confirmed
         }
@@ -55,10 +59,11 @@ async function sendAll(campaignId: string, key: string, entry: Saving) {
       }
     }
   }
-  saving.delete(key)
+  saving.delete(savingKey(campaignId, first))
 }
 
 /** Whether an event only repeats data that is newer here. */
 export function isOutdated(event: LiveEvent): boolean {
-  return event.type === 'pluginData.saved' && saving.has(pluginDataKey(event.data))
+  const { state } = useLiveStore()
+  return event.type === 'pluginData.saved' && !!state && saving.has(savingKey(state.campaign.id, event.data))
 }
