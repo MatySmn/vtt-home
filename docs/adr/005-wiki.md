@@ -29,6 +29,8 @@ vtt-home explains its features in a wiki that is part of the app.
   `frontend/app/wiki/`. Both versions have the same sections. A plugin brings
   its own page in `frontend/plugins/<plugin-id>/wiki/`, and the table of
   contents lists it under "Plugins".
+- The settings of a plugin are not written into its page. The wiki shows them as
+  the plugin defines them, with their options and the default.
 - Pictures are drawings instead of screenshots, so they fit both languages and
   contain no third-party maps.
 - A change to how a feature is used includes the change to its wiki page.

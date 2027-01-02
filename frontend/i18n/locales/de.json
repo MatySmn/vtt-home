@@ -225,7 +225,11 @@
     "search": "Wiki durchsuchen",
     "contents": "Inhaltsverzeichnis",
     "notFound": "Diese Wiki-Seite gibt es nicht.",
-    "toStart": "Zum Wiki"
+    "toStart": "Zum Wiki",
+    "pluginSettings": "Das Plugin wird in der Spielrunde unter {settings} → {plugins} hinzugefügt und eingestellt. Hervorgehoben ist jeweils die Voreinstellung.",
+    "on": "An",
+    "off": "Aus",
+    "default": "Voreinstellung"
   },
   "connection": {
     "reconnecting": "Verbindung unterbrochen. Verbinde neu…",

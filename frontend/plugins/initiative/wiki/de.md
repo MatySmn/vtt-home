@@ -1,47 +1,43 @@
 <script setup lang="ts">
 import UiIcon from '~/components/UiIcon.vue'
+import WikiSettings from '~/components/WikiSettings.vue'
 import { advantage, d20, disadvantage } from '../icons'
 </script>
 
 # Initiative
 
-Zeigt allen am Tisch, wer im Kampf gerade dran ist. Das Plugin wird in der Spielrunde unter **Einstellungen** → **Plugins** hinzugefügt.
+Das Plugin steuert die Initiative im Kampf. Es zeigt allen am Tisch, wer gerade dran ist und wer als Nächstes folgt.
 
-## Kampf starten {#start}
+![Eine Karte mit Tokens, darüber die Reihenfolge im Kampf](../preview.svg)
 
-Öffne rechts **Initiative** (<UiIcon :icon="d20" />).
+## Funktionsweise {#how}
 
-1. Spielerfiguren sind schon dabei. Monster fügst du unter **Nicht dabei** mit einem Klick hinzu.
-2. Trag für jeden die Initiative ein. Die höchste Zahl ist zuerst dran.
-3. Klick auf **Kampf starten**.
+Rechts neben **Szenen** und **Tokens** erscheint ein weiterer Reiter: **Initiative** (<UiIcon :icon="d20" />). Er zeigt, wer am Kampf teilnimmt. Spielerfiguren sind automatisch dabei. Monster stehen darunter bei **Nicht dabei** und werden mit einem Klick hinzugefügt (<UiIcon icon="plus" />).
 
-Eine Gruppe wie 1a bis 1d ist gemeinsam dran. Vor dem Kampf trennst du sie mit einem Klick auf ihre Nummer.
+Für jede Figur wird dort die Initiative eingetragen. Nach **Kampf starten** beginnt die Figur mit der höchsten Zahl, die anderen folgen absteigend.
 
-## Im Kampf {#fight}
+Eine Gruppe, zum Beispiel 1a bis 1d, hat eine gemeinsame Initiative und ist gemeinsam dran. Vor dem Kampf lässt sie sich mit einem Klick auf ihre Nummer trennen. Dann ist jeder ihrer Tokens einzeln dran.
 
-Die Reihenfolge steht am Rand, bei dir und auf dem gemeinsamen Bildschirm. Vorne steht, wer dran ist, und der Token leuchtet auf der Karte.
+### Im Kampf
 
-| Taste | Wirkung |
-| --- | --- |
-| <kbd>N</kbd> | Der Nächste ist dran. |
-| <kbd>Umschalt</kbd> + <kbd>N</kbd> | Einen Schritt zurück. |
+Die Reihenfolge erscheint am Rand des Bildschirms. In der Ansicht der Spielleitung steht sie oben, auf dem gemeinsamen Bildschirm je nach Einstellung oben oder unten. Wer gerade dran ist, steht ganz vorne, und der Token leuchtet auf der Karte.
 
-## D&D-Regeln {#dnd}
+Die Pfeile vor und hinter der Reihenfolge schalten einen Zug zurück oder weiter. Dasselbe tun die Tasten <kbd>N</kbd> (weiter) und <kbd>Umschalt</kbd> + <kbd>N</kbd> (zurück). Figuren, die später dazukommen, werden einsortiert, sobald ihre Initiative eingetragen ist.
 
-Mit der Einstellung **D&D-Regeln** wird gewürfelt: ein W20 (<UiIcon :icon="d20" />) und das **Initiative-Plus** des Tokens. Das Plus wird in der Token-Liste unter **Weitere Aktionen** (<UiIcon icon="more" />) → **Einstellungen** gespeichert. Monster würfelt die App beim Start aus. Was die Spieler am Tisch würfeln, trägst du ein.
+## Erweiterungen {#extensions}
 
-- **Vorteil** (<UiIcon :icon="advantage" />) und **Nachteil** (<UiIcon :icon="disadvantage" />): Von zwei Würfeln zählt der höhere oder der niedrigere.
-- **Überrascht**: Nachteil für alle Monster.
-- **Initiative 20**: ein eigener Zug bei 20, zum Beispiel für die Umgebung.
+Das Plugin lässt sich an bestimmte Spielsysteme anpassen. Zurzeit werden die D&D-Regeln unterstützt. Sie werden in den Einstellungen des Plugins eingeschaltet.
+
+### D&D-Regeln
+
+Die Initiative der Monster lässt sich auswürfeln: einzeln mit dem Würfel (<UiIcon :icon="d20" />) neben der Figur oder mit **Auswürfeln** für alle auf einmal. Monster ohne Wert werden beim Start des Kampfes automatisch ausgewürfelt. Was die Spieler am Tisch würfeln, trägt die Spielleitung ein.
+
+Zum Wurf mit dem W20 wird das **Initiative-Plus** addiert. Es wird beim Token in der Token-Liste gespeichert. Steht dort beim Wolf +2, gilt das für jeden Wolf auf der Karte, auch in späteren Kämpfen. Ändern lässt es sich im Reiter **Initiative** oder in der Token-Liste unter **Weitere Aktionen** (<UiIcon icon="more" />) → **Einstellungen**.
+
+Mit **Vorteil** (<UiIcon :icon="advantage" />) zählt der höhere von zwei Würfen, mit **Nachteil** (<UiIcon :icon="disadvantage" />) der niedrigere. Beides wird für jede Figur einzeln eingestellt. **Überrascht** gibt allen Monstern auf einmal Nachteil.
+
+**Initiative 20** ergänzt die Reihenfolge um einen Zug bei 20, zum Beispiel für Ereignisse in der Umgebung.
 
 ## Einstellungen {#settings}
 
-In der Spielrunde unter **Einstellungen** → **Plugins**.
-
-| Einstellung | Wirkung |
-| --- | --- |
-| **Von Anfang an dabei** | Wer mitkämpft, ohne dass du ihn hinzufügst. |
-| **Gleiche Initiative** | Wer bei gleicher Zahl zuerst dran ist. |
-| **Gruppen sind gemeinsam dran** | Ausgeschaltet ist jeder Token einzeln dran. |
-| **Reihenfolge auf dem gemeinsamen Bildschirm** | Oben, unten oder gar nicht. |
-| **Größe auf dem gemeinsamen Bildschirm** | Größer, wenn die Spieler weiter weg sitzen. |
+<WikiSettings plugin="initiative" />

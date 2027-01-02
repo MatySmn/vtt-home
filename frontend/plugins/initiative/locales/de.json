@@ -37,16 +37,15 @@
   "tieTitle": "Gleichstand bei {score}",
   "tieText": "Wer ist zuerst dran?",
   "settings": {
-    "dnd": "D&D-Regeln",
-    "dndHint": "Würfeln mit W20 und Initiative-Plus, Vorteil und Nachteil, Initiative 20.",
-    "fill": "Monster ohne Wert automatisch auswürfeln",
     "auto": "Von Anfang an dabei",
+    "autoHint": "Legt fest, wer automatisch am Kampf teilnimmt.",
     "autoOptions": {
       "players": "Nur Spieler",
       "all": "Alle",
       "none": "Niemand"
     },
     "ties": "Gleiche Initiative",
+    "tiesHint": "Legt fest, wer bei gleicher Zahl zuerst dran ist.",
     "tiesOptions": {
       "random": "Zufall",
       "players": "Spieler zuerst",
@@ -54,20 +53,28 @@
       "ask": "Spielleitung entscheidet"
     },
     "groups": "Gruppen sind gemeinsam dran",
-    "groupsHint": "Eine Initiative für alle mit derselben Nummer, zum Beispiel 1a bis 1d.",
+    "groupsHint": "Gibt allen Tokens einer Gruppe, zum Beispiel 1a bis 1d, eine gemeinsame Initiative.",
     "display": "Reihenfolge auf dem gemeinsamen Bildschirm",
+    "displayHint": "Legt fest, wo die Spieler die Reihenfolge sehen.",
     "displayOptions": {
       "top": "Oben",
       "bottom": "Unten",
       "hidden": "Nicht zeigen"
     },
-    "size": "Größe auf dem gemeinsamen Bildschirm",
+    "size": "Größe der Reihenfolge auf dem gemeinsamen Bildschirm",
+    "sizeHint": "Legt fest, wie groß die Spieler die Reihenfolge sehen.",
     "sizeOptions": {
       "small": "Klein",
       "medium": "Mittel",
       "large": "Groß"
     },
     "round": "Die Runde anzeigen",
-    "highlight": "Token hervorheben, der dran ist"
+    "roundHint": "Zeigt in der Reihenfolge, welche Runde gerade läuft.",
+    "highlight": "Token hervorheben, der dran ist",
+    "highlightHint": "Lässt den Token, der gerade dran ist, auf der Karte leuchten.",
+    "dnd": "D&D-Regeln",
+    "dndHint": "Verwendet für die Initiative die Regeln von D&D.",
+    "fill": "Monster ohne Wert automatisch auswürfeln",
+    "fillHint": "Würfelt für Monster, die beim Start des Kampfes noch keine Initiative haben oder später dazukommen."
   }
 }
