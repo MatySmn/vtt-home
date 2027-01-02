@@ -1,0 +1,5 @@
+export const areasIcon = 'M12 3l4.3 7H7.7z M3.5 14h7v7h-7z M17 17.5m-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0'
+export const circle = 'M12 12m-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0 M12 12h.01'
+export const cone = 'M3.5 12L20 4v16z'
+export const square = 'M4.5 4.5h15v15h-15z'
+export const line = 'M4.2 15.2L15.2 4.2l4.6 4.6-11 11z'

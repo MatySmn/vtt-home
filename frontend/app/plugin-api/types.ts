@@ -216,6 +216,8 @@ export interface MapApi {
   setting: (pluginId: string, key: string) => unknown
   /** What a plugin saved for the scene. */
   sceneData: (pluginId: string) => object | undefined
+  /** What a plugin saved for the campaign. The shared display does not receive it. */
+  campaignData: (pluginId: string) => object | undefined
   /** The tokens that plugins highlight right now. */
   readonly highlightedTokens: ReadonlySet<string>
   screenToWorld: (point: Point) => Point

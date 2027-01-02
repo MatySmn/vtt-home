@@ -74,6 +74,7 @@ const api: MapApi = {
   get insets() { return props.insets },
   setting: (pluginId, key) => settingValue($pluginHost, campaignSettings(), pluginId, key),
   sceneData: pluginId => props.scene && live.state?.pluginData[pluginDataKey({ pluginId, sceneId: props.scene.id })]?.data || undefined,
+  campaignData: pluginId => live.state?.pluginData[pluginDataKey({ pluginId, sceneId: null })]?.data,
   get highlightedTokens() { return highlightedTokens.value },
   screenToWorld: point => screenToWorld(camera.value, viewport.value, point),
   worldToScreen: point => worldToScreen(camera.value, viewport.value, point),
