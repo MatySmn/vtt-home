@@ -59,7 +59,6 @@ function add(pluginId: string) {
             v-model="query"
             type="search"
             class="input field"
-            autofocus
             :aria-label="t('catalog.search')"
             :placeholder="t('catalog.search')"
             autocomplete="off"
