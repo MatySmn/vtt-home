@@ -9,19 +9,24 @@ master sees at once which tokens are hit.
 
 Another tool appears in the tool rail on the left: **Areas**, also with the key
 <kbd>F</kbd>. Its window offers four shapes: **Circle**, **Cone**, **Square**
-and **Line**. Size and color are set there as well.
+and **Line**. Once a shape is chosen, size and color are set there as well.
 
 A click on the map places an area in the size that is set. When it is drawn by
 dragging, the size follows from the distance, and for a cone and a line also the
 direction. Areas snap to the grid, and their size is always a whole number of
 cells. Neither applies while <kbd>Alt</kbd> is held.
 
+Once the area is placed, the tool switches to **Edit areas**, and the new area is
+selected. For each further area, a shape is chosen again. <kbd>Esc</kbd> or a
+right click deselects a chosen shape without placing an area.
+
 ### Changing areas
 
-An area is moved with the mouse. The handle at its edge changes its size and
-direction. After a click on an area, the window shows its values. It can be
-deleted there as well, or with the key <kbd>Del</kbd>. If no area is selected,
-**Delete all** removes all areas of the scene.
+While no shape is chosen, every area can be moved with the mouse. The handle at
+its edge changes its size and direction. After a click on an area, the window
+shows its values. It can be deleted there as well, or with the key
+<kbd>Del</kbd>. If no area is selected, **Delete all** removes all areas of the
+scene.
 
 ### Tokens that are hit
 
@@ -37,4 +42,5 @@ the game master sees the area, paler than the others.
 
 ## Settings
 
-The plugin is added and set up in the campaign under **Settings** → **Plugins**.
+The size of an area is shown in the unit of the campaign. This is set under
+**Settings** → **Board**, together with the **Size of a cell**.

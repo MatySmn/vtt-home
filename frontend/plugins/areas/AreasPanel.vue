@@ -62,7 +62,6 @@ function onDelete(event: KeyboardEvent) {
     removeArea(editor.map, selected.value.id)
   }
 }
-
 </script>
 
 <template>

@@ -17,10 +17,10 @@ async function load(language: string) {
 
 const content = shallowRef(await load(locale.value))
 
-/** With the settings of each plugin, which WikiSettings shows on its page. */
+/** With the settings of each plugin, which WikiSettings shows on its page besides the text. */
 const searchable = computed(() => content.value.pages.map((page) => {
   const plugin = optionalPlugins.value.find(({ id }) => id === page.id)
-  const withSettings = (section: WikiSection) => (plugin && section.anchor === 'settings' ? { ...section, text: settingsText(plugin, t) } : section)
+  const withSettings = (section: WikiSection) => (plugin && section.anchor === 'settings' ? { ...section, text: `${section.text} ${settingsText(plugin, t)}`.trim() } : section)
   return { ...page, sections: page.sections.map(withSettings) }
 }))
 const title = computed(() => content.value.pages.find(page => page.id === pageId)?.title)

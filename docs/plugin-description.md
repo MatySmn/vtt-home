@@ -21,7 +21,9 @@ each of them. This applies to all three places:
    system. Each has its own subheading. Without extensions, this section is left
    out.
 5. **Settings:** the general settings first, then those of each extension. The
-   wiki shows them by itself, see [Settings](#settings).
+   wiki shows them by itself, see [Settings](#settings). A plugin without
+   settings of its own names the settings of the core that it follows. If there
+   are none, this section is left out.
 
 ## Style
 

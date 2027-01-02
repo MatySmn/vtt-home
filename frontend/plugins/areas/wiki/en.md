@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import UiIcon from '~/components/UiIcon.vue'
-import WikiSettings from '~/components/WikiSettings.vue'
 import { areasIcon, circle, cone, line, square } from '../icons'
 </script>
 
@@ -12,13 +11,15 @@ The plugin shows on the map where a spell or another effect applies. The game ma
 
 ## How it works {#how}
 
-Another tool appears in the tool rail on the left: **Areas** (<UiIcon :icon="areasIcon" />), also with the key <kbd>F</kbd>. Its window offers four shapes: **Circle** (<UiIcon :icon="circle" />), **Cone** (<UiIcon :icon="cone" />), **Square** (<UiIcon :icon="square" />) and **Line** (<UiIcon :icon="line" />). Size and color are set there as well.
+Another tool appears in the tool rail on the left: **Areas** (<UiIcon :icon="areasIcon" />), also with the key <kbd>F</kbd>. Its window offers four shapes: **Circle** (<UiIcon :icon="circle" />), **Cone** (<UiIcon :icon="cone" />), **Square** (<UiIcon :icon="square" />) and **Line** (<UiIcon :icon="line" />). Once a shape is chosen, size and color are set there as well.
 
 A click on the map places an area in the size that is set. When it is drawn by dragging, the size follows from the distance, and for a cone and a line also the direction. Areas snap to the grid, and their size is always a whole number of cells. Neither applies while <kbd>Alt</kbd> is held.
 
+Once the area is placed, the tool switches to **Edit areas** (<UiIcon icon="select" />), and the new area is selected. For each further area, a shape is chosen again. <kbd>Esc</kbd> or a right click deselects a chosen shape without placing an area.
+
 ### Changing areas
 
-An area is moved with the mouse. The handle at its edge changes its size and direction. After a click on an area, the window shows its values. It can be deleted there as well (<UiIcon icon="trash" />), or with the key <kbd>Del</kbd>. If no area is selected, **Delete all** removes all areas of the scene.
+While no shape is chosen, every area can be moved with the mouse. The handle at its edge changes its size and direction. After a click on an area, the window shows its values. It can be deleted there as well (<UiIcon icon="trash" />), or with the key <kbd>Del</kbd>. If no area is selected, **Delete all** removes all areas of the scene.
 
 ### Tokens that are hit
 
@@ -30,4 +31,4 @@ Areas also appear on the shared display. If **Visible to players** is off, only 
 
 ## Settings {#settings}
 
-<WikiSettings plugin="areas" />
+The size of an area is shown in the unit of the campaign. This is set under **Settings** → **Board**, together with the **Size of a cell**.
