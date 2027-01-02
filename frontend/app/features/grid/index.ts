@@ -7,6 +7,7 @@ export const gridFeature: Feature = {
   id: 'core.grid',
   name: 'features.grid',
   settings: [
+    { key: 'cellSize', type: 'cellSize', label: 'settings.cellSize', description: 'settings.cellSizeHint', default: { amount: 5, unit: 'feet' } },
     { key: 'detect', type: 'boolean', label: 'settings.gridDetect', description: 'settings.gridDetectHint', default: true },
     { key: 'showOnDisplay', type: 'boolean', label: 'settings.gridOnDisplay', description: 'settings.gridOnDisplayHint', default: true },
   ],

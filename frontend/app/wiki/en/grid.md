@@ -21,7 +21,11 @@ If it is still off at the edge of the map, change **Width** and **Height** in sm
 
 ## Settings {#settings}
 
-In the campaign under **Settings** → **Board**. All of them are on at first.
+In the campaign under **Settings** → **Board**.
+
+**Size of a cell** sets how much a cell measures, at first 5 feet. Plugins show lengths in the unit that is chosen there. With **Cells only**, they are counted in cells.
+
+The other settings are on at first.
 
 | Setting | When off |
 | --- | --- |

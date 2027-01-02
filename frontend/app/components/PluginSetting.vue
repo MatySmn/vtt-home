@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import type { CellSize } from '~/lib/cell-size'
 import type { SettingDefinition } from '~/plugin-api/types'
 
-// One setting of the core or a plugin: a switch, or a list to choose from.
+// One setting of the core or a plugin: a switch, a list to choose from, or what a cell measures.
 defineProps<{ definition: SettingDefinition }>()
 const value = defineModel<unknown>({ required: true })
 
@@ -23,12 +24,15 @@ const id = useId()
       <span v-if="definition.description" class="hint">{{ t(definition.description) }}</span>
     </label>
     <span class="control">
-      <select :id="id" v-model="value" class="input select">
-        <option v-for="option in definition.options" :key="option.value" :value="option.value">
-          {{ t(option.label) }}
-        </option>
-      </select>
-      <UiIcon icon="chevronDown" :size="15" class="arrow" />
+      <CellSizeField v-if="definition.type === 'cellSize'" :id="id" :model-value="value as CellSize" @update:model-value="value = $event" />
+      <UiSelect
+        v-else
+        :id="id"
+        :label="t(definition.label)"
+        :model-value="value as string"
+        :options="definition.options.map(option => ({ value: option.value, label: t(option.label) }))"
+        @update:model-value="value = $event"
+      />
     </span>
   </div>
 </template>
@@ -51,23 +55,9 @@ const id = useId()
 }
 
 .control {
-  position: relative;
+  display: flex;
   flex: none;
+  gap: var(--space-2);
   width: 210px;
-}
-
-.select {
-  width: 100%;
-  padding-right: 32px;
-  appearance: none;
-}
-
-.arrow {
-  position: absolute;
-  top: 50%;
-  right: 10px;
-  translate: 0 -50%;
-  color: var(--color-text-secondary);
-  pointer-events: none;
 }
 </style>

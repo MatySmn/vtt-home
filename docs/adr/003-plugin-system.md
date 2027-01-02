@@ -23,6 +23,8 @@ vtt-home consists of a small core and plugins.
 - Plugins attach to the core only through defined extension points, such as
   tools, map layers, sidebar panels, token actions and settings. They don't
   reach into the core directly.
+- What several plugins need is part of the core, such as the size of a cell and
+  the unit of lengths. Plugins use it instead of bringing a setting of their own.
 - Plugins are added per campaign, on the campaign's settings page. A catalog
   lists all installed plugins and shows what each one does before it is added:
   its purpose, a picture and a short explanation.
